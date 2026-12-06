@@ -25,6 +25,12 @@ class YEM_Settings {
 			'general'    => array(
 				'label'  => __( 'General', 'elegant-menus' ),
 				'fields' => array(
+					'sitewide'         => array(
+						'type'    => 'checkbox',
+						'label'   => __( 'Show on every page automatically', 'elegant-menus' ),
+						'desc'    => __( 'No widget, element or shortcode needed. The burger is fixed to a corner of the screen (see Burger position; "Inline" becomes top right). Takes effect once the style is published.', 'elegant-menus' ),
+						'default' => 0,
+					),
 					'menu'             => array(
 						'type'    => 'menu',
 						'label'   => __( 'WordPress menu', 'elegant-menus' ),

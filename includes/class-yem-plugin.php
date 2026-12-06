@@ -9,12 +9,16 @@ class YEM_Plugin {
 
 	const POST_TYPE = 'yem_menu';
 
+	/** Meta flag mirrored from the "sitewide" setting so presets can be queried. */
+	const SITEWIDE_KEY = '_yem_sitewide';
+
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register_post_type' ) );
 		add_action( 'init', array( __CLASS__, 'register_assets' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_front' ) );
 		add_action( 'widgets_init', array( __CLASS__, 'register_widget' ) );
 		add_action( 'after_setup_theme', array( __CLASS__, 'load_yootheme' ), 20 );
+		add_action( 'wp_footer', array( __CLASS__, 'render_sitewide' ), 5 );
 
 		add_shortcode( 'elegant_menu', array( __CLASS__, 'shortcode' ) );
 	}
@@ -87,6 +91,41 @@ class YEM_Plugin {
 		}
 
 		return YEM_Renderer::render_preset( $id, array( 'menu' => $atts['menu'] ), array( 'class' => sanitize_html_class( $atts['class'] ) ) );
+	}
+
+	/**
+	 * Prints every published style that has "Show on every page" enabled.
+	 * Developers can skip it on some pages:
+	 *   add_filter( 'elegant_menus_show_sitewide', fn( $show, $id ) => ! is_front_page(), 10, 2 );
+	 */
+	public static function render_sitewide() {
+		if ( is_admin() || is_feed() || wp_doing_ajax() ) {
+			return;
+		}
+
+		$ids = get_posts(
+			array(
+				'post_type'      => self::POST_TYPE,
+				'post_status'    => 'publish',
+				'posts_per_page' => 10,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+				'meta_key'       => self::SITEWIDE_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery
+				'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery
+			)
+		);
+
+		foreach ( $ids as $id ) {
+			if ( ! apply_filters( 'elegant_menus_show_sitewide', true, $id ) ) {
+				continue;
+			}
+			$settings  = YEM_Settings::get_preset_settings( $id );
+			$overrides = array();
+			if ( 'inline' === $settings['trigger_position'] ) {
+				$overrides['trigger_position'] = 'fixed-tr';
+			}
+			echo YEM_Renderer::render_preset( $id, $overrides, array( 'class' => 'yem--sitewide' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+		}
 	}
 
 	/**

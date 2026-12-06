@@ -58,6 +58,18 @@
 	box-sizing: border-box;
 }
 
+.yem-sr {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	margin: -1px !important;
+	padding: 0 !important;
+	overflow: hidden !important;
+	clip: rect(0 0 0 0) !important;
+	white-space: nowrap !important;
+	border: 0 !important;
+}
+
 .yem {
 	display: inline-flex;
 	align-items: center;
@@ -774,8 +786,8 @@
 /* ----------------------------------------------------------- hover effects */
 /* roll */
 .yem-hover--roll .yem-text { transition: transform .75s cubic-bezier(.65, 0, .35, 1); }
-.yem-hover--roll .yem-text::after {
-	content: attr(data-text);
+.yem-hover--roll .yem-roll {
+	display: block;
 	position: absolute;
 	inset: 100% 0 auto 0;
 	padding-top: .12em;

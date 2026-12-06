@@ -41,15 +41,19 @@
 | **Night Radar** | Πράσινο radar και monospace γραμματοσειρά, off-canvas αριστερά, accordion. | Τεχνικό ή νυχτερινό ύφος, simulators |
 
 Προτάσεις:
+- Τσέκαρε **Show on every page automatically**, ώστε το μενού να εμφανίζεται σε όλες τις σελίδες χωρίς widget.
 - Βάλε φωτογραφία πιλοτηρίου ή διαδρόμου στο σούρουπο ως **Background image** με *Tinted* blending και ένταση 25–35%.
 - Πρόσθεσε κουμπί **CTA** «Κλείσε πτήση γνωριμίας» ή «Book a discovery flight».
 - Στο **Footer** βάλε το αεροδρόμιο βάσης (π.χ. LGAV), τηλέφωνο και email.
 - Οργάνωσε το μενού σε επίπεδα, π.χ. *Εκπαίδευση → PPL / CPL / ATPL / Type rating*, *Στόλος*, *Εκπαιδευτές*, *Admissions*, *Επικοινωνία*. Με drill-down κάθε επίπεδο γλιστράει σαν ξεχωριστή οθόνη.
 
-## Τοποθέτηση στο YOOtheme
+## Τοποθέτηση στο site
+
+Πρώτα πάτα **Publish** στο style. Το preview δείχνει μόνο πώς θα φαίνεται το μενού.
 
 | Τρόπος | Πώς |
 |---|---|
+| **Σε όλο το site (ο πιο εύκολος)** | Στο tab *General* τσέκαρε **Show on every page automatically** και πάτα Update. Το burger εμφανίζεται σε σταθερή γωνία της οθόνης σε κάθε σελίδα. Αν η θέση είναι «Inline», γίνεται αυτόματα πάνω δεξιά. |
 | **Builder element** | Στον YOOtheme page builder πρόσθεσε το element **Elegant Menu** (ομάδα *Elegant Menus*) και βάλε το ID του style. |
 | **Header / Navbar** | *Appearance → Widgets* (ή *YOOtheme → Layout → Widgets*): πρόσθεσε το widget **Elegant Menu** σε θέση όπως `header`, `navbar` ή `toolbar-right`. |
 | **Shortcode** | `[elegant_menu id="12"]`. Με `menu="slug"` χρησιμοποιείς άλλο WordPress μενού με το ίδιο style. |
@@ -58,6 +62,14 @@
 **Tip:** Αν θέλεις στο desktop το κανονικό navbar του YOOtheme και το burger μόνο σε μικρές οθόνες, βάλε στο *Hide burger from width* την τιμή `960`.
 
 Το panel μεταφέρεται αυτόματα στο `<body>`, οπότε δεν κόβεται από sticky headers ή transforms του YOOtheme.
+
+## Weglot και άλλα plugins μετάφρασης
+
+Το plugin λειτουργεί με Weglot (auto translate), WPML και Polylang:
+- Όλα τα κείμενα που βλέπει ο χρήστης είναι κανονικό HTML κείμενο, οπότε το Weglot τα μεταφράζει: items, υπομενού, Back, CTA, footer. Το ίδιο ισχύει για το δεύτερο κείμενο του Text roll και για τα κρυφά labels των screen readers («Open menu» κ.λπ.).
+- Τα εσωτερικά links (π.χ. `/en/...`) τα ξαναγράφει το Weglot όπως σε κάθε άλλο μενού.
+- **Επιλογέας γλώσσας:** βάλε το `[weglot_switcher]` στο *Footer content in the menu* (tab Content & media). Επίσης, τα items περνούν από το φίλτρο `wp_nav_menu_objects`, όπως και στο κανονικό μενού του WordPress, οπότε plugins που προσθέτουν items στο μενού έχουν αποτέλεσμα και εδώ.
+- **Μακρύτερες μεταφράσεις:** αν τα αγγλικά ή γερμανικά βγαίνουν μεγαλύτερα, μείωσε λίγο το *Item size*. Οι λέξεις αναδιπλώνονται σωστά.
 
 ## JavaScript API
 

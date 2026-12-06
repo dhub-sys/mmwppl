@@ -4,7 +4,7 @@ Tags: menu, burger, off-canvas, yootheme, animation
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 
 Burger, fullscreen and drawer menus with multi-level submenus, elegant animation presets and full colour control. YOOtheme Pro element, widget and shortcode.
@@ -21,6 +21,10 @@ Burger, fullscreen and drawer menus with multi-level submenus, elegant animation
 * Accessible: focus trap, Esc, aria attributes, reduced-motion support
 
 == Changelog ==
+
+= 1.2.0 =
+* New: "Show on every page automatically" – no widget or shortcode needed.
+* Translation plugins (Weglot, WPML…): roll hover and screen-reader labels are now real text, menu items pass through wp_nav_menu_objects, shortcodes such as [weglot_switcher] work in the menu footer.
 
 = 1.1.0 =
 * New: layout choice – fullscreen, centred modal, off-canvas left/right, floating off-canvas.

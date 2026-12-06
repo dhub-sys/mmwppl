@@ -21,9 +21,6 @@ class YEM_Renderer {
 			}
 		}
 		$args['preset'] = $preset_id;
-		if ( $preset_id && empty( $args['label'] ) ) {
-			$args['label'] = get_the_title( $preset_id );
-		}
 		return self::render( YEM_Settings::sanitize( $settings ), $args );
 	}
 
@@ -65,7 +62,8 @@ class YEM_Renderer {
 		}
 		$style   = esc_attr( $style );
 		$mods    = esc_attr( implode( ' ', $classes ) );
-		$label   = $args['label'] ? $args['label'] : __( 'Site menu', 'elegant-menus' );
+		// Accessible names are real (visually hidden) text, so page translators such as Weglot translate them.
+		$label   = $args['label'] ? $args['label'] : __( 'Menu', 'elegant-menus' );
 		$options = array( 'duration' => (int) $s['duration'] );
 
 		$wrapper_classes = 'yem ' . $mods . ( $args['preview'] ? ' yem--preview' : '' ) . ( $args['class'] ? ' ' . esc_attr( $args['class'] ) : '' );
@@ -77,13 +75,15 @@ class YEM_Renderer {
 		}
 		?>
 <div id="<?php echo esc_attr( $uid ); ?>" class="<?php echo $wrapper_classes; // phpcs:ignore WordPress.Security.EscapeOutput ?>" style="<?php echo $style; // phpcs:ignore ?>" data-yem="<?php echo esc_attr( wp_json_encode( $options ) ); ?>">
-	<button type="button" class="yem-toggle" aria-expanded="false" aria-controls="<?php echo esc_attr( $uid ); ?>-panel" aria-label="<?php esc_attr_e( 'Open menu', 'elegant-menus' ); ?>">
+	<button type="button" class="yem-toggle" aria-expanded="false" aria-controls="<?php echo esc_attr( $uid ); ?>-panel">
+		<span class="yem-sr"><?php esc_html_e( 'Open menu', 'elegant-menus' ); ?></span>
 		<?php echo self::burger(); // phpcs:ignore ?>
 		<?php if ( '' !== $s['label_text'] ) : ?>
 			<span class="yem-label"><?php echo esc_html( $s['label_text'] ); ?></span>
 		<?php endif; ?>
 	</button>
-	<div id="<?php echo esc_attr( $uid ); ?>-panel" class="yem-panel <?php echo $mods; // phpcs:ignore ?>" style="<?php echo $style; // phpcs:ignore ?>" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr( $label ); ?>" aria-hidden="true" inert>
+	<div id="<?php echo esc_attr( $uid ); ?>-panel" class="yem-panel <?php echo $mods; // phpcs:ignore ?>" style="<?php echo $style; // phpcs:ignore ?>" role="dialog" aria-modal="true" aria-labelledby="<?php echo esc_attr( $uid ); ?>-title" aria-hidden="true" inert>
+		<span class="yem-sr" id="<?php echo esc_attr( $uid ); ?>-title"><?php echo esc_html( $label ); ?></span>
 		<div class="yem-scrim" data-yem-close></div>
 		<div class="yem-bg" aria-hidden="true">
 			<span class="yem-layer yem-layer--1"></span>
@@ -94,14 +94,15 @@ class YEM_Renderer {
 				<span class="yem-media" style="background-image:url('<?php echo esc_url( $s['bg_image'] ); ?>')"></span>
 			<?php endif; ?>
 		</div>
-		<button type="button" class="yem-close" aria-label="<?php esc_attr_e( 'Close menu', 'elegant-menus' ); ?>">
+		<button type="button" class="yem-close">
+			<span class="yem-sr"><?php esc_html_e( 'Close menu', 'elegant-menus' ); ?></span>
 			<?php echo self::burger(); // phpcs:ignore ?>
 			<?php if ( '' !== $s['label_text'] || '' !== $s['label_close'] ) : ?>
 				<span class="yem-label"><?php echo esc_html( '' !== $s['label_close'] ? $s['label_close'] : $s['label_text'] ); ?></span>
 			<?php endif; ?>
 		</button>
 		<div class="yem-content">
-			<nav class="yem-nav" aria-label="<?php echo esc_attr( $label ); ?>">
+			<nav class="yem-nav" aria-labelledby="<?php echo esc_attr( $uid ); ?>-title">
 				<div class="yem-viewport">
 					<?php echo self::render_list( $tree, 0, 0, $s, $uid, '' ); // phpcs:ignore ?>
 				</div>
@@ -115,7 +116,7 @@ class YEM_Renderer {
 				</div>
 			<?php endif; ?>
 			<?php if ( '' !== trim( $s['footer_text'] ) ) : ?>
-				<div class="yem-footer"><?php echo wp_kses_post( do_shortcode( $s['footer_text'] ) ); ?></div>
+				<div class="yem-footer"><?php echo do_shortcode( wp_kses_post( $s['footer_text'] ) ); // phpcs:ignore -- saved HTML is kses-filtered, shortcode output is trusted like in post content. ?></div>
 			<?php endif; ?>
 		</div>
 	</div>
@@ -205,12 +206,14 @@ class YEM_Renderer {
 
 			$html .= '<li class="' . esc_attr( $li_classes ) . '" style="--i:' . (int) $i . '"><div class="yem-row">';
 			$html .= '<a class="yem-link"' . $atts . '>' . $num
-				. '<span class="yem-mask"><span class="yem-inner"><span class="yem-text" data-text="' . esc_attr( $plain ) . '">' . $title . '</span></span></span></a>';
+				. '<span class="yem-mask"><span class="yem-inner"><span class="yem-text">' . $title
+				. ( 'roll' === $s['hover_effect'] ? '<span class="yem-roll" aria-hidden="true">' . $title . '</span>' : '' )
+				. '</span></span></span></a>';
 
 			if ( $has_sub ) {
 				/* translators: %s: parent menu item title */
 				$aria  = sprintf( __( 'Submenu: %s', 'elegant-menus' ), $plain );
-				$html .= '<button type="button" class="yem-sub-toggle" aria-expanded="false" aria-controls="' . esc_attr( $sub_id ) . '" aria-label="' . esc_attr( $aria ) . '">'
+				$html .= '<button type="button" class="yem-sub-toggle" aria-expanded="false" aria-controls="' . esc_attr( $sub_id ) . '"><span class="yem-sr">' . esc_html( $aria ) . '</span>'
 					. self::indicator( $s['indicator'] ) . '</button>';
 			}
 			$html .= '</div>';
@@ -230,6 +233,7 @@ class YEM_Renderer {
 	 */
 	public static function get_menu_items( $ref ) {
 		$menu = null;
+		$loc  = '';
 		$ref  = (string) $ref;
 
 		if ( 0 === strpos( $ref, 'loc:' ) ) {
@@ -275,7 +279,34 @@ class YEM_Renderer {
 			_wp_menu_item_classes_by_context( $items );
 		}
 
-		return $items;
+		/*
+		 * Same filter wp_nav_menu() runs, so plugins that add or change menu
+		 * items (language switchers such as Weglot or WPML, visibility rules…)
+		 * work here too. Items keep the order the filters return.
+		 */
+		$args  = (object) array(
+			'menu'            => $menu,
+			'theme_location'  => $loc,
+			'container'       => '',
+			'container_class' => '',
+			'container_id'    => '',
+			'menu_class'      => 'yem-list',
+			'menu_id'         => '',
+			'echo'            => false,
+			'fallback_cb'     => '',
+			'before'          => '',
+			'after'           => '',
+			'link_before'     => '',
+			'link_after'      => '',
+			'items_wrap'      => '<ul>%3$s</ul>',
+			'item_spacing'    => 'preserve',
+			'depth'           => 0,
+			'walker'          => '',
+			'elegant_menus'   => true,
+		);
+		$items = apply_filters( 'wp_nav_menu_objects', $items, $args );
+
+		return is_array( $items ) ? array_values( $items ) : array();
 	}
 
 	/**
@@ -286,25 +317,19 @@ class YEM_Renderer {
 		foreach ( $items as $item ) {
 			$ids[ (int) $item->ID ] = true;
 		}
+		unset( $item );
 
 		$tree = array();
 		foreach ( $items as $item ) {
-			$parent = (int) $item->menu_item_parent;
+			$parent = isset( $item->menu_item_parent ) ? (int) $item->menu_item_parent : 0;
 			if ( $parent && ! isset( $ids[ $parent ] ) ) {
 				$parent = 0;
 			}
 			$tree[ $parent ][] = $item;
 		}
 
-		foreach ( $tree as &$children ) {
-			usort(
-				$children,
-				function ( $a, $b ) {
-					return (int) $a->menu_order - (int) $b->menu_order;
-				}
-			);
-		}
-
+		// Order is kept as given: wp_get_nav_menu_items() sorts by menu_order,
+		// and items added by filters stay where the filter put them.
 		return $tree;
 	}
 

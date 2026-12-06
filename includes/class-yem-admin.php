@@ -286,7 +286,9 @@ class YEM_Admin {
 			return;
 		}
 		$raw = isset( $_POST['yem'] ) ? wp_unslash( $_POST['yem'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitised by schema.
-		update_post_meta( $post_id, YEM_Settings::META_KEY, YEM_Settings::sanitize( $raw ) );
+		$clean = YEM_Settings::sanitize( $raw );
+		update_post_meta( $post_id, YEM_Settings::META_KEY, $clean );
+		update_post_meta( $post_id, YEM_Plugin::SITEWIDE_KEY, $clean['sitewide'] ? '1' : '0' );
 	}
 
 	/* --------------------------------------------------------------- usage */
@@ -294,6 +296,8 @@ class YEM_Admin {
 	public static function box_usage( $post ) {
 		$code = sprintf( '[elegant_menu id="%d"]', $post->ID );
 		?>
+		<p><strong><?php esc_html_e( 'Easiest: every page', 'elegant-menus' ); ?></strong><br>
+		<?php esc_html_e( 'Tick "Show on every page automatically" in the General tab and publish. Done.', 'elegant-menus' ); ?></p>
 		<p><strong><?php esc_html_e( 'YOOtheme Pro builder', 'elegant-menus' ); ?></strong><br>
 		<?php
 		/* translators: %d: preset id */
@@ -323,6 +327,9 @@ class YEM_Admin {
 	public static function column( $column, $post_id ) {
 		if ( 'yem_shortcode' === $column ) {
 			printf( '<code>[elegant_menu id="%d"]</code>', (int) $post_id );
+			if ( '1' === get_post_meta( $post_id, YEM_Plugin::SITEWIDE_KEY, true ) ) {
+				echo ' <span class="yem-badge">' . esc_html__( 'Every page', 'elegant-menus' ) . '</span>';
+			}
 		} elseif ( 'yem_style' === $column ) {
 			$s      = YEM_Settings::sanitize( YEM_Settings::get_preset_settings( $post_id ) );
 			$fields = YEM_Settings::flat_fields();
@@ -359,7 +366,9 @@ class YEM_Admin {
 			)
 		);
 		if ( $new_id && ! is_wp_error( $new_id ) ) {
-			update_post_meta( $new_id, YEM_Settings::META_KEY, YEM_Settings::get_preset_settings( $id ) );
+			$copy             = YEM_Settings::get_preset_settings( $id );
+			$copy['sitewide'] = 0; // a copy never appears on the site by itself
+			update_post_meta( $new_id, YEM_Settings::META_KEY, $copy );
 			wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $new_id ) );
 			exit;
 		}
