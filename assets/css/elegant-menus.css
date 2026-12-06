@@ -374,6 +374,19 @@
 	backdrop-filter: blur(var(--yem-blur));
 }
 
+/* Glass panels (background opacity below 100%): the accent layers that sweep in
+   ahead of the surface fade away once it is in place, so only the translucent,
+   blurred background stays between the menu and the page. */
+.yem-glass:not(.yem-anim--card):not(.yem-anim--horizon).is-open .yem-layer--1,
+.yem-glass:not(.yem-anim--split).is-open .yem-layer--2 {
+	animation: yem-glass-out calc(var(--yem-dur) * .45) ease calc(var(--yem-dur) * .8) both;
+}
+.yem-glass:not(.yem-anim--card):not(.yem-anim--horizon).is-closing .yem-layer--1,
+.yem-glass:not(.yem-anim--split).is-closing .yem-layer--2 {
+	opacity: 0;
+}
+@keyframes yem-glass-out { from { opacity: 1; } to { opacity: 0; } }
+
 /* Gradient tint and photo settle in once the surface is in place */
 .yem-tint,
 .yem-media {
@@ -509,10 +522,30 @@
 .yem-anim--split .yem-layer--3 {
 	display: block;
 	background: var(--yem-bg);
+	-webkit-backdrop-filter: blur(var(--yem-blur));
+	backdrop-filter: blur(var(--yem-blur));
 }
 .yem-anim--split .yem-layer--2 { bottom: calc(50% - 1px); transform: translate3d(0, -101%, 0); --in: 0ms; --out: calc(var(--yem-dur) * .2); }
 .yem-anim--split .yem-layer--3 { top: calc(50% - 1px); transform: translate3d(0, 101%, 0); --in: 0ms; }
 .yem-anim--split.is-open .yem-layer { transform: translate3d(0, 0, 0); }
+/* translucent halves must not overlap, or the seam shows twice as dense */
+.yem-glass.yem-anim--split .yem-layer--2 { bottom: 50%; }
+.yem-glass.yem-anim--split .yem-layer--3 { top: 50%; }
+/* one blur for the whole surface, so it does not break at the seam */
+.yem-glass.yem-anim--split .yem-layer {
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+.yem-glass.yem-anim--split .yem-bg {
+	-webkit-backdrop-filter: blur(0px);
+	backdrop-filter: blur(0px);
+	transition: backdrop-filter calc(var(--yem-dur) * .6) ease, -webkit-backdrop-filter calc(var(--yem-dur) * .6) ease;
+}
+.yem-glass.yem-anim--split.is-open .yem-bg {
+	-webkit-backdrop-filter: blur(var(--yem-blur));
+	backdrop-filter: blur(var(--yem-blur));
+	transition-delay: calc(var(--yem-dur) * .3);
+}
 
 /* Diagonal – an oversized, tilted sheet sweeps across */
 .yem-anim--diagonal .yem-layer--1 { display: block; }

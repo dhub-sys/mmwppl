@@ -9,6 +9,7 @@
 - **11 animations ανοίγματος, που δουλεύουν σε κάθε layout:** Circle reveal (ξεκινά από το burger· σε floating off-canvas και modal γίνεται ένας μόνο κύκλος), Card glide (όλη η κάρτα γλιστρά μέσα με μια λάμψη, ιδανικό για floating off-canvas με στρογγυλεμένες γωνίες), Horizon (μια γραμμή ορίζοντα ισιώνει και ανοίγει), Curtain, Slide, Layers, Split, Diagonal, Iris, Frosted glass, 3D flip.
 - **7 τρόποι εισόδου των items:** Mask, Climb (ανεβαίνουν με κλίση και ισιώνουν), Fade up, Slide, 3D rotate, Blur, Scale.
 - **8 hover effects:** Text roll, Flight (ένα αεροπλανάκι σχεδιάζει την υπογράμμιση· μπορείς να βάλεις το δικό σου SVG, με περιστροφή, μέγεθος και χρώμα), Contrail, Underline, Strike, Shift, Dim others, Colour.
+- **Γυάλινο φόντο:** διαφάνεια (0–100%) και blur (π.χ. 9px) για το φόντο του off-canvas ή του modal, στην καρτέλα Χρώματα.
 - **Εικόνα φόντου** με αργό zoom και blending (π.χ. tinted στο χρώμα του φόντου), καθώς και **κουμπί CTA** (filled, outline ή link).
 - **Ομαλή κίνηση:** οι μεγάλες επιφάνειες κινούνται μόνο με transform και opacity (GPU), με easings Silk και Glide. Τα items μπαίνουν αργά και φεύγουν γρήγορα.
 - **7 μορφές burger → X:** Classic, Squeeze, Spin, Elastic, Twist, Minimal, Asymmetric, με προαιρετικό σχήμα (κύκλος, rounded, square) και label (π.χ. «Menu» / «Close»).

@@ -4,7 +4,7 @@ Tags: menu, burger, off-canvas, yootheme, animation
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 
 Burger, fullscreen and drawer menus with multi-level submenus, elegant animation presets and full colour control. YOOtheme Pro element, widget and shortcode.
@@ -21,6 +21,11 @@ Burger, fullscreen and drawer menus with multi-level submenus, elegant animation
 * Accessible: focus trap, Esc, aria attributes, reduced-motion support
 
 == Changelog ==
+
+= 1.4.2 =
+* Glass background: "Background opacity" (now 0–100%) and "Background blur (glass)" sit together in the Colours tab.
+* With opacity below 100% the coloured accent layers fade out once the panel is open, so only the translucent, blurred background stays (off-canvas, modal and full screen).
+* Split animation: a single blur and no seam in glass mode.
 
 = 1.4.1 =
 * Flight hover: smaller plane, flying a little above the underline.
