@@ -151,20 +151,33 @@
 		position: function () {
 			var t = this.toggle.getBoundingClientRect();
 			var p = this.panel.getBoundingClientRect();
+			// The animated surface: whole panel, a modal window or an off-canvas side.
+			var bgEl = this.panel.querySelector('.yem-bg');
+			var b = bgEl ? bgEl.getBoundingClientRect() : p;
 			var visible = t.width > 0 && t.height > 0;
-			var cx = visible ? t.left + t.width / 2 - p.left : p.width - 44;
-			var cy = visible ? t.top + t.height / 2 - p.top : 44;
-			var r = Math.sqrt(Math.pow(Math.max(cx, p.width - cx), 2) + Math.pow(Math.max(cy, p.height - cy), 2));
+			var tx = t.left + t.width / 2;
+			var ty = t.top + t.height / 2;
+			var inside = visible && tx >= b.left && tx <= b.right && ty >= b.top && ty <= b.bottom;
+
+			// Circle origin relative to the surface; from outside it, start at the nearest edge.
+			var cx = visible ? Math.min(Math.max(tx, b.left), b.right) - b.left : b.width - 44;
+			var cy = visible ? Math.min(Math.max(ty, b.top), b.bottom) - b.top : 44;
+			var r = Math.sqrt(Math.pow(Math.max(cx, b.width - cx), 2) + Math.pow(Math.max(cy, b.height - cy), 2));
 
 			this.panel.style.setProperty('--yem-ox', cx + 'px');
 			this.panel.style.setProperty('--yem-oy', cy + 'px');
 			this.panel.style.setProperty('--yem-r', Math.ceil(r + 4) + 'px');
 
-			if (!this.closeBtn) return;
+			this.closeInside = inside;
+			if (!this.closeBtn) return inside;
 			var s = this.closeBtn.style;
-			if (!visible) {
-				s.top = '24px'; s.right = '24px'; s.left = 'auto'; s.bottom = 'auto';
-				return;
+			if (!inside) {
+				// Burger outside the modal / off-canvas: close button goes in its top corner.
+				s.top = (b.top - p.top + 16) + 'px';
+				s.right = (p.right - b.right + 16) + 'px';
+				s.left = 'auto';
+				s.bottom = 'auto';
+				return inside;
 			}
 			s.top = (t.top - p.top) + 'px';
 			s.bottom = 'auto';
@@ -175,6 +188,7 @@
 				s.left = (t.left - p.left) + 'px';
 				s.right = 'auto';
 			}
+			return inside;
 		},
 
 		open: function () {
@@ -194,7 +208,8 @@
 
 			panel.classList.add('is-open');
 			this.root.classList.add('is-open');
-			this.toggle.classList.add('is-active');
+			// Morph the page burger only when the close button sits on top of it.
+			this.toggle.classList.toggle('is-active', this.closeInside !== false);
 			this.toggle.setAttribute('aria-expanded', 'true');
 
 			window.requestAnimationFrame(function () {

@@ -89,6 +89,10 @@ class YEM_Renderer {
 			<span class="yem-layer yem-layer--1"></span>
 			<span class="yem-layer yem-layer--2"></span>
 			<span class="yem-layer yem-layer--3"></span>
+			<span class="yem-tint"></span>
+			<?php if ( '' !== $s['bg_image'] ) : ?>
+				<span class="yem-media" style="background-image:url('<?php echo esc_url( $s['bg_image'] ); ?>')"></span>
+			<?php endif; ?>
 		</div>
 		<button type="button" class="yem-close" aria-label="<?php esc_attr_e( 'Close menu', 'elegant-menus' ); ?>">
 			<?php echo self::burger(); // phpcs:ignore ?>
@@ -102,6 +106,14 @@ class YEM_Renderer {
 					<?php echo self::render_list( $tree, 0, 0, $s, $uid, '' ); // phpcs:ignore ?>
 				</div>
 			</nav>
+			<?php if ( '' !== $s['cta_text'] ) : ?>
+				<div class="yem-cta-wrap">
+					<a class="yem-cta yem-cta--<?php echo esc_attr( $s['cta_style'] ); ?>" href="<?php echo esc_url( '' !== $s['cta_url'] ? $s['cta_url'] : '#' ); ?>">
+						<span><?php echo esc_html( $s['cta_text'] ); ?></span>
+						<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+					</a>
+				</div>
+			<?php endif; ?>
 			<?php if ( '' !== trim( $s['footer_text'] ) ) : ?>
 				<div class="yem-footer"><?php echo wp_kses_post( do_shortcode( $s['footer_text'] ) ); ?></div>
 			<?php endif; ?>

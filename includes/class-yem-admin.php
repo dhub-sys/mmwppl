@@ -29,6 +29,7 @@ class YEM_Admin {
 		if ( ! self::is_screen() ) {
 			return;
 		}
+		wp_enqueue_media();
 		wp_enqueue_style( 'wp-color-picker' );
 		wp_enqueue_style( 'elegant-menus' );
 		wp_enqueue_style( 'elegant-menus-admin', YEM_URL . 'assets/css/admin.css', array(), YEM_VERSION );
@@ -41,8 +42,12 @@ class YEM_Admin {
 			array(
 				'ajax'    => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'yem_preview' ),
-				'presets' => YEM_Settings::style_presets(),
-				'copied'  => __( 'Copied!', 'elegant-menus' ),
+				'presets'   => YEM_Settings::style_presets(),
+				'styleKeys' => YEM_Settings::style_keys(),
+				'defaults'  => YEM_Settings::defaults(),
+				'copied'    => __( 'Copied!', 'elegant-menus' ),
+				'pickImage' => __( 'Choose background image', 'elegant-menus' ),
+				'useImage'  => __( 'Use this image', 'elegant-menus' ),
 			)
 		);
 	}
@@ -104,21 +109,35 @@ class YEM_Admin {
 		$values = YEM_Settings::get_preset_settings( $post->ID );
 		wp_nonce_field( 'yem_save', 'yem_nonce' );
 		?>
+		<?php
+		$groups = array(
+			'aviation' => __( 'Aviation – for flight schools & pilot academies', 'elegant-menus' ),
+			'general'  => __( 'General', 'elegant-menus' ),
+		);
+		?>
 		<div class="yem-quick">
 			<h4><?php esc_html_e( 'Quick styles', 'elegant-menus' ); ?></h4>
-			<p class="description"><?php esc_html_e( 'One click applies colours, animations and type. Fine-tune afterwards.', 'elegant-menus' ); ?></p>
-			<div class="yem-quick__list">
-				<?php foreach ( YEM_Settings::style_presets() as $key => $preset ) : ?>
-					<button type="button" class="yem-quick__item" data-preset="<?php echo esc_attr( $key ); ?>">
-						<span class="yem-quick__swatch">
-							<?php foreach ( $preset['swatch'] as $color ) : ?>
-								<i style="background:<?php echo esc_attr( $color ); ?>"></i>
-							<?php endforeach; ?>
-						</span>
-						<span class="yem-quick__name"><?php echo esc_html( $preset['label'] ); ?></span>
-					</button>
-				<?php endforeach; ?>
-			</div>
+			<p class="description"><?php esc_html_e( 'One click sets layout, colours, animations and type (your menu, texts and image stay). Fine-tune afterwards.', 'elegant-menus' ); ?></p>
+			<?php foreach ( $groups as $group_key => $group_label ) : ?>
+				<p class="yem-quick__group"><?php echo esc_html( $group_label ); ?></p>
+				<div class="yem-quick__list">
+					<?php foreach ( YEM_Settings::style_presets() as $key => $preset ) : ?>
+						<?php
+						if ( ( isset( $preset['group'] ) ? $preset['group'] : 'general' ) !== $group_key ) {
+							continue;
+						}
+						?>
+						<button type="button" class="yem-quick__item" data-preset="<?php echo esc_attr( $key ); ?>"<?php echo ! empty( $preset['note'] ) ? ' title="' . esc_attr( $preset['note'] ) . '"' : ''; ?>>
+							<span class="yem-quick__swatch">
+								<?php foreach ( $preset['swatch'] as $color ) : ?>
+									<i style="background:<?php echo esc_attr( $color ); ?>"></i>
+								<?php endforeach; ?>
+							</span>
+							<span class="yem-quick__name"><?php echo esc_html( $preset['label'] ); ?></span>
+						</button>
+					<?php endforeach; ?>
+				</div>
+			<?php endforeach; ?>
 		</div>
 
 		<div class="yem-tabs">
@@ -150,7 +169,7 @@ class YEM_Admin {
 	private static function field( $key, array $field, $value ) {
 		$id   = 'yem-field-' . $key;
 		$name = 'yem[' . $key . ']';
-		$wide = in_array( $field['type'], array( 'textarea', 'menu' ), true ) ? ' yem-field--wide' : '';
+		$wide = in_array( $field['type'], array( 'textarea', 'menu', 'image' ), true ) ? ' yem-field--wide' : '';
 
 		echo '<div class="yem-field yem-field--' . esc_attr( $field['type'] ) . $wide . '" data-key="' . esc_attr( $key ) . '">';
 
@@ -223,6 +242,22 @@ class YEM_Admin {
 						esc_attr( isset( $field['min'] ) ? $field['min'] : '' ),
 						esc_attr( isset( $field['max'] ) ? $field['max'] : '' )
 					);
+					break;
+
+				case 'image':
+					printf(
+						'<div class="yem-image"><span class="yem-image__thumb"%4$s></span><input type="url" class="regular-text" id="%1$s" name="%2$s" value="%3$s" placeholder="https://"> <button type="button" class="button yem-image__pick">%5$s</button> <button type="button" class="button-link yem-image__clear">%6$s</button></div>',
+						esc_attr( $id ),
+						esc_attr( $name ),
+						esc_attr( $value ),
+						$value ? ' style="background-image:url(\'' . esc_url( $value ) . '\')"' : '',
+						esc_html__( 'Choose image', 'elegant-menus' ),
+						esc_html__( 'Remove', 'elegant-menus' )
+					);
+					break;
+
+				case 'url':
+					printf( '<input type="url" class="regular-text" id="%s" name="%s" value="%s" placeholder="https://">', esc_attr( $id ), esc_attr( $name ), esc_attr( $value ) );
 					break;
 
 				case 'textarea':

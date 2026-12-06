@@ -4,14 +4,16 @@ Tags: menu, burger, off-canvas, yootheme, animation
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 
 Burger, fullscreen and drawer menus with multi-level submenus, elegant animation presets and full colour control. YOOtheme Pro element, widget and shortcode.
 
 == Description ==
 
-* 10 opening animations, 6 item entrances, 6 hover effects, 7 burger morphs
+* Layouts: full modal (fullscreen), centred modal window, off-canvas left/right (flush or floating)
+* 10 opening animations, 7 item entrances, 8 hover effects, 7 burger morphs
+* Background image, call-to-action button, 14 quick styles including 4 for aviation / flight schools
 * Unlimited submenu levels: drill-down panels or accordion
 * Colours, gradients, glass blur, typography, alignment, numbering
 * Six one-click quick styles and a live preview in the editor
@@ -19,6 +21,14 @@ Burger, fullscreen and drawer menus with multi-level submenus, elegant animation
 * Accessible: focus trap, Esc, aria attributes, reduced-motion support
 
 == Changelog ==
+
+= 1.1.0 =
+* New: layout choice – fullscreen, centred modal, off-canvas left/right, floating off-canvas.
+* New: Horizon and Slide animations, Climb entrance, Flight and Contrail hover effects.
+* New: background image with slow zoom and blending, call-to-action button.
+* New: eight quick styles, four of them for pilot academies (Captain's Gold, Flight Deck, Clear Skies, Night Radar).
+* Smoother motion: GPU-only circle and diagonal reveals, Silk/Glide easings, softer item entrances and lighter exits.
+* Drawer animations from 1.0 are migrated to the off-canvas layout automatically.
 
 = 1.0.0 =
 * First release.

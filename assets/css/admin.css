@@ -169,3 +169,22 @@
 	box-shadow: 0 0 0 1px rgba(0,0,0,.1);
 }
 .yem-dot + .yem-dot + * { margin-left: 8px; }
+
+.yem-quick__group {
+	margin: 14px 0 8px;
+	color: #50575e;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+}
+
+.yem-image { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.yem-image__thumb {
+	width: 64px;
+	height: 40px;
+	border-radius: 4px;
+	background: #f0f0f1 center / cover no-repeat;
+	box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
+}
+.yem-image__clear { color: #b32d2e; }

@@ -31,6 +31,42 @@ class YEM_Settings {
 						'desc'    => __( 'Menu (or theme location) whose items are shown. Build it in Appearance → Menus; nested items become submenus (unlimited levels).', 'elegant-menus' ),
 						'default' => '',
 					),
+					'layout'           => array(
+						'type'    => 'select',
+						'label'   => __( 'Menu layout', 'elegant-menus' ),
+						'desc'    => __( 'Fullscreen covers the whole page. Modal is a centred window. Off-canvas slides a side panel over the page. Every opening animation works with every layout.', 'elegant-menus' ),
+						'options' => array(
+							'fullscreen'      => __( 'Full modal – fullscreen', 'elegant-menus' ),
+							'modal'           => __( 'Centred modal window', 'elegant-menus' ),
+							'offcanvas-right' => __( 'Off-canvas – right', 'elegant-menus' ),
+							'offcanvas-left'  => __( 'Off-canvas – left', 'elegant-menus' ),
+						),
+						'default' => 'fullscreen',
+					),
+					'offcanvas_floating' => array(
+						'type'    => 'checkbox',
+						'label'   => __( 'Floating off-canvas (detached, rounded panel)', 'elegant-menus' ),
+						'default' => 0,
+					),
+					'panel_width'      => array(
+						'type'    => 'range',
+						'label'   => __( 'Off-canvas / modal width', 'elegant-menus' ),
+						'min'     => 260,
+						'max'     => 1000,
+						'step'    => 10,
+						'unit'    => 'px',
+						'var'     => '--yem-panel-w',
+						'default' => 480,
+					),
+					'panel_radius'     => array(
+						'type'    => 'range',
+						'label'   => __( 'Corner radius (modal & floating)', 'elegant-menus' ),
+						'min'     => 0,
+						'max'     => 48,
+						'unit'    => 'px',
+						'var'     => '--yem-radius',
+						'default' => 20,
+					),
 					'trigger_position' => array(
 						'type'    => 'select',
 						'label'   => __( 'Burger position', 'elegant-menus' ),
@@ -83,12 +119,6 @@ class YEM_Settings {
 						'type'    => 'checkbox',
 						'label'   => __( 'Editorial numbering (01, 02…) on top-level items', 'elegant-menus' ),
 						'default' => 0,
-					),
-					'footer_text'      => array(
-						'type'    => 'textarea',
-						'label'   => __( 'Footer content in the menu', 'elegant-menus' ),
-						'desc'    => __( 'Optional HTML shown under the menu (contact, socials, address). Shortcodes allowed.', 'elegant-menus' ),
-						'default' => '',
 					),
 					'z_index'          => array(
 						'type'    => 'number',
@@ -172,16 +202,16 @@ class YEM_Settings {
 						'type'    => 'select',
 						'label'   => __( 'Opening animation', 'elegant-menus' ),
 						'options' => array(
-							'circle'       => __( 'Circle reveal – grows from the burger', 'elegant-menus' ),
-							'curtain'      => __( 'Curtain – two-tone drop, exits downward', 'elegant-menus' ),
-							'split'        => __( 'Split – halves meet in the middle', 'elegant-menus' ),
-							'diagonal'     => __( 'Diagonal sweep', 'elegant-menus' ),
-							'layers'       => __( 'Layers – three colour sheets slide in', 'elegant-menus' ),
-							'inset'        => __( 'Iris – rounded frame expands', 'elegant-menus' ),
-							'blur'         => __( 'Frosted glass – fade with blur', 'elegant-menus' ),
-							'flip'         => __( '3D flip down', 'elegant-menus' ),
-							'drawer-right' => __( 'Drawer – from the right', 'elegant-menus' ),
-							'drawer-left'  => __( 'Drawer – from the left', 'elegant-menus' ),
+							'circle'   => __( 'Circle reveal – grows from the burger', 'elegant-menus' ),
+							'horizon'  => __( 'Horizon – a line levels out and opens', 'elegant-menus' ),
+							'curtain'  => __( 'Curtain – two-tone drop, exits downward', 'elegant-menus' ),
+							'slide'    => __( 'Slide – glides in from the side', 'elegant-menus' ),
+							'layers'   => __( 'Layers – three colour sheets slide in', 'elegant-menus' ),
+							'split'    => __( 'Split – halves meet in the middle', 'elegant-menus' ),
+							'diagonal' => __( 'Diagonal sweep', 'elegant-menus' ),
+							'inset'    => __( 'Iris – rounded frame expands', 'elegant-menus' ),
+							'blur'     => __( 'Frosted glass – fade with blur', 'elegant-menus' ),
+							'flip'     => __( '3D flip down', 'elegant-menus' ),
 						),
 						'default' => 'circle',
 					),
@@ -190,6 +220,7 @@ class YEM_Settings {
 						'label'   => __( 'Menu items entrance', 'elegant-menus' ),
 						'options' => array(
 							'mask'    => __( 'Mask – text rises from a hidden line', 'elegant-menus' ),
+							'climb'   => __( 'Climb – rises at an angle and levels out', 'elegant-menus' ),
 							'fade-up' => __( 'Fade up', 'elegant-menus' ),
 							'slide'   => __( 'Slide from the side', 'elegant-menus' ),
 							'rotate'  => __( '3D rotate', 'elegant-menus' ),
@@ -203,6 +234,8 @@ class YEM_Settings {
 						'label'   => __( 'Hover effect', 'elegant-menus' ),
 						'options' => array(
 							'roll'      => __( 'Text roll', 'elegant-menus' ),
+							'flight'    => __( 'Flight – a small plane draws the underline', 'elegant-menus' ),
+							'contrail'  => __( 'Contrail – a line sweeps through', 'elegant-menus' ),
 							'underline' => __( 'Drawn underline', 'elegant-menus' ),
 							'strike'    => __( 'Strike-through line', 'elegant-menus' ),
 							'shift'     => __( 'Shift with accent dash', 'elegant-menus' ),
@@ -215,10 +248,10 @@ class YEM_Settings {
 						'type'    => 'range',
 						'label'   => __( 'Duration', 'elegant-menus' ),
 						'min'     => 300,
-						'max'     => 1800,
+						'max'     => 2400,
 						'step'    => 50,
 						'unit'    => 'ms',
-						'default' => 900,
+						'default' => 1100,
 					),
 					'stagger'        => array(
 						'type'    => 'range',
@@ -227,29 +260,21 @@ class YEM_Settings {
 						'max'     => 200,
 						'step'    => 5,
 						'unit'    => 'ms',
-						'default' => 60,
+						'default' => 70,
 					),
 					'easing'         => array(
 						'type'    => 'select',
 						'label'   => __( 'Easing', 'elegant-menus' ),
 						'options' => array(
+							'silk'   => __( 'Silk – soft and fluid (recommended)', 'elegant-menus' ),
+							'glide'  => __( 'Glide – gentle start, long settle', 'elegant-menus' ),
 							'expo'   => __( 'Expo – crisp and luxurious', 'elegant-menus' ),
 							'quart'  => __( 'Quart – balanced', 'elegant-menus' ),
 							'circ'   => __( 'Circ – fast start', 'elegant-menus' ),
 							'back'   => __( 'Back – playful overshoot', 'elegant-menus' ),
 							'smooth' => __( 'Smooth – soft sine', 'elegant-menus' ),
 						),
-						'default' => 'expo',
-					),
-					'drawer_width'   => array(
-						'type'    => 'range',
-						'label'   => __( 'Drawer width', 'elegant-menus' ),
-						'min'     => 260,
-						'max'     => 900,
-						'step'    => 10,
-						'unit'    => 'px',
-						'var'     => '--yem-drawer-w',
-						'default' => 480,
+						'default' => 'silk',
 					),
 					'backdrop_blur'  => array(
 						'type'    => 'range',
@@ -294,6 +319,75 @@ class YEM_Settings {
 						'type'    => 'checkbox',
 						'label'   => __( 'Show parent title next to Back', 'elegant-menus' ),
 						'default' => 1,
+					),
+				),
+			),
+			'content'    => array(
+				'label'  => __( 'Content & media', 'elegant-menus' ),
+				'fields' => array(
+					'bg_image'         => array(
+						'type'    => 'image',
+						'label'   => __( 'Background image', 'elegant-menus' ),
+						'desc'    => __( 'Optional photo behind the menu (e.g. a cockpit, a runway at dusk). It fades in with a slow zoom.', 'elegant-menus' ),
+						'default' => '',
+					),
+					'bg_image_opacity' => array(
+						'type'    => 'range',
+						'label'   => __( 'Image strength', 'elegant-menus' ),
+						'min'     => 0,
+						'max'     => 100,
+						'unit'    => '%',
+						'default' => 35,
+					),
+					'bg_image_blend'   => array(
+						'type'    => 'select',
+						'label'   => __( 'Image blending', 'elegant-menus' ),
+						'options' => array(
+							'luminosity' => __( 'Tinted by the background colour (elegant)', 'elegant-menus' ),
+							'normal'     => __( 'Natural colours', 'elegant-menus' ),
+							'multiply'   => __( 'Multiply (for light backgrounds)', 'elegant-menus' ),
+							'screen'     => __( 'Screen (glowing)', 'elegant-menus' ),
+						),
+						'default' => 'luminosity',
+					),
+					'bg_image_position' => array(
+						'type'    => 'select',
+						'label'   => __( 'Image focus', 'elegant-menus' ),
+						'options' => array(
+							'center' => __( 'Centre', 'elegant-menus' ),
+							'top'    => __( 'Top', 'elegant-menus' ),
+							'bottom' => __( 'Bottom', 'elegant-menus' ),
+							'left'   => __( 'Left', 'elegant-menus' ),
+							'right'  => __( 'Right', 'elegant-menus' ),
+						),
+						'default' => 'center',
+					),
+					'cta_text'         => array(
+						'type'    => 'text',
+						'label'   => __( 'Call-to-action button text', 'elegant-menus' ),
+						'desc'    => __( 'E.g. "Book a discovery flight". Empty = no button.', 'elegant-menus' ),
+						'default' => '',
+					),
+					'cta_url'          => array(
+						'type'    => 'url',
+						'label'   => __( 'Call-to-action link', 'elegant-menus' ),
+						'default' => '',
+					),
+					'cta_style'        => array(
+						'type'    => 'select',
+						'label'   => __( 'Call-to-action style', 'elegant-menus' ),
+						'options' => array(
+							'filled'  => __( 'Filled (accent colour)', 'elegant-menus' ),
+							'outline' => __( 'Outline', 'elegant-menus' ),
+							'link'    => __( 'Text link with arrow', 'elegant-menus' ),
+						),
+						'default' => 'filled',
+					),
+					'footer_text'      => array(
+						'type'    => 'textarea',
+						'label'   => __( 'Footer content in the menu', 'elegant-menus' ),
+						'desc'    => __( 'Optional HTML shown under the menu (contact, socials, address). Shortcodes allowed.', 'elegant-menus' ),
+						'default' => '',
 					),
 				),
 			),
@@ -384,7 +478,7 @@ class YEM_Settings {
 					),
 					'scrim_color'       => array(
 						'type'    => 'color',
-						'label'   => __( 'Page overlay (drawers)', 'elegant-menus' ),
+						'label'   => __( 'Page overlay (modal & off-canvas)', 'elegant-menus' ),
 						'default' => '#000000',
 					),
 					'scrim_opacity'     => array(
@@ -524,78 +618,165 @@ class YEM_Settings {
 	}
 
 	/**
-	 * Ready-made colour/animation combinations offered in the admin.
+	 * Ready-made looks offered in the admin. Applying one resets every key
+	 * listed in style_keys() to the style's value or to the default.
 	 */
 	public static function style_presets() {
+		$c = function ( $bg, $bg2, $layer, $text, $hover, $sub, $muted, $burger, $open ) {
+			return array(
+				'bg_color' => $bg, 'bg_color_2' => $bg2, 'layer_color' => $layer, 'text_color' => $text,
+				'hover_color' => $hover, 'active_color' => $hover, 'sub_text_color' => $sub, 'muted_color' => $muted,
+				'burger_color' => $burger, 'burger_color_open' => $open,
+			);
+		};
+
 		return array(
-			'noir'     => array(
+			/* ---------------------------------------------------- aviation */
+			'captain'   => array(
+				'group'  => 'aviation',
+				'label'  => "Captain's Gold",
+				'note'   => 'Navy & gold braid, horizon reveal, plane underline',
+				'swatch' => array( '#0b1a33', '#c9a227', '#f5f1e6' ),
+				'values' => $c( '#0b1a33', '#1b3561', '#c9a227', '#f5f1e6', '#d9b64a', '#cdd5e4', '#8190ad', '#0b1a33', '#f5f1e6' ) + array(
+					'gradient' => 'radial', 'layout' => 'fullscreen', 'animation' => 'horizon', 'item_animation' => 'climb',
+					'hover_effect' => 'flight', 'easing' => 'silk', 'duration' => 1300, 'stagger' => 80,
+					'font_weight' => '300', 'text_transform' => 'uppercase', 'letter_spacing' => 6, 'font_size' => 50,
+					'font_size_mobile' => 28, 'sub_font_size' => 24, 'numbering' => 1, 'burger_style' => 'asym', 'line_height' => 120,
+				),
+			),
+			'flightdeck' => array(
+				'group'  => 'aviation',
+				'label'  => 'Flight Deck',
+				'note'   => 'Cockpit amber on night blue, floating off-canvas',
+				'swatch' => array( '#070b12', '#ffb000', '#e8edf5' ),
+				'values' => $c( '#070b12', '#122238', '#ffb000', '#e8edf5', '#ffb000', '#b9c4d6', '#6c7a90', '#070b12', '#e8edf5' ) + array(
+					'gradient' => 'linear', 'layout' => 'offcanvas-right', 'offcanvas_floating' => 1, 'panel_width' => 520,
+					'animation' => 'slide', 'item_animation' => 'climb', 'hover_effect' => 'contrail', 'easing' => 'glide',
+					'duration' => 1100, 'font_weight' => '500', 'text_transform' => 'uppercase', 'letter_spacing' => 8,
+					'font_size' => 30, 'font_size_mobile' => 24, 'sub_font_size' => 18, 'numbering' => 1, 'line_height' => 130,
+					'item_spacing' => 8, 'burger_shape' => 'circle', 'burger_bg' => '#ffb000', 'burger_style' => 'minimal',
+				),
+			),
+			'clearskies' => array(
+				'group'  => 'aviation',
+				'label'  => 'Clear Skies',
+				'note'   => 'Airy sky gradient, circle reveal from the burger',
+				'swatch' => array( '#f4f8fd', '#2f7fd1', '#0c2340' ),
+				'values' => $c( '#f4f8fd', '#bcdaf7', '#2f7fd1', '#0c2340', '#2f7fd1', '#1f3a5c', '#7a8ea8', '#0c2340', '#0c2340' ) + array(
+					'gradient' => 'linear', 'layout' => 'fullscreen', 'animation' => 'circle', 'item_animation' => 'fade-up',
+					'hover_effect' => 'flight', 'easing' => 'silk', 'duration' => 1200, 'font_weight' => '400',
+					'letter_spacing' => -3, 'font_size' => 64, 'bg_image_blend' => 'multiply',
+				),
+			),
+			'radar'     => array(
+				'group'  => 'aviation',
+				'label'  => 'Night Radar',
+				'note'   => 'Radar green, monospace, iris reveal',
+				'swatch' => array( '#04110c', '#3dffa2', '#d8ffe9' ),
+				'values' => $c( '#04110c', '#0b3524', '#3dffa2', '#d8ffe9', '#3dffa2', '#a9dcc2', '#4f8c70', '#04110c', '#d8ffe9' ) + array(
+					'gradient' => 'radial', 'layout' => 'offcanvas-left', 'panel_width' => 560, 'animation' => 'inset',
+					'item_animation' => 'blur', 'hover_effect' => 'contrail', 'easing' => 'glide', 'font_weight' => '400',
+					'font_family' => '"JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace', 'text_transform' => 'uppercase',
+					'letter_spacing' => 2, 'font_size' => 32, 'sub_font_size' => 20, 'numbering' => 1, 'line_height' => 130,
+					'submenu_mode' => 'accordion', 'indicator' => 'plus',
+				),
+			),
+			/* ----------------------------------------------------- general */
+			'noir'      => array(
 				'label'  => 'Noir & Gold',
 				'swatch' => array( '#0e0e10', '#c8a97e', '#f4efe6' ),
-				'values' => array(
-					'bg_color' => '#0e0e10', 'bg_color_2' => '#1f1c19', 'gradient' => 'radial', 'bg_opacity' => 100,
-					'layer_color' => '#c8a97e', 'text_color' => '#f4efe6', 'hover_color' => '#c8a97e', 'active_color' => '#c8a97e',
-					'sub_text_color' => '#d9d2c5', 'muted_color' => '#8b8478', 'burger_color' => '#141414', 'burger_color_open' => '#f4efe6',
-					'animation' => 'circle', 'item_animation' => 'mask', 'hover_effect' => 'roll', 'easing' => 'expo',
-					'font_weight' => '300', 'text_transform' => 'none', 'letter_spacing' => -2, 'backdrop_blur' => 0,
+				'values' => $c( '#0e0e10', '#2a241d', '#c8a97e', '#f4efe6', '#c8a97e', '#d9d2c5', '#8b8478', '#141414', '#f4efe6' ) + array(
+					'gradient' => 'radial', 'animation' => 'circle', 'item_animation' => 'mask', 'hover_effect' => 'roll',
 				),
 			),
-			'ivory'    => array(
+			'ivory'     => array(
 				'label'  => 'Ivory Editorial',
 				'swatch' => array( '#f3efe7', '#1a1a1a', '#9a6b3f' ),
-				'values' => array(
-					'bg_color' => '#f3efe7', 'bg_color_2' => '#e7dfd0', 'gradient' => 'linear', 'bg_opacity' => 100,
-					'layer_color' => '#1a1a1a', 'text_color' => '#161616', 'hover_color' => '#9a6b3f', 'active_color' => '#9a6b3f',
-					'sub_text_color' => '#3b3732', 'muted_color' => '#8a8176', 'burger_color' => '#161616', 'burger_color_open' => '#161616',
-					'animation' => 'curtain', 'item_animation' => 'mask', 'hover_effect' => 'underline', 'easing' => 'quart',
-					'font_weight' => '400', 'text_transform' => 'none', 'letter_spacing' => -3, 'numbering' => 1, 'backdrop_blur' => 0,
+				'values' => $c( '#f3efe7', '#e2d8c6', '#1a1a1a', '#161616', '#9a6b3f', '#3b3732', '#8a8176', '#161616', '#161616' ) + array(
+					'gradient' => 'linear', 'animation' => 'curtain', 'item_animation' => 'mask', 'hover_effect' => 'underline',
+					'font_weight' => '400', 'letter_spacing' => -3, 'numbering' => 1, 'easing' => 'glide',
 				),
 			),
-			'midnight' => array(
+			'midnight'  => array(
 				'label'  => 'Midnight Glass',
 				'swatch' => array( '#0b1020', '#6c7cff', '#eef1ff' ),
-				'values' => array(
-					'bg_color' => '#0b1020', 'bg_color_2' => '#1d2a5c', 'gradient' => 'radial', 'bg_opacity' => 78,
-					'layer_color' => '#6c7cff', 'text_color' => '#eef1ff', 'hover_color' => '#9aa6ff', 'active_color' => '#9aa6ff',
-					'sub_text_color' => '#c7cdf2', 'muted_color' => '#7d86b3', 'burger_color' => '#0b1020', 'burger_color_open' => '#eef1ff',
-					'animation' => 'blur', 'item_animation' => 'blur', 'hover_effect' => 'shift', 'easing' => 'smooth',
-					'font_weight' => '500', 'text_transform' => 'none', 'letter_spacing' => -1, 'backdrop_blur' => 18,
+				'values' => $c( '#0b1020', '#26357a', '#6c7cff', '#eef1ff', '#9aa6ff', '#c7cdf2', '#7d86b3', '#0b1020', '#eef1ff' ) + array(
+					'gradient' => 'radial', 'bg_opacity' => 74, 'backdrop_blur' => 18, 'animation' => 'blur',
+					'item_animation' => 'blur', 'hover_effect' => 'shift', 'easing' => 'smooth', 'font_weight' => '500', 'letter_spacing' => -1,
 				),
 			),
-			'blush'    => array(
-				'label'  => 'Blush Drawer',
+			'blush'     => array(
+				'label'  => 'Blush Off-canvas',
 				'swatch' => array( '#fbefe9', '#d9826b', '#3a2622' ),
-				'values' => array(
-					'bg_color' => '#fbefe9', 'bg_color_2' => '#f4d8cd', 'gradient' => 'linear', 'bg_opacity' => 100,
-					'layer_color' => '#d9826b', 'text_color' => '#3a2622', 'hover_color' => '#c4654c', 'active_color' => '#c4654c',
-					'sub_text_color' => '#5c423c', 'muted_color' => '#a7877d', 'burger_color' => '#3a2622', 'burger_color_open' => '#3a2622',
-					'animation' => 'drawer-right', 'item_animation' => 'fade-up', 'hover_effect' => 'dim', 'easing' => 'quart',
-					'font_weight' => '400', 'text_transform' => 'none', 'letter_spacing' => -1, 'submenu_mode' => 'accordion', 'indicator' => 'plus',
-					'font_size' => 40, 'sub_font_size' => 22, 'backdrop_blur' => 4,
+				'values' => $c( '#fbefe9', '#f2cfc2', '#d9826b', '#3a2622', '#c4654c', '#5c423c', '#a7877d', '#3a2622', '#3a2622' ) + array(
+					'gradient' => 'linear', 'layout' => 'offcanvas-right', 'animation' => 'layers', 'item_animation' => 'fade-up',
+					'hover_effect' => 'dim', 'font_weight' => '400', 'letter_spacing' => -1, 'submenu_mode' => 'accordion',
+					'indicator' => 'plus', 'font_size' => 40, 'sub_font_size' => 22, 'backdrop_blur' => 4,
 				),
 			),
-			'electric' => array(
+			'electric'  => array(
 				'label'  => 'Electric Layers',
 				'swatch' => array( '#111111', '#ff4d2e', '#ffffff' ),
-				'values' => array(
-					'bg_color' => '#111111', 'bg_color_2' => '#f3ede2', 'gradient' => 'none', 'bg_opacity' => 100,
-					'layer_color' => '#ff4d2e', 'text_color' => '#ffffff', 'hover_color' => '#ff4d2e', 'active_color' => '#ff4d2e',
-					'sub_text_color' => '#e6e6e6', 'muted_color' => '#8c8c8c', 'burger_color' => '#111111', 'burger_color_open' => '#ffffff',
-					'animation' => 'layers', 'item_animation' => 'rotate', 'hover_effect' => 'strike', 'easing' => 'expo',
-					'font_weight' => '700', 'text_transform' => 'uppercase', 'letter_spacing' => -3, 'backdrop_blur' => 0,
+				'values' => $c( '#111111', '#f3ede2', '#ff4d2e', '#ffffff', '#ff4d2e', '#e6e6e6', '#8c8c8c', '#111111', '#ffffff' ) + array(
+					'gradient' => 'none', 'animation' => 'layers', 'item_animation' => 'rotate', 'hover_effect' => 'strike',
+					'easing' => 'expo', 'font_weight' => '700', 'text_transform' => 'uppercase', 'letter_spacing' => -3,
 				),
 			),
-			'emerald'  => array(
+			'emerald'   => array(
 				'label'  => 'Emerald Split',
 				'swatch' => array( '#0f2a22', '#d4af37', '#f1f5ef' ),
-				'values' => array(
-					'bg_color' => '#0f2a22', 'bg_color_2' => '#173d31', 'gradient' => 'none', 'bg_opacity' => 100,
-					'layer_color' => '#d4af37', 'text_color' => '#f1f5ef', 'hover_color' => '#d4af37', 'active_color' => '#d4af37',
-					'sub_text_color' => '#cfdcd3', 'muted_color' => '#7f9a8e', 'burger_color' => '#0f2a22', 'burger_color_open' => '#f1f5ef',
-					'animation' => 'split', 'item_animation' => 'slide', 'hover_effect' => 'roll', 'easing' => 'circ',
-					'font_weight' => '300', 'text_transform' => 'none', 'letter_spacing' => 0, 'backdrop_blur' => 0,
+				'values' => $c( '#0f2a22', '#1d4a3b', '#d4af37', '#f1f5ef', '#d4af37', '#cfdcd3', '#7f9a8e', '#0f2a22', '#f1f5ef' ) + array(
+					'gradient' => 'none', 'animation' => 'split', 'item_animation' => 'slide', 'hover_effect' => 'roll', 'easing' => 'circ',
+				),
+			),
+			'mono'      => array(
+				'label'  => 'Monochrome Modal',
+				'swatch' => array( '#ffffff', '#111111', '#777777' ),
+				'values' => $c( '#ffffff', '#f1f1f1', '#111111', '#111111', '#777777', '#333333', '#9a9a9a', '#111111', '#111111' ) + array(
+					'gradient' => 'none', 'layout' => 'modal', 'panel_width' => 640, 'animation' => 'flip', 'item_animation' => 'slide',
+					'hover_effect' => 'shift', 'font_weight' => '600', 'letter_spacing' => -4, 'font_size' => 44, 'align' => 'center',
+					'scrim_opacity' => 35, 'backdrop_blur' => 6,
+				),
+			),
+			'aurora'    => array(
+				'label'  => 'Aurora',
+				'swatch' => array( '#0d0b1e', '#7ef0d4', '#b78cff' ),
+				'values' => $c( '#0d0b1e', '#4a2290', '#7ef0d4', '#f3f0ff', '#7ef0d4', '#d6ccf5', '#8a80b3', '#0d0b1e', '#f3f0ff' ) + array(
+					'gradient' => 'radial', 'bg_opacity' => 82, 'backdrop_blur' => 22, 'layout' => 'offcanvas-right', 'offcanvas_floating' => 1,
+					'animation' => 'circle', 'item_animation' => 'blur', 'hover_effect' => 'contrail', 'font_weight' => '300', 'font_size' => 42,
+				),
+			),
+			'terracotta' => array(
+				'label'  => 'Terracotta',
+				'swatch' => array( '#f2e6da', '#b5532f', '#2b1a12' ),
+				'values' => $c( '#f2e6da', '#e3c3a6', '#b5532f', '#2b1a12', '#b5532f', '#4a3328', '#9b8172', '#2b1a12', '#2b1a12' ) + array(
+					'gradient' => 'linear', 'animation' => 'diagonal', 'item_animation' => 'mask', 'hover_effect' => 'underline',
+					'font_family' => '"Cormorant Garamond", "Playfair Display", Georgia, serif', 'font_weight' => '500', 'font_size' => 72,
+					'letter_spacing' => -2, 'line_height' => 100,
+				),
+			),
+			'sorbet'    => array(
+				'label'  => 'Sorbet',
+				'swatch' => array( '#ffd9c7', '#ff6f61', '#3d1f3a' ),
+				'values' => $c( '#ffe7dc', '#ffc2d1', '#ff6f61', '#3d1f3a', '#ff6f61', '#5b3557', '#a67d93', '#3d1f3a', '#3d1f3a' ) + array(
+					'gradient' => 'linear', 'animation' => 'horizon', 'item_animation' => 'scale', 'hover_effect' => 'roll', 'easing' => 'back',
+					'font_weight' => '700', 'letter_spacing' => -4, 'align' => 'center', 'burger_style' => 'elastic',
 				),
 			),
 		);
+	}
+
+	/**
+	 * Keys a quick style controls (everything visual, never content).
+	 */
+	public static function style_keys() {
+		$keys = array();
+		foreach ( self::fields() as $group_key => $group ) {
+			if ( in_array( $group_key, array( 'colors', 'typography', 'animation' ), true ) ) {
+				$keys = array_merge( $keys, array_keys( $group['fields'] ) );
+			}
+		}
+		return array_values( array_unique( array_merge( $keys, array( 'layout', 'offcanvas_floating', 'panel_width', 'numbering', 'submenu_mode', 'indicator', 'burger_style', 'burger_shape', 'bg_image_blend' ) ) ) );
 	}
 
 	/**
@@ -606,7 +787,25 @@ class YEM_Settings {
 		if ( ! is_array( $saved ) ) {
 			$saved = array();
 		}
-		return array_merge( self::defaults(), $saved );
+		return array_merge( self::defaults(), self::migrate( $saved ) );
+	}
+
+	/**
+	 * Upgrade settings saved by 1.0: drawers were animations, now they are
+	 * an off-canvas layout using the "slide" animation.
+	 */
+	public static function migrate( array $raw ) {
+		if ( isset( $raw['animation'] ) && in_array( $raw['animation'], array( 'drawer-right', 'drawer-left' ), true ) ) {
+			if ( empty( $raw['layout'] ) ) {
+				$raw['layout'] = 'drawer-left' === $raw['animation'] ? 'offcanvas-left' : 'offcanvas-right';
+			}
+			$raw['animation'] = 'slide';
+		}
+		if ( isset( $raw['drawer_width'] ) && ! isset( $raw['panel_width'] ) ) {
+			$raw['panel_width'] = $raw['drawer_width'];
+		}
+		unset( $raw['drawer_width'] );
+		return $raw;
 	}
 
 	/**
@@ -615,6 +814,8 @@ class YEM_Settings {
 	public static function sanitize( $raw ) {
 		$raw   = is_array( $raw ) ? $raw : array();
 		$clean = array();
+
+		$raw   = self::migrate( $raw );
 
 		foreach ( self::flat_fields() as $key => $field ) {
 			$value = array_key_exists( $key, $raw ) ? $raw[ $key ] : $field['default'];
@@ -647,6 +848,11 @@ class YEM_Settings {
 
 				case 'textarea':
 					$value = wp_kses_post( (string) $value );
+					break;
+
+				case 'image':
+				case 'url':
+					$value = esc_url_raw( trim( (string) $value ) );
 					break;
 
 				case 'font':
@@ -682,6 +888,9 @@ class YEM_Settings {
 			'yem-align--' . $s['align'],
 			'yem-pos--' . $s['trigger_position'],
 			'yem-labelpos--' . $s['label_position'],
+			'yem-layout--' . $s['layout'],
+			$s['offcanvas_floating'] && 0 === strpos( $s['layout'], 'offcanvas' ) ? 'yem-floating' : 'yem-flush',
+			'' !== $s['bg_image'] ? 'yem-has-image' : 'yem-no-image',
 		);
 	}
 
@@ -690,13 +899,15 @@ class YEM_Settings {
 	 */
 	public static function css_vars( array $s ) {
 		$easings = array(
-			'expo'   => array( 'cubic-bezier(.87,0,.13,1)', 'cubic-bezier(.16,1,.3,1)' ),
+			'silk'   => array( 'cubic-bezier(.65,0,.35,1)', 'cubic-bezier(.22,1,.36,1)' ),
+			'glide'  => array( 'cubic-bezier(.45,.05,.15,1)', 'cubic-bezier(.16,1,.3,1)' ),
+			'expo'   => array( 'cubic-bezier(.8,0,.15,1)', 'cubic-bezier(.16,1,.3,1)' ),
 			'quart'  => array( 'cubic-bezier(.76,0,.24,1)', 'cubic-bezier(.25,1,.5,1)' ),
 			'circ'   => array( 'cubic-bezier(.85,0,.15,1)', 'cubic-bezier(0,.55,.45,1)' ),
 			'back'   => array( 'cubic-bezier(.68,-.6,.32,1.6)', 'cubic-bezier(.34,1.56,.64,1)' ),
 			'smooth' => array( 'cubic-bezier(.45,0,.55,1)', 'cubic-bezier(.33,1,.68,1)' ),
 		);
-		$ease    = isset( $easings[ $s['easing'] ] ) ? $easings[ $s['easing'] ] : $easings['expo'];
+		$ease    = isset( $easings[ $s['easing'] ] ) ? $easings[ $s['easing'] ] : $easings['silk'];
 
 		$alpha = $s['bg_opacity'] / 100;
 		$bg    = self::hex_to_rgba( $s['bg_color'], $alpha );
@@ -704,10 +915,10 @@ class YEM_Settings {
 
 		switch ( $s['gradient'] ) {
 			case 'linear':
-				$image = "linear-gradient(135deg, {$bg} 0%, {$bg2} 100%)";
+				$image = "linear-gradient(135deg, rgba(0,0,0,0) 0%, {$bg2} 100%)";
 				break;
 			case 'radial':
-				$image = "radial-gradient(120% 90% at 85% 10%, {$bg2} 0%, {$bg} 60%)";
+				$image = "radial-gradient(120% 90% at 85% 10%, {$bg2} 0%, rgba(0,0,0,0) 65%)";
 				break;
 			default:
 				$image = 'none';
@@ -722,11 +933,15 @@ class YEM_Settings {
 			'--yem-off'      => $s['trigger_offset'] . 'px',
 			'--yem-bg'       => $bg,
 			'--yem-bg2'      => $bg2,
+			'--yem-bg-solid' => $s['bg_color'],
 			'--yem-bg-image' => $image,
 			'--yem-scrim'    => self::hex_to_rgba( $s['scrim_color'], $s['scrim_opacity'] / 100 ),
 			'--yem-font'     => '' !== $s['font_family'] ? $s['font_family'] : 'inherit',
 			'--yem-ls'       => ( $s['letter_spacing'] / 100 ) . 'em',
 			'--yem-lh'       => (string) ( $s['line_height'] / 100 ),
+			'--yem-img-o'    => (string) ( $s['bg_image_opacity'] / 100 ),
+			'--yem-img-pos'  => $s['bg_image_position'],
+			'--yem-img-blend' => $s['bg_image_blend'],
 		);
 
 		// Fields that map 1:1 onto a variable.

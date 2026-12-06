@@ -71,27 +71,55 @@
 		schedule();
 	});
 
-	// Quick styles
+	function setField(key, value) {
+		var $f = $box.find('[name="yem[' + key + ']"]').not('[type="hidden"]');
+		if (!$f.length) return;
+		if ($f.is(':checkbox')) {
+			$f.prop('checked', !!parseInt(value, 10));
+		} else if ($f.hasClass('yem-color')) {
+			$f.wpColorPicker('color', value);
+		} else {
+			$f.val(value);
+			if ($f.is('[type="range"]')) $f.siblings('output').text(value);
+		}
+	}
+
+	// Quick styles: every visual key gets the style's value or its default.
 	$box.on('click', '.yem-quick__item', function () {
 		var preset = YEM_ADMIN.presets[$(this).data('preset')];
 		if (!preset) return;
 		silent = true;
-		$.each(preset.values, function (key, value) {
-			var $f = $box.find('[name="yem[' + key + ']"]').not('[type="hidden"]');
-			if (!$f.length) return;
-			if ($f.is(':checkbox')) {
-				$f.prop('checked', !!value);
-			} else if ($f.hasClass('yem-color')) {
-				$f.wpColorPicker('color', value);
-			} else {
-				$f.val(value);
-				if ($f.is('[type="range"]')) $f.siblings('output').text(value);
-			}
+		$.each(YEM_ADMIN.styleKeys, function (i, key) {
+			setField(key, Object.prototype.hasOwnProperty.call(preset.values, key) ? preset.values[key] : YEM_ADMIN.defaults[key]);
 		});
 		silent = false;
 		$box.find('.yem-quick__item').removeClass('is-active');
 		$(this).addClass('is-active');
 		refresh();
+	});
+
+	// Background image picker
+	var frame = null;
+	function setImage($wrap, url) {
+		$wrap.find('input').val(url).trigger('change');
+		$wrap.find('.yem-image__thumb').css('background-image', url ? 'url("' + url + '")' : '');
+	}
+	$box.on('click', '.yem-image__pick', function () {
+		var $wrap = $(this).closest('.yem-image');
+		if (!window.wp || !wp.media) return;
+		frame = wp.media({ title: YEM_ADMIN.pickImage, button: { text: YEM_ADMIN.useImage }, library: { type: 'image' }, multiple: false });
+		frame.on('select', function () {
+			var a = frame.state().get('selection').first().toJSON();
+			var url = (a.sizes && (a.sizes['2048x2048'] || a.sizes.full || a.sizes.large) || a).url;
+			setImage($wrap, url);
+		});
+		frame.open();
+	});
+	$box.on('click', '.yem-image__clear', function () {
+		setImage($(this).closest('.yem-image'), '');
+	});
+	$box.on('change', '.yem-image input', function () {
+		$(this).siblings('.yem-image__thumb').css('background-image', this.value ? 'url("' + this.value + '")' : '');
 	});
 
 	// Toolbar
