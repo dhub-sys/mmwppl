@@ -1,0 +1,333 @@
+<?php
+/**
+ * Admin: settings meta box, live preview, list columns, duplicate action.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class YEM_Admin {
+
+	public static function init() {
+		add_action( 'add_meta_boxes_' . YEM_Plugin::POST_TYPE, array( __CLASS__, 'meta_boxes' ) );
+		add_action( 'save_post_' . YEM_Plugin::POST_TYPE, array( __CLASS__, 'save' ), 10, 2 );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+		add_action( 'wp_ajax_yem_preview', array( __CLASS__, 'ajax_preview' ) );
+		add_action( 'admin_action_yem_duplicate', array( __CLASS__, 'duplicate' ) );
+
+		add_filter( 'manage_' . YEM_Plugin::POST_TYPE . '_posts_columns', array( __CLASS__, 'columns' ) );
+		add_action( 'manage_' . YEM_Plugin::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'column' ), 10, 2 );
+		add_filter( 'post_row_actions', array( __CLASS__, 'row_actions' ), 10, 2 );
+		add_filter( 'enter_title_here', array( __CLASS__, 'title_placeholder' ), 10, 2 );
+	}
+
+	private static function is_screen() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		return $screen && YEM_Plugin::POST_TYPE === $screen->post_type && 'post' === $screen->base;
+	}
+
+	public static function assets() {
+		if ( ! self::is_screen() ) {
+			return;
+		}
+		wp_enqueue_style( 'wp-color-picker' );
+		wp_enqueue_style( 'elegant-menus' );
+		wp_enqueue_style( 'elegant-menus-admin', YEM_URL . 'assets/css/admin.css', array(), YEM_VERSION );
+
+		wp_enqueue_script( 'elegant-menus' );
+		wp_enqueue_script( 'elegant-menus-admin', YEM_URL . 'assets/js/admin.js', array( 'jquery', 'wp-color-picker', 'elegant-menus' ), YEM_VERSION, true );
+		wp_localize_script(
+			'elegant-menus-admin',
+			'YEM_ADMIN',
+			array(
+				'ajax'    => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'yem_preview' ),
+				'presets' => YEM_Settings::style_presets(),
+				'copied'  => __( 'Copied!', 'elegant-menus' ),
+			)
+		);
+	}
+
+	public static function title_placeholder( $text, $post ) {
+		return YEM_Plugin::POST_TYPE === $post->post_type ? __( 'Name this menu style, e.g. "Main burger – dark"', 'elegant-menus' ) : $text;
+	}
+
+	public static function meta_boxes( $post ) {
+		add_meta_box( 'yem_preview', __( 'Live preview', 'elegant-menus' ), array( __CLASS__, 'box_preview' ), null, 'normal', 'high' );
+		add_meta_box( 'yem_settings', __( 'Menu settings', 'elegant-menus' ), array( __CLASS__, 'box_settings' ), null, 'normal', 'high' );
+		add_meta_box( 'yem_usage', __( 'How to use', 'elegant-menus' ), array( __CLASS__, 'box_usage' ), null, 'side', 'default' );
+	}
+
+	/* ------------------------------------------------------------- preview */
+
+	public static function box_preview( $post ) {
+		$settings = YEM_Settings::sanitize( YEM_Settings::get_preset_settings( $post->ID ) );
+		?>
+		<div class="yem-admin-toolbar">
+			<button type="button" class="button button-primary" id="yem-preview-open"><?php esc_html_e( 'Open / close menu', 'elegant-menus' ); ?></button>
+			<span class="yem-admin-devices" role="group" aria-label="<?php esc_attr_e( 'Preview width', 'elegant-menus' ); ?>">
+				<button type="button" class="button is-active" data-device="desktop"><span class="dashicons dashicons-desktop"></span></button>
+				<button type="button" class="button" data-device="tablet"><span class="dashicons dashicons-tablet"></span></button>
+				<button type="button" class="button" data-device="mobile"><span class="dashicons dashicons-smartphone"></span></button>
+			</span>
+			<span class="yem-admin-hint"><?php esc_html_e( 'Updates live as you change settings. Click the burger to try it.', 'elegant-menus' ); ?></span>
+		</div>
+		<div class="yem-stage-wrap">
+			<div class="yem-stage" id="yem-stage" data-device="desktop">
+				<div class="yem-stage__header">
+					<span class="yem-stage__logo">Your&nbsp;Logo</span>
+					<div class="yem-stage__slot" id="yem-stage-slot">
+						<?php echo YEM_Renderer::render( $settings, array( 'preview' => true, 'label' => get_the_title( $post ) ) ); // phpcs:ignore ?>
+					</div>
+				</div>
+				<div class="yem-stage__page" aria-hidden="true">
+					<div class="yem-stage__hero"><span></span><span></span><span></span></div>
+					<div class="yem-stage__cards"><i></i><i></i><i></i></div>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	public static function ajax_preview() {
+		check_ajax_referer( 'yem_preview', 'nonce' );
+		if ( ! current_user_can( 'edit_pages' ) ) {
+			wp_send_json_error( null, 403 );
+		}
+		$raw      = isset( $_POST['yem'] ) ? wp_unslash( $_POST['yem'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitised by schema below.
+		$settings = YEM_Settings::sanitize( $raw );
+		wp_send_json_success( array( 'html' => YEM_Renderer::render( $settings, array( 'preview' => true ) ) ) );
+	}
+
+	/* ------------------------------------------------------------ settings */
+
+	public static function box_settings( $post ) {
+		$values = YEM_Settings::get_preset_settings( $post->ID );
+		wp_nonce_field( 'yem_save', 'yem_nonce' );
+		?>
+		<div class="yem-quick">
+			<h4><?php esc_html_e( 'Quick styles', 'elegant-menus' ); ?></h4>
+			<p class="description"><?php esc_html_e( 'One click applies colours, animations and type. Fine-tune afterwards.', 'elegant-menus' ); ?></p>
+			<div class="yem-quick__list">
+				<?php foreach ( YEM_Settings::style_presets() as $key => $preset ) : ?>
+					<button type="button" class="yem-quick__item" data-preset="<?php echo esc_attr( $key ); ?>">
+						<span class="yem-quick__swatch">
+							<?php foreach ( $preset['swatch'] as $color ) : ?>
+								<i style="background:<?php echo esc_attr( $color ); ?>"></i>
+							<?php endforeach; ?>
+						</span>
+						<span class="yem-quick__name"><?php echo esc_html( $preset['label'] ); ?></span>
+					</button>
+				<?php endforeach; ?>
+			</div>
+		</div>
+
+		<div class="yem-tabs">
+			<nav class="yem-tabs__nav" role="tablist">
+				<?php $first = true; ?>
+				<?php foreach ( YEM_Settings::fields() as $group_key => $group ) : ?>
+					<button type="button" role="tab" class="yem-tabs__tab<?php echo $first ? ' is-active' : ''; ?>" data-tab="<?php echo esc_attr( $group_key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>"><?php echo esc_html( $group['label'] ); ?></button>
+					<?php $first = false; ?>
+				<?php endforeach; ?>
+			</nav>
+
+			<?php $first = true; ?>
+			<?php foreach ( YEM_Settings::fields() as $group_key => $group ) : ?>
+				<div class="yem-tabs__panel<?php echo $first ? ' is-active' : ''; ?>" role="tabpanel" data-panel="<?php echo esc_attr( $group_key ); ?>">
+					<div class="yem-fields<?php echo 'colors' === $group_key ? ' yem-fields--colors' : ''; ?>">
+						<?php
+						foreach ( $group['fields'] as $key => $field ) {
+							self::field( $key, $field, $values[ $key ] );
+						}
+						?>
+					</div>
+				</div>
+				<?php $first = false; ?>
+			<?php endforeach; ?>
+		</div>
+		<?php
+	}
+
+	private static function field( $key, array $field, $value ) {
+		$id   = 'yem-field-' . $key;
+		$name = 'yem[' . $key . ']';
+		$wide = in_array( $field['type'], array( 'textarea', 'menu' ), true ) ? ' yem-field--wide' : '';
+
+		echo '<div class="yem-field yem-field--' . esc_attr( $field['type'] ) . $wide . '" data-key="' . esc_attr( $key ) . '">';
+
+		if ( 'checkbox' === $field['type'] ) {
+			printf(
+				'<label class="yem-check"><input type="hidden" name="%1$s" value="0"><input type="checkbox" id="%2$s" name="%1$s" value="1" %3$s> <span>%4$s</span></label>',
+				esc_attr( $name ),
+				esc_attr( $id ),
+				checked( (int) $value, 1, false ),
+				esc_html( $field['label'] )
+			);
+		} else {
+			printf( '<label class="yem-field__label" for="%s">%s</label>', esc_attr( $id ), esc_html( $field['label'] ) );
+
+			switch ( $field['type'] ) {
+				case 'select':
+					printf( '<select id="%s" name="%s">', esc_attr( $id ), esc_attr( $name ) );
+					foreach ( $field['options'] as $opt => $label ) {
+						printf( '<option value="%s" %s>%s</option>', esc_attr( $opt ), selected( (string) $value, (string) $opt, false ), esc_html( $label ) );
+					}
+					echo '</select>';
+					break;
+
+				case 'menu':
+					printf( '<select id="%s" name="%s">', esc_attr( $id ), esc_attr( $name ) );
+					printf( '<option value="">%s</option>', esc_html__( '— Automatic (first assigned menu) —', 'elegant-menus' ) );
+					$menus = wp_get_nav_menus();
+					if ( $menus ) {
+						printf( '<optgroup label="%s">', esc_attr__( 'Menus', 'elegant-menus' ) );
+						foreach ( $menus as $menu ) {
+							printf( '<option value="%d" %s>%s</option>', (int) $menu->term_id, selected( (string) $value, (string) $menu->term_id, false ), esc_html( $menu->name ) );
+						}
+						echo '</optgroup>';
+					}
+					$locations = get_registered_nav_menus();
+					if ( $locations ) {
+						printf( '<optgroup label="%s">', esc_attr__( 'Theme locations', 'elegant-menus' ) );
+						foreach ( $locations as $loc => $label ) {
+							printf( '<option value="%s" %s>%s</option>', esc_attr( 'loc:' . $loc ), selected( (string) $value, 'loc:' . $loc, false ), esc_html( $label ) );
+						}
+						echo '</optgroup>';
+					}
+					echo '</select>';
+					printf( ' <a href="%s" target="_blank">%s</a>', esc_url( admin_url( 'nav-menus.php' ) ), esc_html__( 'Edit menus ↗', 'elegant-menus' ) );
+					break;
+
+				case 'color':
+					printf( '<input type="text" class="yem-color" id="%s" name="%s" value="%s" data-default-color="%s">', esc_attr( $id ), esc_attr( $name ), esc_attr( $value ), esc_attr( $field['default'] ) );
+					break;
+
+				case 'range':
+					printf(
+						'<div class="yem-range"><input type="range" id="%1$s" name="%2$s" value="%3$s" min="%4$s" max="%5$s" step="%6$s"><output for="%1$s">%3$s</output><span class="yem-range__unit">%7$s</span></div>',
+						esc_attr( $id ),
+						esc_attr( $name ),
+						esc_attr( $value ),
+						esc_attr( $field['min'] ),
+						esc_attr( $field['max'] ),
+						esc_attr( isset( $field['step'] ) ? $field['step'] : 1 ),
+						esc_html( isset( $field['unit'] ) ? $field['unit'] : '' )
+					);
+					break;
+
+				case 'number':
+					printf(
+						'<input type="number" class="small-text" id="%s" name="%s" value="%s" min="%s" max="%s">',
+						esc_attr( $id ),
+						esc_attr( $name ),
+						esc_attr( $value ),
+						esc_attr( isset( $field['min'] ) ? $field['min'] : '' ),
+						esc_attr( isset( $field['max'] ) ? $field['max'] : '' )
+					);
+					break;
+
+				case 'textarea':
+					printf( '<textarea id="%s" name="%s" rows="3" class="large-text">%s</textarea>', esc_attr( $id ), esc_attr( $name ), esc_textarea( $value ) );
+					break;
+
+				default:
+					printf( '<input type="text" class="regular-text" id="%s" name="%s" value="%s">', esc_attr( $id ), esc_attr( $name ), esc_attr( $value ) );
+			}
+		}
+
+		if ( ! empty( $field['desc'] ) ) {
+			echo '<p class="description">' . esc_html( $field['desc'] ) . '</p>';
+		}
+		echo '</div>';
+	}
+
+	public static function save( $post_id, $post ) {
+		if ( ! isset( $_POST['yem_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['yem_nonce'] ), 'yem_save' ) ) {
+			return;
+		}
+		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) ) {
+			return;
+		}
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+		$raw = isset( $_POST['yem'] ) ? wp_unslash( $_POST['yem'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitised by schema.
+		update_post_meta( $post_id, YEM_Settings::META_KEY, YEM_Settings::sanitize( $raw ) );
+	}
+
+	/* --------------------------------------------------------------- usage */
+
+	public static function box_usage( $post ) {
+		$code = sprintf( '[elegant_menu id="%d"]', $post->ID );
+		?>
+		<p><strong><?php esc_html_e( 'YOOtheme Pro builder', 'elegant-menus' ); ?></strong><br>
+		<?php
+		/* translators: %d: preset id */
+		printf( esc_html__( 'Add the "Elegant Menu" element and enter style ID %d.', 'elegant-menus' ), (int) $post->ID );
+		?>
+		</p>
+		<p><strong><?php esc_html_e( 'Header / Navbar position', 'elegant-menus' ); ?></strong><br>
+		<?php esc_html_e( 'Appearance → Widgets → add the "Elegant Menu" widget to a YOOtheme position such as Header or Navbar.', 'elegant-menus' ); ?></p>
+		<p><strong><?php esc_html_e( 'Shortcode', 'elegant-menus' ); ?></strong></p>
+		<p class="yem-code"><code><?php echo esc_html( $code ); ?></code> <button type="button" class="button button-small yem-copy" data-copy="<?php echo esc_attr( $code ); ?>"><?php esc_html_e( 'Copy', 'elegant-menus' ); ?></button></p>
+		<p class="description"><?php esc_html_e( 'Add menu="slug" to use a different WordPress menu with the same style.', 'elegant-menus' ); ?></p>
+		<?php
+	}
+
+	public static function columns( $columns ) {
+		$new = array();
+		foreach ( $columns as $key => $label ) {
+			$new[ $key ] = $label;
+			if ( 'title' === $key ) {
+				$new['yem_style']     = __( 'Animation', 'elegant-menus' );
+				$new['yem_shortcode'] = __( 'Shortcode / ID', 'elegant-menus' );
+			}
+		}
+		return $new;
+	}
+
+	public static function column( $column, $post_id ) {
+		if ( 'yem_shortcode' === $column ) {
+			printf( '<code>[elegant_menu id="%d"]</code>', (int) $post_id );
+		} elseif ( 'yem_style' === $column ) {
+			$s      = YEM_Settings::sanitize( YEM_Settings::get_preset_settings( $post_id ) );
+			$fields = YEM_Settings::flat_fields();
+			printf(
+				'<span class="yem-dot" style="background:%s"></span><span class="yem-dot" style="background:%s"></span> %s',
+				esc_attr( $s['bg_color'] ),
+				esc_attr( $s['layer_color'] ),
+				esc_html( strtok( $fields['animation']['options'][ $s['animation'] ], '–' ) )
+			);
+		}
+	}
+
+	public static function row_actions( $actions, $post ) {
+		if ( YEM_Plugin::POST_TYPE === $post->post_type && current_user_can( 'edit_post', $post->ID ) ) {
+			$url                   = wp_nonce_url( admin_url( 'admin.php?action=yem_duplicate&post=' . $post->ID ), 'yem_duplicate_' . $post->ID );
+			$actions['yem_duplicate'] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Duplicate', 'elegant-menus' ) . '</a>';
+		}
+		return $actions;
+	}
+
+	public static function duplicate() {
+		$id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
+		check_admin_referer( 'yem_duplicate_' . $id );
+		$post = get_post( $id );
+		if ( ! $post || YEM_Plugin::POST_TYPE !== $post->post_type || ! current_user_can( 'edit_post', $id ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'elegant-menus' ) );
+		}
+		$new_id = wp_insert_post(
+			array(
+				'post_type'   => YEM_Plugin::POST_TYPE,
+				/* translators: %s: original title */
+				'post_title'  => sprintf( __( '%s (copy)', 'elegant-menus' ), $post->post_title ),
+				'post_status' => 'draft',
+			)
+		);
+		if ( $new_id && ! is_wp_error( $new_id ) ) {
+			update_post_meta( $new_id, YEM_Settings::META_KEY, YEM_Settings::get_preset_settings( $id ) );
+			wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $new_id ) );
+			exit;
+		}
+		wp_die( esc_html__( 'Could not duplicate.', 'elegant-menus' ) );
+	}
+}

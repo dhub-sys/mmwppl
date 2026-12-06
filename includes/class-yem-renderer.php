@@ -1,0 +1,336 @@
+<?php
+/**
+ * Builds the menu markup from a WordPress nav menu and a settings array.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class YEM_Renderer {
+
+	private static $count = 0;
+
+	/**
+	 * Render a saved preset. $overrides may replace single settings (e.g. menu).
+	 */
+	public static function render_preset( $preset_id, array $overrides = array(), array $args = array() ) {
+		$preset_id = (int) $preset_id;
+		$settings  = YEM_Settings::get_preset_settings( $preset_id );
+		foreach ( $overrides as $key => $value ) {
+			if ( null !== $value && '' !== $value && array_key_exists( $key, $settings ) ) {
+				$settings[ $key ] = $value;
+			}
+		}
+		$args['preset'] = $preset_id;
+		if ( $preset_id && empty( $args['label'] ) ) {
+			$args['label'] = get_the_title( $preset_id );
+		}
+		return self::render( YEM_Settings::sanitize( $settings ), $args );
+	}
+
+	/**
+	 * @param array $s    Sanitised settings.
+	 * @param array $args preview (bool), items (array|null), preset (int), class (string), label (string).
+	 */
+	public static function render( array $s, array $args = array() ) {
+		$args = wp_parse_args(
+			$args,
+			array(
+				'preview' => false,
+				'items'   => null,
+				'preset'  => 0,
+				'class'   => '',
+				'label'   => '',
+			)
+		);
+
+		$items = is_array( $args['items'] ) ? $args['items'] : self::get_menu_items( $s['menu'] );
+		if ( ! $items && $args['preview'] ) {
+			$items = self::sample_items();
+		}
+		if ( ! $items ) {
+			return current_user_can( 'edit_theme_options' ) ? '<!-- Elegant Menus: no menu items found. Choose a menu in the preset settings. -->' : '';
+		}
+
+		wp_enqueue_style( 'elegant-menus' );
+		wp_enqueue_script( 'elegant-menus' );
+
+		self::$count++;
+		$uid  = 'yem-' . ( $args['preset'] ? (int) $args['preset'] . '-' : '' ) . self::$count;
+		$tree = self::build_tree( $items );
+
+		$classes = YEM_Settings::modifier_classes( $s );
+		$style   = '';
+		foreach ( YEM_Settings::css_vars( $s ) as $var => $value ) {
+			$style .= $var . ':' . $value . ';';
+		}
+		$style   = esc_attr( $style );
+		$mods    = esc_attr( implode( ' ', $classes ) );
+		$label   = $args['label'] ? $args['label'] : __( 'Site menu', 'elegant-menus' );
+		$options = array( 'duration' => (int) $s['duration'] );
+
+		$wrapper_classes = 'yem ' . $mods . ( $args['preview'] ? ' yem--preview' : '' ) . ( $args['class'] ? ' ' . esc_attr( $args['class'] ) : '' );
+
+		ob_start();
+
+		if ( $s['breakpoint'] > 0 && ! $args['preview'] ) {
+			printf( '<style>@media (min-width:%dpx){#%s{display:none!important}}</style>', (int) $s['breakpoint'], esc_attr( $uid ) );
+		}
+		?>
+<div id="<?php echo esc_attr( $uid ); ?>" class="<?php echo $wrapper_classes; // phpcs:ignore WordPress.Security.EscapeOutput ?>" style="<?php echo $style; // phpcs:ignore ?>" data-yem="<?php echo esc_attr( wp_json_encode( $options ) ); ?>">
+	<button type="button" class="yem-toggle" aria-expanded="false" aria-controls="<?php echo esc_attr( $uid ); ?>-panel" aria-label="<?php esc_attr_e( 'Open menu', 'elegant-menus' ); ?>">
+		<?php echo self::burger(); // phpcs:ignore ?>
+		<?php if ( '' !== $s['label_text'] ) : ?>
+			<span class="yem-label"><?php echo esc_html( $s['label_text'] ); ?></span>
+		<?php endif; ?>
+	</button>
+	<div id="<?php echo esc_attr( $uid ); ?>-panel" class="yem-panel <?php echo $mods; // phpcs:ignore ?>" style="<?php echo $style; // phpcs:ignore ?>" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr( $label ); ?>" aria-hidden="true" inert>
+		<div class="yem-scrim" data-yem-close></div>
+		<div class="yem-bg" aria-hidden="true">
+			<span class="yem-layer yem-layer--1"></span>
+			<span class="yem-layer yem-layer--2"></span>
+			<span class="yem-layer yem-layer--3"></span>
+		</div>
+		<button type="button" class="yem-close" aria-label="<?php esc_attr_e( 'Close menu', 'elegant-menus' ); ?>">
+			<?php echo self::burger(); // phpcs:ignore ?>
+			<?php if ( '' !== $s['label_text'] || '' !== $s['label_close'] ) : ?>
+				<span class="yem-label"><?php echo esc_html( '' !== $s['label_close'] ? $s['label_close'] : $s['label_text'] ); ?></span>
+			<?php endif; ?>
+		</button>
+		<div class="yem-content">
+			<nav class="yem-nav" aria-label="<?php echo esc_attr( $label ); ?>">
+				<div class="yem-viewport">
+					<?php echo self::render_list( $tree, 0, 0, $s, $uid, '' ); // phpcs:ignore ?>
+				</div>
+			</nav>
+			<?php if ( '' !== trim( $s['footer_text'] ) ) : ?>
+				<div class="yem-footer"><?php echo wp_kses_post( do_shortcode( $s['footer_text'] ) ); ?></div>
+			<?php endif; ?>
+		</div>
+	</div>
+</div>
+		<?php
+		return trim( ob_get_clean() );
+	}
+
+	private static function burger() {
+		return '<span class="yem-burger" aria-hidden="true"><span class="yem-line yem-line--1"></span><span class="yem-line yem-line--2"></span><span class="yem-line yem-line--3"></span></span>';
+	}
+
+	private static function indicator( $type ) {
+		switch ( $type ) {
+			case 'plus':
+				return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="yem-ind-h" d="M4 12h16"/><path class="yem-ind-v" d="M12 4v16"/></svg>';
+			case 'arrow':
+				return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+			default:
+				return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
+		}
+	}
+
+	private static function render_list( array $tree, $parent, $level, array $s, $uid, $parent_title ) {
+		if ( empty( $tree[ $parent ] ) ) {
+			return '';
+		}
+
+		$drill = 'drilldown' === $s['submenu_mode'];
+		$i     = 0;
+		$html  = '<ul class="yem-list" data-level="' . (int) $level . '">';
+
+		if ( $level > 0 && $drill ) {
+			$html .= '<li class="yem-item yem-item--back" style="--i:0"><div class="yem-row">'
+				. '<button type="button" class="yem-back"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 6l-6 6 6 6"/></svg><span>' . esc_html( $s['back_label'] ) . '</span></button>'
+				. ( $s['show_crumb'] && '' !== $parent_title ? '<span class="yem-crumb">' . esc_html( $parent_title ) . '</span>' : '' )
+				. '</div></li>';
+			$i = 1;
+		}
+
+		$n = 0;
+		foreach ( $tree[ $parent ] as $item ) {
+			$n++;
+			$title     = wp_kses_post( $item->title );
+			$plain     = trim( wp_strip_all_tags( $item->title ) );
+			$sub_id    = $uid . '-sub-' . (int) $item->ID;
+			$sub       = self::render_list( $tree, (int) $item->ID, $level + 1, $s, $uid, $plain );
+			$has_sub   = '' !== $sub;
+			$current   = ! empty( $item->current );
+			$ancestor  = ! empty( $item->current_item_ancestor ) || ! empty( $item->current_item_parent );
+
+			$li_classes = array( 'yem-item' );
+			if ( $has_sub ) {
+				$li_classes[] = 'has-children';
+			}
+			if ( $current ) {
+				$li_classes[] = 'is-active-item';
+			}
+			if ( $ancestor ) {
+				$li_classes[] = 'is-active-parent';
+			}
+			if ( ! empty( $item->yem_user_classes ) ) {
+				$li_classes = array_merge( $li_classes, $item->yem_user_classes );
+			}
+			$li_classes = implode( ' ', array_map( 'sanitize_html_class', $li_classes ) );
+
+			$url  = ! empty( $item->url ) ? $item->url : '#';
+			$atts = ' href="' . esc_url( $url ) . '"';
+			if ( ! empty( $item->target ) ) {
+				$atts .= ' target="' . esc_attr( $item->target ) . '"';
+			}
+			$rel = ! empty( $item->xfn ) ? $item->xfn : '';
+			if ( '_blank' === ( isset( $item->target ) ? $item->target : '' ) && false === strpos( $rel, 'noopener' ) ) {
+				$rel = trim( $rel . ' noopener' );
+			}
+			if ( $rel ) {
+				$atts .= ' rel="' . esc_attr( $rel ) . '"';
+			}
+			if ( ! empty( $item->attr_title ) ) {
+				$atts .= ' title="' . esc_attr( $item->attr_title ) . '"';
+			}
+			if ( $current ) {
+				$atts .= ' aria-current="page"';
+			}
+
+			$num = ( 0 === $level && $s['numbering'] ) ? '<span class="yem-num">' . sprintf( '%02d', $n ) . '</span>' : '';
+
+			$html .= '<li class="' . esc_attr( $li_classes ) . '" style="--i:' . (int) $i . '"><div class="yem-row">';
+			$html .= '<a class="yem-link"' . $atts . '>' . $num
+				. '<span class="yem-mask"><span class="yem-inner"><span class="yem-text" data-text="' . esc_attr( $plain ) . '">' . $title . '</span></span></span></a>';
+
+			if ( $has_sub ) {
+				/* translators: %s: parent menu item title */
+				$aria  = sprintf( __( 'Submenu: %s', 'elegant-menus' ), $plain );
+				$html .= '<button type="button" class="yem-sub-toggle" aria-expanded="false" aria-controls="' . esc_attr( $sub_id ) . '" aria-label="' . esc_attr( $aria ) . '">'
+					. self::indicator( $s['indicator'] ) . '</button>';
+			}
+			$html .= '</div>';
+
+			if ( $has_sub ) {
+				$html .= '<div class="yem-sub-wrap" id="' . esc_attr( $sub_id ) . '"><div class="yem-sub-inner">' . $sub . '</div></div>';
+			}
+			$html .= '</li>';
+			$i++;
+		}
+
+		return $html . '</ul>';
+	}
+
+	/**
+	 * Resolve a menu reference: term ID, slug, name or "loc:<theme_location>".
+	 */
+	public static function get_menu_items( $ref ) {
+		$menu = null;
+		$ref  = (string) $ref;
+
+		if ( 0 === strpos( $ref, 'loc:' ) ) {
+			$locations = get_nav_menu_locations();
+			$loc       = substr( $ref, 4 );
+			if ( ! empty( $locations[ $loc ] ) ) {
+				$menu = wp_get_nav_menu_object( $locations[ $loc ] );
+			}
+		} elseif ( '' !== $ref ) {
+			$menu = wp_get_nav_menu_object( is_numeric( $ref ) ? (int) $ref : $ref );
+		}
+
+		if ( ! $menu && '' === $ref ) {
+			// Fallback: first assigned location, then the first menu.
+			foreach ( (array) get_nav_menu_locations() as $menu_id ) {
+				if ( $menu_id ) {
+					$menu = wp_get_nav_menu_object( $menu_id );
+					if ( $menu ) {
+						break;
+					}
+				}
+			}
+			if ( ! $menu ) {
+				$menus = wp_get_nav_menus();
+				$menu  = $menus ? $menus[0] : null;
+			}
+		}
+
+		if ( ! $menu ) {
+			return array();
+		}
+
+		$items = wp_get_nav_menu_items( $menu->term_id, array( 'update_post_term_cache' => false ) );
+		if ( ! $items ) {
+			return array();
+		}
+
+		foreach ( $items as $item ) {
+			$item->yem_user_classes = array_values( array_filter( (array) $item->classes ) );
+		}
+
+		if ( function_exists( '_wp_menu_item_classes_by_context' ) ) {
+			_wp_menu_item_classes_by_context( $items );
+		}
+
+		return $items;
+	}
+
+	/**
+	 * Parent ID => ordered children. Orphans are promoted to the top level.
+	 */
+	private static function build_tree( array $items ) {
+		$ids = array();
+		foreach ( $items as $item ) {
+			$ids[ (int) $item->ID ] = true;
+		}
+
+		$tree = array();
+		foreach ( $items as $item ) {
+			$parent = (int) $item->menu_item_parent;
+			if ( $parent && ! isset( $ids[ $parent ] ) ) {
+				$parent = 0;
+			}
+			$tree[ $parent ][] = $item;
+		}
+
+		foreach ( $tree as &$children ) {
+			usort(
+				$children,
+				function ( $a, $b ) {
+					return (int) $a->menu_order - (int) $b->menu_order;
+				}
+			);
+		}
+
+		return $tree;
+	}
+
+	/**
+	 * Demo items for the admin preview when no menu has been chosen yet.
+	 */
+	public static function sample_items() {
+		$data = array(
+			array( 1, 0, 'Home' ),
+			array( 2, 0, 'Studio' ),
+			array( 21, 2, 'About us' ),
+			array( 22, 2, 'Team' ),
+			array( 23, 2, 'History' ),
+			array( 231, 23, '1998 – 2010' ),
+			array( 232, 23, '2010 – today' ),
+			array( 3, 0, 'Services' ),
+			array( 31, 3, 'Branding' ),
+			array( 32, 3, 'Web design' ),
+			array( 33, 3, 'Photography' ),
+			array( 4, 0, 'Projects' ),
+			array( 5, 0, 'Journal' ),
+			array( 6, 0, 'Contact' ),
+		);
+
+		$items = array();
+		foreach ( $data as $order => $row ) {
+			$items[] = (object) array(
+				'ID'               => $row[0],
+				'menu_item_parent' => $row[1],
+				'title'            => $row[2],
+				'url'              => '#',
+				'menu_order'       => $order,
+				'target'           => '',
+				'xfn'              => '',
+				'attr_title'       => '',
+				'current'          => 1 === $row[0],
+			);
+		}
+		return $items;
+	}
+}
