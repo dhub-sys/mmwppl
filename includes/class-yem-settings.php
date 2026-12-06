@@ -238,6 +238,7 @@ class YEM_Settings {
 						'label'   => __( 'Opening animation', 'elegant-menus' ),
 						'options' => array(
 							'circle'   => __( 'Circle reveal – grows from the burger', 'elegant-menus' ),
+							'card'     => __( 'Card glide – the panel glides in as a card with a light sheen (best for floating off-canvas & modal)', 'elegant-menus' ),
 							'horizon'  => __( 'Horizon – a line levels out and opens', 'elegant-menus' ),
 							'curtain'  => __( 'Curtain – two-tone drop, exits downward', 'elegant-menus' ),
 							'slide'    => __( 'Slide – glides in from the side', 'elegant-menus' ),
@@ -278,6 +279,44 @@ class YEM_Settings {
 							'none'      => __( 'Colour only', 'elegant-menus' ),
 						),
 						'default' => 'roll',
+					),
+					'flight_icon'    => array(
+						'type'    => 'svg',
+						'label'   => __( 'Flight hover: your own plane icon (SVG)', 'elegant-menus' ),
+						'desc'    => __( 'Paste SVG code or choose an .svg file. Empty = built-in plane. Used by the "Flight" hover effect.', 'elegant-menus' ),
+						'default' => '',
+					),
+					'flight_icon_rotate' => array(
+						'type'    => 'select',
+						'label'   => __( 'Icon direction', 'elegant-menus' ),
+						'desc'    => __( 'Turn your icon so its nose points right (the direction of flight).', 'elegant-menus' ),
+						'options' => array(
+							'0'   => __( 'As drawn', 'elegant-menus' ),
+							'90'  => __( 'Rotate 90° (icon points up)', 'elegant-menus' ),
+							'-90' => __( 'Rotate −90° (icon points down)', 'elegant-menus' ),
+							'180' => __( 'Rotate 180° (icon points left)', 'elegant-menus' ),
+							'45'  => __( 'Rotate 45° (icon points up-right)', 'elegant-menus' ),
+							'-45' => __( 'Rotate −45° (icon points down-right)', 'elegant-menus' ),
+						),
+						'default' => '0',
+					),
+					'flight_icon_size' => array(
+						'type'    => 'range',
+						'label'   => __( 'Icon size', 'elegant-menus' ),
+						'min'     => 50,
+						'max'     => 250,
+						'step'    => 5,
+						'unit'    => '%',
+						'default' => 100,
+					),
+					'flight_icon_color' => array(
+						'type'    => 'select',
+						'label'   => __( 'Icon colour', 'elegant-menus' ),
+						'options' => array(
+							'tint'     => __( 'Hover colour (one colour)', 'elegant-menus' ),
+							'original' => __( 'Original SVG colours', 'elegant-menus' ),
+						),
+						'default' => 'tint',
 					),
 					'duration'       => array(
 						'type'    => 'range',
@@ -885,6 +924,10 @@ class YEM_Settings {
 					$value = wp_kses_post( (string) $value );
 					break;
 
+				case 'svg':
+					$value = self::sanitize_svg( $value );
+					break;
+
 				case 'image':
 				case 'url':
 					$value = esc_url_raw( trim( (string) $value ) );
@@ -927,6 +970,7 @@ class YEM_Settings {
 			'yem-layout--' . $s['layout'],
 			$s['offcanvas_floating'] && 0 === strpos( $s['layout'], 'offcanvas' ) ? 'yem-floating' : 'yem-flush',
 			'' !== $s['bg_image'] ? 'yem-has-image' : 'yem-no-image',
+			'' !== $s['flight_icon'] && 'original' === $s['flight_icon_color'] ? 'yem-plane--original' : 'yem-plane--tint',
 		);
 	}
 
@@ -978,7 +1022,13 @@ class YEM_Settings {
 			'--yem-img-o'    => (string) ( $s['bg_image_opacity'] / 100 ),
 			'--yem-img-pos'  => $s['bg_image_position'],
 			'--yem-img-blend' => $s['bg_image_blend'],
+			'--yem-plane-rot' => (int) $s['flight_icon_rotate'] . 'deg',
+			'--yem-plane-scale' => (string) ( $s['flight_icon_size'] / 100 ),
 		);
+		if ( '' !== $s['flight_icon'] ) {
+			$vars['--yem-plane']       = 'url("data:image/svg+xml;base64,' . base64_encode( $s['flight_icon'] ) . '")'; // phpcs:ignore
+			$vars['--yem-plane-ratio'] = (string) self::svg_ratio( $s['flight_icon'] );
+		}
 
 		// Fields that map 1:1 onto a variable.
 		foreach ( self::flat_fields() as $key => $field ) {
@@ -990,6 +1040,92 @@ class YEM_Settings {
 		}
 
 		return $vars;
+	}
+
+	/**
+	 * Keeps only drawing elements of an SVG: no scripts, event handlers,
+	 * external links, embedded HTML or entities. Returns '' when invalid.
+	 */
+	public static function sanitize_svg( $svg ) {
+		$svg = trim( (string) $svg );
+		if ( '' === $svg || strlen( $svg ) > 100000 || ! class_exists( 'DOMDocument' ) ) {
+			return '';
+		}
+		$svg = preg_replace( '/<\?xml.*?\?>|<!DOCTYPE[^>]*>|<!--.*?-->/is', '', $svg );
+		if ( false !== stripos( $svg, '<!ENTITY' ) ) {
+			return '';
+		}
+
+		$prev = libxml_use_internal_errors( true );
+		$dom  = new DOMDocument();
+		$ok   = $dom->loadXML( $svg, LIBXML_NONET );
+		libxml_clear_errors();
+		libxml_use_internal_errors( $prev );
+
+		if ( ! $ok || ! $dom->documentElement || 'svg' !== strtolower( $dom->documentElement->localName ) ) {
+			return '';
+		}
+
+		$allowed = array( 'svg', 'g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon', 'defs', 'lineargradient', 'radialgradient', 'stop', 'clippath', 'mask', 'use', 'symbol', 'title', 'desc', 'style' );
+
+		foreach ( iterator_to_array( $dom->getElementsByTagName( '*' ) ) as $el ) {
+			// <style> (Illustrator exports colours this way): plain rules only.
+			if ( 'style' === strtolower( $el->localName ) ) {
+				$css = $el->textContent;
+				if ( preg_match( '/@import|expression\s*\(|javascript:|url\s*\(\s*[\'"]?\s*[^#\s\'"]|<|\x5c/i', $css ) ) {
+					$el->parentNode->removeChild( $el );
+				} else {
+					while ( $el->firstChild ) {
+						$el->removeChild( $el->firstChild );
+					}
+					$el->appendChild( $dom->createTextNode( trim( preg_replace( '/\s+/', ' ', $css ) ) ) );
+				}
+			}
+			if ( ! in_array( strtolower( $el->localName ), $allowed, true ) ) {
+				if ( $el->parentNode ) {
+					$el->parentNode->removeChild( $el );
+				}
+				continue;
+			}
+			foreach ( iterator_to_array( $el->attributes ) as $attr ) {
+				$name  = strtolower( $attr->nodeName );
+				$value = trim( $attr->nodeValue );
+				if ( 0 === strpos( $name, 'on' )
+					|| ( false !== strpos( $name, 'href' ) && 0 !== strpos( $value, '#' ) )
+					|| preg_match( '/javascript:|expression\s*\(|url\s*\(\s*[\'"]?\s*[^#\s\'"]/i', $value ) ) {
+					$el->removeAttributeNode( $attr );
+				}
+			}
+		}
+
+		$root = $dom->documentElement;
+		if ( ! $root->hasAttribute( 'viewBox' ) && $root->hasAttribute( 'width' ) && $root->hasAttribute( 'height' ) ) {
+			$root->setAttribute( 'viewBox', '0 0 ' . (float) $root->getAttribute( 'width' ) . ' ' . (float) $root->getAttribute( 'height' ) );
+		}
+		if ( ! $root->hasAttribute( 'xmlns' ) && '' === (string) $root->namespaceURI ) {
+			$root->setAttribute( 'xmlns', 'http://www.w3.org/2000/svg' );
+		}
+
+		return trim( $dom->saveXML( $root ) );
+	}
+
+	/**
+	 * Width / height of an SVG from its viewBox (or width/height), 0.25–6.
+	 */
+	public static function svg_ratio( $svg ) {
+		$w = 0;
+		$h = 0;
+		if ( preg_match( '/viewBox\s*=\s*["\']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i', $svg, $m ) ) {
+			$w = (float) $m[1];
+			$h = (float) $m[2];
+		} elseif ( preg_match( '/\swidth\s*=\s*["\']([\d.]+)/i', $svg, $mw ) && preg_match( '/\sheight\s*=\s*["\']([\d.]+)/i', $svg, $mh ) ) {
+			$w = (float) $mw[1];
+			$h = (float) $mh[1];
+		}
+		if ( $w <= 0 || $h <= 0 ) {
+			return 1;
+		}
+		return round( max( .25, min( 6, $w / $h ) ), 3 );
 	}
 
 	public static function hex_to_rgba( $hex, $alpha = 1 ) {

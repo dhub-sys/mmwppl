@@ -169,7 +169,7 @@ class YEM_Admin {
 	private static function field( $key, array $field, $value ) {
 		$id   = 'yem-field-' . $key;
 		$name = 'yem[' . $key . ']';
-		$wide = in_array( $field['type'], array( 'textarea', 'menu', 'image' ), true ) ? ' yem-field--wide' : '';
+		$wide = in_array( $field['type'], array( 'textarea', 'menu', 'image', 'svg' ), true ) ? ' yem-field--wide' : '';
 
 		echo '<div class="yem-field yem-field--' . esc_attr( $field['type'] ) . $wide . '" data-key="' . esc_attr( $key ) . '">';
 
@@ -253,6 +253,18 @@ class YEM_Admin {
 						$value ? ' style="background-image:url(\'' . esc_url( $value ) . '\')"' : '',
 						esc_html__( 'Choose image', 'elegant-menus' ),
 						esc_html__( 'Remove', 'elegant-menus' )
+					);
+					break;
+
+				case 'svg':
+					printf(
+						'<div class="yem-svg"><span class="yem-svg__preview" aria-hidden="true">%4$s</span><div class="yem-svg__body"><textarea id="%1$s" name="%2$s" rows="3" class="large-text code" spellcheck="false" placeholder="&lt;svg …&gt;&lt;/svg&gt;">%3$s</textarea><label class="button yem-svg__pick">%5$s<input type="file" accept=".svg,image/svg+xml" hidden></label> <button type="button" class="button-link yem-svg__clear">%6$s</button></div></div>',
+						esc_attr( $id ),
+						esc_attr( $name ),
+						esc_textarea( $value ),
+						$value ? '<img alt="" src="data:image/svg+xml;base64,' . base64_encode( $value ) . '">' : '',
+						esc_html__( 'Choose .svg file', 'elegant-menus' ),
+						esc_html__( 'Use default', 'elegant-menus' )
 					);
 					break;
 

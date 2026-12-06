@@ -122,6 +122,28 @@
 		$(this).siblings('.yem-image__thumb').css('background-image', this.value ? 'url("' + this.value + '")' : '');
 	});
 
+	// Custom SVG icon (flight plane)
+	function svgPreview($wrap) {
+		var v = $.trim($wrap.find('textarea').val()), $p = $wrap.find('.yem-svg__preview').empty();
+		if (/^<svg[\s>]/i.test(v.replace(/^<\?xml[^>]*>\s*/i, ''))) {
+			$('<img alt="">').attr('src', 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(v)).appendTo($p);
+		}
+	}
+	$box.on('change', '.yem-svg input[type=file]', function () {
+		var file = this.files && this.files[0], $wrap = $(this).closest('.yem-svg'), input = this;
+		if (!file) return;
+		var reader = new FileReader();
+		reader.onload = function () {
+			$wrap.find('textarea').val(String(reader.result)).trigger('change');
+			input.value = '';
+		};
+		reader.readAsText(file);
+	});
+	$box.on('input change', '.yem-svg textarea', function () { svgPreview($(this).closest('.yem-svg')); });
+	$box.on('click', '.yem-svg__clear', function () {
+		$(this).closest('.yem-svg').find('textarea').val('').trigger('change');
+	});
+
 	// Toolbar
 	$('#yem-preview-open').on('click', function () {
 		var menu = current();

@@ -199,3 +199,15 @@
 	font-size: 11px;
 	font-weight: 600;
 }
+
+.yem-svg { display: flex; gap: 12px; align-items: flex-start; }
+.yem-svg__preview {
+	flex: 0 0 96px; height: 64px; display: grid; place-items: center;
+	border: 1px solid #dcdcde; border-radius: 6px;
+	background: repeating-conic-gradient(#f0f0f1 0 25%, #fff 0 50%) 0 0 / 12px 12px;
+}
+.yem-svg__preview img { max-width: 84px; max-height: 52px; }
+.yem-svg__body { flex: 1; min-width: 0; }
+.yem-svg__body textarea { font-size: 11px; margin-bottom: 6px; }
+.yem-svg__pick { position: relative; }
+.yem-svg__clear { color: #b32d2e; }

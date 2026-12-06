@@ -6,9 +6,9 @@
 
 - **Πολλά διαφορετικά μενού (styles).** Κάθε style είναι ξεχωριστή εγγραφή στο *Elegant Menus* του admin, με δικά του χρώματα, animation και WordPress μενού. Υπάρχει και Duplicate.
 - **4 layouts:** Full modal (όλη η οθόνη), κεντραρισμένο modal παράθυρο, Off-canvas δεξιά και Off-canvas αριστερά. Το off-canvas μπορεί να είναι κολλητό στην άκρη ή «floating» (αιωρούμενη κάρτα με στρογγυλεμένες γωνίες). Ρυθμίζονται πλάτος και ακτίνα γωνιών.
-- **10 animations ανοίγματος, που δουλεύουν σε κάθε layout:** Circle reveal (ξεκινά από το burger), Horizon (μια γραμμή ορίζοντα ισιώνει και ανοίγει), Curtain, Slide, Layers, Split, Diagonal, Iris, Frosted glass, 3D flip.
+- **11 animations ανοίγματος, που δουλεύουν σε κάθε layout:** Circle reveal (ξεκινά από το burger· σε floating off-canvas και modal γίνεται ένας μόνο κύκλος), Card glide (όλη η κάρτα γλιστρά μέσα με μια λάμψη, ιδανικό για floating off-canvas με στρογγυλεμένες γωνίες), Horizon (μια γραμμή ορίζοντα ισιώνει και ανοίγει), Curtain, Slide, Layers, Split, Diagonal, Iris, Frosted glass, 3D flip.
 - **7 τρόποι εισόδου των items:** Mask, Climb (ανεβαίνουν με κλίση και ισιώνουν), Fade up, Slide, 3D rotate, Blur, Scale.
-- **8 hover effects:** Text roll, Flight (ένα αεροπλανάκι σχεδιάζει την υπογράμμιση), Contrail, Underline, Strike, Shift, Dim others, Colour.
+- **8 hover effects:** Text roll, Flight (ένα αεροπλανάκι σχεδιάζει την υπογράμμιση· μπορείς να βάλεις το δικό σου SVG, με περιστροφή, μέγεθος και χρώμα), Contrail, Underline, Strike, Shift, Dim others, Colour.
 - **Εικόνα φόντου** με αργό zoom και blending (π.χ. tinted στο χρώμα του φόντου), καθώς και **κουμπί CTA** (filled, outline ή link).
 - **Ομαλή κίνηση:** οι μεγάλες επιφάνειες κινούνται μόνο με transform και opacity (GPU), με easings Silk και Glide. Τα items μπαίνουν αργά και φεύγουν γρήγορα.
 - **7 μορφές burger → X:** Classic, Squeeze, Spin, Elastic, Twist, Minimal, Asymmetric, με προαιρετικό σχήμα (κύκλος, rounded, square) και label (π.χ. «Menu» / «Close»).

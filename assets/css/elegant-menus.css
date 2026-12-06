@@ -446,6 +446,49 @@
 .yem-anim--curtain .yem-layer--3 { --in: calc(var(--yem-dur) * .14); }
 
 /* Slide – glides in from the panel's edge */
+/* Card glide – the whole surface glides in as one card, then a soft sheen
+   crosses it. Made for floating off-canvas and modal (rounded corners). */
+.yem-anim--card { --yem-base: calc(var(--yem-dur) * .5); }
+.yem-anim--card .yem-bg {
+	transform: translate3d(calc(100% + 40px), 0, 0);
+	transition: transform calc(var(--yem-dur) * .7) var(--yem-ease-in) calc(var(--yem-dur) * .2), box-shadow calc(var(--yem-dur) * .5) ease;
+}
+.yem-anim--card.yem-layout--offcanvas-left .yem-bg { transform: translate3d(calc(-100% - 40px), 0, 0); }
+.yem-anim--card.yem-layout--modal .yem-bg,
+.yem-anim--card.yem-layout--fullscreen .yem-bg {
+	transform: translate3d(0, 48px, 0) scale3d(.94, .94, 1);
+	opacity: 0;
+	transition: transform calc(var(--yem-dur) * .6) var(--yem-ease-in) calc(var(--yem-dur) * .2), opacity calc(var(--yem-dur) * .5) ease calc(var(--yem-dur) * .25);
+}
+.yem-anim--card.is-open .yem-bg {
+	transform: none;
+	opacity: 1;
+	box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .55), 0 10px 30px -12px rgba(0, 0, 0, .25);
+	transition: transform calc(var(--yem-dur) * 1.1) var(--yem-ease-out) 0s, opacity calc(var(--yem-dur) * .6) ease 0s, box-shadow var(--yem-dur) ease calc(var(--yem-dur) * .3);
+}
+.yem-anim--card .yem-layer--3 { --in: 0ms; --out: 0ms; transition: none; }
+/* the sheen: a soft diagonal band of the accent colour */
+.yem-anim--card .yem-layer--1 {
+	display: block;
+	inset: -20% -60%;
+	background: linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--yem-layer) 45%, transparent) 50%, transparent 62%);
+	transform: translate3d(-70%, 0, 0);
+	opacity: 0;
+	transition: none;
+	z-index: 1;
+}
+.yem-anim--card.is-open .yem-layer--1 {
+	transform: translate3d(70%, 0, 0);
+	opacity: 1;
+	transition: transform calc(var(--yem-dur) * 1.4) var(--yem-ease) calc(var(--yem-dur) * .35), opacity calc(var(--yem-dur) * .3) ease calc(var(--yem-dur) * .35);
+}
+
+/* Rounded panels (floating / modal): the circle reveal uses a single circle */
+.yem-floating.yem-anim--circle .yem-layer--1,
+.yem-layout--modal.yem-anim--circle .yem-layer--1 { display: none; }
+.yem-floating.yem-anim--circle .yem-layer--3,
+.yem-layout--modal.yem-anim--circle .yem-layer--3 { --in: 0ms; }
+
 .yem-anim--slide .yem-layer--1 { display: block; }
 .yem-anim--slide .yem-layer { transform: translate3d(100%, 0, 0); }
 .yem-anim--slide.yem-layout--offcanvas-left .yem-layer { transform: translate3d(-100%, 0, 0); }
@@ -872,8 +915,14 @@
 }
 
 /* flight – a small plane draws the underline */
+/* flight – a small plane draws the underline.
+   Your own SVG arrives as --yem-plane; --yem-plane-rot turns it nose-right. */
 .yem-hover--flight a.yem-link {
-	--ps: max(15px, .36em);
+	/* icon box follows the SVG's proportions: --pw wide, --pw / ratio tall */
+	--ratio: var(--yem-plane-ratio, 3.333);
+	--pw: max(28px, calc(1.05em * var(--yem-plane-scale, 1)));
+	--ps: calc(var(--pw) / var(--ratio));
+	--rot: var(--yem-plane-rot, 0deg);
 }
 .yem-hover--flight a.yem-link::before {
 	content: "";
@@ -892,15 +941,21 @@
 	position: absolute;
 	left: 0;
 	bottom: calc(-.04em - var(--ps) / 2 + .02em);
-	width: var(--ps);
+	width: var(--pw);
 	height: var(--ps);
-	margin-left: calc(var(--ps) * -.5);
+	margin-left: calc(var(--pw) * -.5);
 	background: var(--yem-hover);
-	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath transform='rotate(90 12 12)' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E") center / contain no-repeat;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath transform='rotate(90 12 12)' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+	-webkit-mask: var(--yem-plane, url("../img/plane.svg")) center / contain no-repeat;
+	mask: var(--yem-plane, url("../img/plane.svg")) center / contain no-repeat;
 	opacity: 0;
-	transform: translate3d(0, 0, 0);
+	transform: translate3d(0, 0, 0) rotate(var(--rot));
 	transition: left 0s linear .35s, opacity .3s ease, transform .35s ease;
+}
+/* keep the SVG's own colours */
+.yem-plane--original.yem-hover--flight a.yem-link::after {
+	background: var(--yem-plane) center / contain no-repeat;
+	-webkit-mask: none;
+	mask: none;
 }
 .yem-hover--flight a.yem-link:hover::before,
 .yem-hover--flight a.yem-link:focus-visible::before {
@@ -911,7 +966,7 @@
 .yem-hover--flight a.yem-link:focus-visible::after {
 	left: 100%;
 	opacity: 1;
-	transform: translate3d(.4em, -.18em, 0) rotate(-12deg);
+	transform: translate3d(.4em, -.18em, 0) rotate(calc(var(--rot) - 12deg));
 	transition: left .95s cubic-bezier(.65, 0, .35, 1), opacity .25s ease, transform .5s ease .7s;
 }
 
