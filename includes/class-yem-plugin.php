@@ -122,10 +122,15 @@ class YEM_Plugin {
 			$settings  = YEM_Settings::get_preset_settings( $id );
 			$overrides = array();
 			if ( 'inline' === $settings['trigger_position'] ) {
-				$overrides['trigger_position'] = 'fixed-tr';
+				// With YOOtheme the burger lives in the navbar; elsewhere it is fixed top right.
+				$overrides['trigger_position'] = self::is_yootheme() ? 'navbar' : 'fixed-tr';
 			}
 			echo YEM_Renderer::render_preset( $id, $overrides, array( 'class' => 'yem--sitewide' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		}
+	}
+
+	public static function is_yootheme() {
+		return class_exists( '\YOOtheme\Application', false ) || 'yootheme' === get_template();
 	}
 
 	/**

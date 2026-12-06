@@ -57,6 +57,20 @@
 		// Portal: escape headers with transforms / sticky stacking contexts.
 		if (!this.preview) document.body.appendChild(this.panel);
 
+		// "Inside the YOOtheme navbar": move the burger into the visible header.
+		this.navbarOpts = opts.navbar || null;
+		if (this.navbarOpts && !this.preview) {
+			if (this.navbarOpts.side === 'left') root.classList.add('yem-side--left');
+			this._placeTimer = null;
+			this._onPlace = function () {
+				window.clearTimeout(this._placeTimer);
+				this._placeTimer = window.setTimeout(this.place.bind(this), 120);
+			}.bind(this);
+			this.place();
+			window.addEventListener('resize', this._onPlace);
+			window.addEventListener('load', this._onPlace);
+		}
+
 		if (this.drill && this.viewport) this.flatten();
 
 		this.rootList = this.viewport ? this.viewport.querySelector('.yem-list') : null;
@@ -70,7 +84,68 @@
 		instances.push(this);
 	}
 
+	function visible(el) {
+		return !!el && el.getClientRects().length > 0 && window.getComputedStyle(el).visibility !== 'hidden';
+	}
+
+	function all(selector) {
+		try {
+			return Array.prototype.slice.call(document.querySelectorAll(selector));
+		} catch (e) {
+			return [];
+		}
+	}
+
 	ElegantMenu.prototype = {
+		/*
+		 * Puts the burger inside the navbar that is currently shown (YOOtheme renders
+		 * separate desktop and mobile headers), so it is vertically centred, scrolls
+		 * and sticks with the navbar and never floats outside it.
+		 */
+		place: function () {
+			if (this.isOpen) return;
+			var root = this.root;
+			var o = this.navbarOpts;
+			var notOurs = function (el) { return !el.closest('.yem-panel') && el !== root && !root.contains(el); };
+
+			// Already inside a visible navbar (e.g. widget in the Navbar position): keep it there.
+			var current = root.parentElement && root.parentElement.closest('.uk-navbar, .uk-navbar-container');
+			if (current && visible(current)) {
+				root.classList.add('is-placed');
+				root.classList.remove('is-fallback');
+				return;
+			}
+
+			var side = o.side === 'left' ? '.uk-navbar-left' : '.uk-navbar-right';
+			var candidates = o.selector ? all(o.selector) : [];
+			if (!candidates.filter(visible).length) {
+				candidates = all('.tm-header-mobile ' + side + ', .tm-header ' + side + ', ' + side);
+			}
+			var target = candidates.filter(notOurs).filter(visible)[0];
+			var navRoot = false;
+
+			if (!target) {
+				// No left/right area in this header layout: use the navbar itself.
+				target = all('.tm-header-mobile .uk-navbar, .tm-header .uk-navbar, .uk-navbar').filter(notOurs).filter(visible)[0];
+				navRoot = !!target;
+			}
+
+			root.classList.toggle('is-in-navbar-root', navRoot);
+
+			if (!target) {
+				// Not a YOOtheme / UIkit header: fall back to a fixed corner.
+				root.classList.add('is-placed', 'is-fallback');
+				return;
+			}
+
+			root.classList.remove('is-fallback');
+			if (root.parentNode !== target) {
+				if (o.side === 'left') target.insertBefore(root, target.firstChild);
+				else target.appendChild(root);
+			}
+			root.classList.add('is-placed');
+		},
+
 		dur: function () {
 			return reduceMotion.matches ? 0 : this.duration;
 		},
@@ -405,6 +480,11 @@
 			document.removeEventListener('keydown', this._onKey);
 			window.removeEventListener('resize', this._onResize);
 			this.toggle.removeEventListener('click', this._onToggle);
+			if (this._onPlace) {
+				window.removeEventListener('resize', this._onPlace);
+				window.removeEventListener('load', this._onPlace);
+				window.clearTimeout(this._placeTimer);
+			}
 			this.panel.removeEventListener('click', this._onPanelClick);
 			if (this.panel.parentNode && !this.root.contains(this.panel)) {
 				this.panel.parentNode.removeChild(this.panel);

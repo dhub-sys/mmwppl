@@ -85,19 +85,43 @@
 	align-items: center;
 	gap: 12px;
 	margin: 0;
-	padding: var(--yem-bpad);
 	border: 0;
 	border-radius: 0;
 	background: transparent;
 	box-shadow: none;
-	color: var(--yem-burger);
-	font: inherit;
 	line-height: 1;
 	text-transform: none;
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 	transition: background-color .4s, color .4s, box-shadow .4s;
 }
+
+/* Own styling. With .uk-navbar-toggle (YOOtheme navbar style) colour,
+   padding, height and hover come from the theme instead. */
+.yem-close,
+.yem-toggle:not(.uk-navbar-toggle) {
+	padding: var(--yem-bpad);
+	color: var(--yem-burger);
+	font: inherit;
+}
+.yem-close { color: var(--yem-burger-open); }
+
+/* ---------------------------------------------------- inside the YOOtheme navbar
+   The wrapper fills the navbar's height and centres the burger in it, so it
+   stays centred and travels with the sticky header. */
+.yem.yem-pos--navbar.is-placed {
+	display: flex;
+	align-self: stretch;
+	align-items: center;
+	flex: none;
+}
+.yem.yem-pos--navbar.is-placed.is-in-navbar-root { margin-left: auto; }
+.yem.yem-pos--navbar.is-placed.yem-side--left.is-in-navbar-root { margin-left: 0; margin-right: auto; }
+.yem.yem-pos--navbar:not(.is-placed):not(.yem--preview) {
+	position: absolute;
+	visibility: hidden;
+}
+.yem-navstyle .yem-toggle.uk-navbar-toggle { gap: 12px; }
 
 .yem-toggle:focus-visible,
 .yem-close:focus-visible {
@@ -134,7 +158,9 @@
 	position: fixed;
 	z-index: calc(var(--yem-z) - 1);
 }
-.yem-pos--fixed-tr .yem-toggle { top: var(--yem-off); right: var(--yem-off); }
+.yem-pos--fixed-tr .yem-toggle,
+.yem-pos--navbar.is-fallback .yem-toggle { top: var(--yem-off); right: var(--yem-off); }
+.yem-pos--navbar.is-fallback .yem-toggle { position: fixed; z-index: calc(var(--yem-z) - 1); }
 .yem-pos--fixed-tl .yem-toggle { top: var(--yem-off); left: var(--yem-off); }
 .yem-pos--fixed-br .yem-toggle { bottom: var(--yem-off); right: var(--yem-off); }
 .yem-pos--fixed-bl .yem-toggle { bottom: var(--yem-off); left: var(--yem-off); }

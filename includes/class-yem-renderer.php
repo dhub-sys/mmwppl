@@ -65,17 +65,28 @@ class YEM_Renderer {
 		// Accessible names are real (visually hidden) text, so page translators such as Weglot translate them.
 		$label   = $args['label'] ? $args['label'] : __( 'Menu', 'elegant-menus' );
 		$options = array( 'duration' => (int) $s['duration'] );
+		if ( 'navbar' === $s['trigger_position'] && ! $args['preview'] ) {
+			$options['navbar'] = array(
+				'side'     => $s['navbar_side'],
+				'selector' => $s['navbar_selector'],
+			);
+		}
+		// In YOOtheme the toggle takes UIkit's navbar-toggle styling (colours, hover, height, light/dark header).
+		$toggle_class = 'yem-toggle' . ( $s['navbar_style'] && ! $args['preview'] ? ' uk-navbar-toggle' : '' );
 
 		$wrapper_classes = 'yem ' . $mods . ( $args['preview'] ? ' yem--preview' : '' ) . ( $args['class'] ? ' ' . esc_attr( $args['class'] ) : '' );
 
 		ob_start();
 
+		if ( $s['hide_theme_toggle'] && ! $args['preview'] ) {
+			echo '<style>.tm-header .uk-navbar-toggle:not(.yem-toggle):has([uk-navbar-toggle-icon]),.tm-header-mobile .uk-navbar-toggle:not(.yem-toggle):has([uk-navbar-toggle-icon]),.tm-header [uk-navbar-toggle-icon].uk-navbar-toggle:not(.yem-toggle),.tm-header-mobile [uk-navbar-toggle-icon].uk-navbar-toggle:not(.yem-toggle){display:none!important}</style>';
+		}
 		if ( $s['breakpoint'] > 0 && ! $args['preview'] ) {
 			printf( '<style>@media (min-width:%dpx){#%s{display:none!important}}</style>', (int) $s['breakpoint'], esc_attr( $uid ) );
 		}
 		?>
 <div id="<?php echo esc_attr( $uid ); ?>" class="<?php echo $wrapper_classes; // phpcs:ignore WordPress.Security.EscapeOutput ?>" style="<?php echo $style; // phpcs:ignore ?>" data-yem="<?php echo esc_attr( wp_json_encode( $options ) ); ?>">
-	<button type="button" class="yem-toggle" aria-expanded="false" aria-controls="<?php echo esc_attr( $uid ); ?>-panel">
+	<button type="button" class="<?php echo esc_attr( $toggle_class ); ?>" aria-expanded="false" aria-controls="<?php echo esc_attr( $uid ); ?>-panel">
 		<span class="yem-sr"><?php esc_html_e( 'Open menu', 'elegant-menus' ); ?></span>
 		<?php echo self::burger(); // phpcs:ignore ?>
 		<?php if ( '' !== $s['label_text'] ) : ?>

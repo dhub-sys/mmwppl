@@ -76,7 +76,9 @@ class YEM_Settings {
 					'trigger_position' => array(
 						'type'    => 'select',
 						'label'   => __( 'Burger position', 'elegant-menus' ),
+						'desc'    => __( '"Inside the YOOtheme navbar" puts the burger in the header: vertically centred, it scrolls and sticks with the navbar, and follows the desktop or mobile header automatically.', 'elegant-menus' ),
 						'options' => array(
+							'navbar'   => __( 'Inside the YOOtheme navbar (recommended with YOOtheme)', 'elegant-menus' ),
 							'inline'   => __( 'Inline (where the element / widget is placed)', 'elegant-menus' ),
 							'fixed-tr' => __( 'Fixed – top right', 'elegant-menus' ),
 							'fixed-tl' => __( 'Fixed – top left', 'elegant-menus' ),
@@ -84,6 +86,33 @@ class YEM_Settings {
 							'fixed-bl' => __( 'Fixed – bottom left', 'elegant-menus' ),
 						),
 						'default' => 'inline',
+					),
+					'navbar_side'      => array(
+						'type'    => 'select',
+						'label'   => __( 'Side of the navbar', 'elegant-menus' ),
+						'options' => array(
+							'right' => __( 'Right (after the menu / widgets)', 'elegant-menus' ),
+							'left'  => __( 'Left (before the logo)', 'elegant-menus' ),
+						),
+						'default' => 'right',
+					),
+					'navbar_selector'  => array(
+						'type'    => 'text',
+						'label'   => __( 'Navbar container (advanced)', 'elegant-menus' ),
+						'desc'    => __( 'Optional CSS selector of the element the burger is moved into, e.g. .tm-header .uk-navbar-center. Empty = automatic.', 'elegant-menus' ),
+						'default' => '',
+					),
+					'navbar_style'     => array(
+						'type'    => 'checkbox',
+						'label'   => __( 'Burger follows the YOOtheme navbar style (colour, hover, height, transparent & sticky header)', 'elegant-menus' ),
+						'desc'    => __( 'Uses the navbar toggle colours from the YOOtheme customizer instead of "Burger icon" colour below.', 'elegant-menus' ),
+						'default' => 1,
+					),
+					'hide_theme_toggle' => array(
+						'type'    => 'checkbox',
+						'label'   => __( 'Hide YOOtheme\'s own menu burger', 'elegant-menus' ),
+						'desc'    => __( 'Avoids two burgers in the mobile header.', 'elegant-menus' ),
+						'default' => 0,
 					),
 					'trigger_offset'   => array(
 						'type'    => 'range',
@@ -894,6 +923,7 @@ class YEM_Settings {
 			'yem-align--' . $s['align'],
 			'yem-pos--' . $s['trigger_position'],
 			'yem-labelpos--' . $s['label_position'],
+			$s['navbar_style'] ? 'yem-navstyle' : 'yem-ownstyle',
 			'yem-layout--' . $s['layout'],
 			$s['offcanvas_floating'] && 0 === strpos( $s['layout'], 'offcanvas' ) ? 'yem-floating' : 'yem-flush',
 			'' !== $s['bg_image'] ? 'yem-has-image' : 'yem-no-image',

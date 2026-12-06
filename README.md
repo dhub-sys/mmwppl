@@ -53,11 +53,20 @@
 
 | Τρόπος | Πώς |
 |---|---|
-| **Σε όλο το site (ο πιο εύκολος)** | Στο tab *General* τσέκαρε **Show on every page automatically** και πάτα Update. Το burger εμφανίζεται σε σταθερή γωνία της οθόνης σε κάθε σελίδα. Αν η θέση είναι «Inline», γίνεται αυτόματα πάνω δεξιά. |
+| **Σε όλο το site (ο πιο εύκολος)** | Στο tab *General* τσέκαρε **Show on every page automatically** και πάτα Update. Με YOOtheme το burger μπαίνει αυτόματα **μέσα στο navbar**. Με άλλο theme μπαίνει σε σταθερή θέση πάνω δεξιά. |
 | **Builder element** | Στον YOOtheme page builder πρόσθεσε το element **Elegant Menu** (ομάδα *Elegant Menus*) και βάλε το ID του style. |
 | **Header / Navbar** | *Appearance → Widgets* (ή *YOOtheme → Layout → Widgets*): πρόσθεσε το widget **Elegant Menu** σε θέση όπως `header`, `navbar` ή `toolbar-right`. |
 | **Shortcode** | `[elegant_menu id="12"]`. Με `menu="slug"` χρησιμοποιείς άλλο WordPress μενού με το ίδιο style. |
 | **PHP** | `echo do_shortcode('[elegant_menu id="12"]');` |
+
+### Burger μέσα στο navbar του YOOtheme
+
+Στο *Burger position* διάλεξε **Inside the YOOtheme navbar**:
+- Το burger μπαίνει στο navbar που φαίνεται εκείνη τη στιγμή (desktop ή mobile header) και αλλάζει θέση αυτόματα όταν αλλάζει το πλάτος της οθόνης.
+- Είναι πάντα κεντραρισμένο καθ' ύψος και κινείται μαζί με το sticky navbar όσο κάνεις scroll.
+- Με **Burger follows the YOOtheme navbar style** παίρνει τα χρώματα, το hover και το ύψος του toggle από τον YOOtheme Customizer, ακόμα και στο διάφανο header (λευκό στην αρχή, σκούρο όταν κολλήσει).
+- Με **Hide YOOtheme's own menu burger** δεν εμφανίζονται δύο burger στο mobile.
+- Μπορείς να διαλέξεις αριστερή ή δεξιά πλευρά. Για ειδικά layouts υπάρχει πεδίο για δικό σου selector (π.χ. `.tm-header .uk-navbar-center`).
 
 **Tip:** Αν θέλεις στο desktop το κανονικό navbar του YOOtheme και το burger μόνο σε μικρές οθόνες, βάλε στο *Hide burger from width* την τιμή `960`.
 
