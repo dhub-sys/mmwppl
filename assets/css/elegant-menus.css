@@ -914,33 +914,38 @@
 	100% { transform: scaleX(.18); transform-origin: 100% 50%; }
 }
 
-/* flight – a small plane draws the underline */
 /* flight – a small plane draws the underline.
-   Your own SVG arrives as --yem-plane; --yem-plane-rot turns it nose-right. */
+   Your own SVG arrives as --yem-plane; --yem-plane-rot turns it nose-right.
+   Hover-in runs as keyframes, so every new hover restarts plane and line together
+   (no plane dropping onto a half-retracted line). Leaving fades the plane where it
+   landed while the line rolls up towards it. */
 .yem-hover--flight a.yem-link {
 	/* icon box follows the SVG's proportions: --pw wide, --pw / ratio tall */
 	--ratio: var(--yem-plane-ratio, 3.333);
-	--pw: max(28px, calc(1.05em * var(--yem-plane-scale, 1)));
+	--pw: max(18px, calc(.6em * var(--yem-plane-scale, 1)));
 	--ps: calc(var(--pw) / var(--ratio));
 	--rot: var(--yem-plane-rot, 0deg);
+	--fly: .95s cubic-bezier(.65, 0, .35, 1);
+	--lift: translate3d(.35em, -.16em, 0) rotate(calc(var(--rot) - 12deg));
 }
 .yem-hover--flight a.yem-link::before {
 	content: "";
 	position: absolute;
 	left: 0;
 	right: 0;
-	bottom: -.04em;
+	bottom: -.2em;
 	height: max(1px, .04em);
 	background: linear-gradient(90deg, transparent, var(--yem-hover) 60%);
 	transform: scaleX(0);
-	transform-origin: 0 50%;
+	transform-origin: 100% 50%;
 	transition: transform .5s cubic-bezier(.5, 0, .75, 0);
 }
 .yem-hover--flight a.yem-link::after {
 	content: "";
 	position: absolute;
-	left: 0;
-	bottom: calc(-.04em - var(--ps) / 2 + .02em);
+	left: 100%;
+	/* flies a little above the line it draws */
+	bottom: calc(-.2em + max(3px, .09em));
 	width: var(--pw);
 	height: var(--ps);
 	margin-left: calc(var(--pw) * -.5);
@@ -948,8 +953,9 @@
 	-webkit-mask: var(--yem-plane, url("../img/plane.svg")) center / contain no-repeat;
 	mask: var(--yem-plane, url("../img/plane.svg")) center / contain no-repeat;
 	opacity: 0;
-	transform: translate3d(0, 0, 0) rotate(var(--rot));
-	transition: left 0s linear .35s, opacity .3s ease, transform .35s ease;
+	transform: var(--lift);
+	transition: opacity .35s ease;
+	pointer-events: none;
 }
 /* keep the SVG's own colours */
 .yem-plane--original.yem-hover--flight a.yem-link::after {
@@ -960,14 +966,20 @@
 .yem-hover--flight a.yem-link:hover::before,
 .yem-hover--flight a.yem-link:focus-visible::before {
 	transform: scaleX(1);
-	transition: transform .95s cubic-bezier(.65, 0, .35, 1);
+	transform-origin: 0 50%;
+	animation: yem-flight-line var(--fly) both;
 }
 .yem-hover--flight a.yem-link:hover::after,
 .yem-hover--flight a.yem-link:focus-visible::after {
-	left: 100%;
 	opacity: 1;
-	transform: translate3d(.4em, -.18em, 0) rotate(calc(var(--rot) - 12deg));
-	transition: left .95s cubic-bezier(.65, 0, .35, 1), opacity .25s ease, transform .5s ease .7s;
+	animation: yem-flight-fly var(--fly) both, yem-flight-show .25s ease both, yem-flight-lift .5s ease .7s both;
+}
+@keyframes yem-flight-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes yem-flight-fly { from { left: 0; } to { left: 100%; } }
+@keyframes yem-flight-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes yem-flight-lift {
+	from { transform: translate3d(0, 0, 0) rotate(var(--rot)); }
+	to { transform: var(--lift); }
 }
 
 /* shift */
