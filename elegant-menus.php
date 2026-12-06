@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Elegant Menus for YOOtheme
  * Description:       Burger / off-canvas / fullscreen menus with multi-level submenus, elegant animation presets and full colour control. Works as a YOOtheme Pro builder element, widget or shortcode.
- * Version:           1.4.2
+ * Version:           1.5.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Dazzlink
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'YEM_VERSION', '1.4.2' );
+define( 'YEM_VERSION', '1.5.0' );
 define( 'YEM_FILE', __FILE__ );
 define( 'YEM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'YEM_URL', plugin_dir_url( __FILE__ ) );

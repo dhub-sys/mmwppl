@@ -226,9 +226,11 @@
 		position: function () {
 			var t = this.toggle.getBoundingClientRect();
 			var p = this.panel.getBoundingClientRect();
-			// The animated surface: whole panel, a modal window or an off-canvas side.
-			var bgEl = this.panel.querySelector('.yem-bg');
-			var b = bgEl ? bgEl.getBoundingClientRect() : p;
+			// The surface: whole panel, a modal window or an off-canvas side. Measured on
+			// .yem-content, which has the same box but is never moved by the opening
+			// animation (the card glide, for instance, starts with .yem-bg off-screen).
+			var boxEl = this.panel.querySelector('.yem-content') || this.panel.querySelector('.yem-bg');
+			var b = boxEl ? boxEl.getBoundingClientRect() : p;
 			var visible = t.width > 0 && t.height > 0;
 			var tx = t.left + t.width / 2;
 			var ty = t.top + t.height / 2;

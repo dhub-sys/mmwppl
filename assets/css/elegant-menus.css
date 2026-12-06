@@ -632,6 +632,11 @@
 .yem-align--right .yem-footer,
 .yem-align--right .yem-cta-wrap { text-align: right; }
 
+/* vertical alignment of the menu inside the panel (middle is the default) */
+.yem-valign--top .yem-nav { margin-top: 0; }
+.yem-valign--bottom .yem-nav { margin-bottom: 0; }
+.yem-valign--bottom .yem-content { justify-content: flex-end; }
+
 /* -------------------------------------------------------------------- lists */
 .yem-panel .yem-list {
 	margin: 0;
@@ -978,10 +983,11 @@
 	position: absolute;
 	left: 100%;
 	/* flies a little above the line it draws */
-	bottom: calc(-.2em + max(3px, .09em));
+	bottom: calc(-.2em - max(1px, .02em));
 	width: var(--pw);
 	height: var(--ps);
-	margin-left: calc(var(--pw) * -.5);
+	/* tail just ahead of the line tip, so the line reads as its exhaust trail */
+	margin-left: max(2px, .05em);
 	background: var(--yem-hover);
 	-webkit-mask: var(--yem-plane, url("../img/plane.svg")) center / contain no-repeat;
 	mask: var(--yem-plane, url("../img/plane.svg")) center / contain no-repeat;

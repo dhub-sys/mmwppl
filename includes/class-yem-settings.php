@@ -54,15 +54,32 @@ class YEM_Settings {
 						'label'   => __( 'Floating off-canvas (detached, rounded panel)', 'elegant-menus' ),
 						'default' => 0,
 					),
+					'panel_width_unit' => array(
+						'type'    => 'select',
+						'label'   => __( 'Width in', 'elegant-menus' ),
+						'options' => array(
+							'px' => __( 'Pixels', 'elegant-menus' ),
+							'%'  => __( '% of the screen width', 'elegant-menus' ),
+						),
+						'default' => 'px',
+					),
 					'panel_width'      => array(
 						'type'    => 'range',
-						'label'   => __( 'Off-canvas / modal width', 'elegant-menus' ),
+						'label'   => __( 'Off-canvas / modal width (px)', 'elegant-menus' ),
 						'min'     => 260,
 						'max'     => 1000,
 						'step'    => 10,
 						'unit'    => 'px',
-						'var'     => '--yem-panel-w',
 						'default' => 480,
+					),
+					'panel_width_pct'  => array(
+						'type'    => 'range',
+						'label'   => __( 'Off-canvas / modal width (%)', 'elegant-menus' ),
+						'desc'    => __( 'Used when "Width in" is set to % of the screen width.', 'elegant-menus' ),
+						'min'     => 20,
+						'max'     => 100,
+						'unit'    => '%',
+						'default' => 40,
 					),
 					'panel_radius'     => array(
 						'type'    => 'range',
@@ -664,6 +681,16 @@ class YEM_Settings {
 						),
 						'default' => 'left',
 					),
+					'valign'         => array(
+						'type'    => 'select',
+						'label'   => __( 'Vertical alignment', 'elegant-menus' ),
+						'options' => array(
+							'top'    => __( 'Top', 'elegant-menus' ),
+							'middle' => __( 'Middle', 'elegant-menus' ),
+							'bottom' => __( 'Bottom', 'elegant-menus' ),
+						),
+						'default' => 'middle',
+					),
 				),
 			),
 		);
@@ -851,7 +878,7 @@ class YEM_Settings {
 				$keys = array_merge( $keys, array_keys( $group['fields'] ) );
 			}
 		}
-		return array_values( array_unique( array_merge( $keys, array( 'layout', 'offcanvas_floating', 'panel_width', 'numbering', 'submenu_mode', 'indicator', 'burger_style', 'burger_shape', 'bg_image_blend' ) ) ) );
+		return array_values( array_unique( array_merge( $keys, array( 'layout', 'offcanvas_floating', 'panel_width', 'panel_width_unit', 'panel_width_pct', 'valign', 'numbering', 'submenu_mode', 'indicator', 'burger_style', 'burger_shape', 'bg_image_blend' ) ) ) );
 	}
 
 	/**
@@ -965,6 +992,7 @@ class YEM_Settings {
 			'yem-sub--' . $s['submenu_mode'],
 			'yem-ind--' . $s['indicator'],
 			'yem-align--' . $s['align'],
+			'yem-valign--' . $s['valign'],
 			'yem-pos--' . $s['trigger_position'],
 			'yem-labelpos--' . $s['label_position'],
 			$s['navbar_style'] ? 'yem-navstyle' : 'yem-ownstyle',
@@ -1031,6 +1059,8 @@ class YEM_Settings {
 			$vars['--yem-plane']       = 'url("data:image/svg+xml;base64,' . base64_encode( $s['flight_icon'] ) . '")'; // phpcs:ignore
 			$vars['--yem-plane-ratio'] = (string) self::svg_ratio( $s['flight_icon'] );
 		}
+
+		$vars['--yem-panel-w'] = '%' === $s['panel_width_unit'] ? (int) $s['panel_width_pct'] . '%' : (int) $s['panel_width'] . 'px';
 
 		// Fields that map 1:1 onto a variable.
 		foreach ( self::flat_fields() as $key => $field ) {

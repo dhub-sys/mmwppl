@@ -4,7 +4,7 @@ Tags: menu, burger, off-canvas, yootheme, animation
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.4.2
+Stable tag: 1.5.0
 License: GPLv2 or later
 
 Burger, fullscreen and drawer menus with multi-level submenus, elegant animation presets and full colour control. YOOtheme Pro element, widget and shortcode.
@@ -21,6 +21,12 @@ Burger, fullscreen and drawer menus with multi-level submenus, elegant animation
 * Accessible: focus trap, Esc, aria attributes, reduced-motion support
 
 == Changelog ==
+
+= 1.5.0 =
+* Flight hover: the plane flies just ahead of the line, which trails behind it like an exhaust.
+* Off-canvas / modal width in pixels or in % of the screen width.
+* New "Vertical alignment" (Top, Middle, Bottom) for the menu inside the panel.
+* Fix: with Card glide the close button was placed off-screen.
 
 = 1.4.2 =
 * Glass background: "Background opacity" (now 0–100%) and "Background blur (glass)" sit together in the Colours tab.

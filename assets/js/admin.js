@@ -95,6 +95,7 @@
 		silent = false;
 		$box.find('.yem-quick__item').removeClass('is-active');
 		$(this).addClass('is-active');
+		if (typeof widthUnit === 'function') widthUnit();
 		refresh();
 	});
 
@@ -143,6 +144,15 @@
 	$box.on('click', '.yem-svg__clear', function () {
 		$(this).closest('.yem-svg').find('textarea').val('').trigger('change');
 	});
+
+	// Show only the width slider that matches the chosen unit
+	function widthUnit() {
+		var pct = $box.find('[name="yem[panel_width_unit]"]').val() === '%';
+		$box.find('.yem-field[data-key="panel_width"]').toggle(!pct);
+		$box.find('.yem-field[data-key="panel_width_pct"]').toggle(pct);
+	}
+	$box.on('change', '[name="yem[panel_width_unit]"]', widthUnit);
+	widthUnit();
 
 	// Toolbar
 	$('#yem-preview-open').on('click', function () {
