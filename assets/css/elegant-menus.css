@@ -1063,6 +1063,15 @@
 	opacity: 1;
 	animation: yem-flight-fly var(--fly) both, yem-flight-show .25s ease both, yem-flight-lift .5s ease .7s both;
 }
+/* the current page (and its parent) keeps the plane parked at the end of its line */
+.yem-hover--flight .is-active-item > .yem-row > a.yem-link::before,
+.yem-hover--flight .is-active-parent > .yem-row > a.yem-link::before {
+	transform: scaleX(1);
+}
+.yem-hover--flight .is-active-item > .yem-row > a.yem-link::after,
+.yem-hover--flight .is-active-parent > .yem-row > a.yem-link::after {
+	opacity: 1;
+}
 @keyframes yem-flight-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes yem-flight-fly { from { left: 0; } to { left: 100%; } }
 @keyframes yem-flight-show { from { opacity: 0; } to { opacity: 1; } }
