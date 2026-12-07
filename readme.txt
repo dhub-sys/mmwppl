@@ -4,7 +4,7 @@ Tags: menu, burger, off-canvas, yootheme, animation
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.8.2
+Stable tag: 1.8.3
 License: GPLv2 or later
 
 Burger, fullscreen and drawer menus with multi-level submenus, elegant animation presets and full colour control. YOOtheme Pro element, widget and shortcode.
@@ -21,6 +21,9 @@ Burger, fullscreen and drawer menus with multi-level submenus, elegant animation
 * Accessible: focus trap, Esc, aria attributes, reduced-motion support
 
 == Changelog ==
+
+= 1.8.3 =
+* Hovering a submenu icon now plays the item's hover effect too (Flight, Roll, Underline, Contrail, Shift, Dim, colour), still drawn under the text only.
 
 = 1.8.2 =
 * New "Blur applies to" setting (Colours): blur behind the off-canvas / modal panel and the rest of the page, or only behind the menu panel.
