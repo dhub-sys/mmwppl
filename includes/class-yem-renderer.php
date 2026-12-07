@@ -65,6 +65,9 @@ class YEM_Renderer {
 		// Accessible names are real (visually hidden) text, so page translators such as Weglot translate them.
 		$label   = $args['label'] ? $args['label'] : __( 'Menu', 'elegant-menus' );
 		$options = array( 'duration' => (int) $s['duration'] );
+		if ( $s['below_navbar'] ) {
+			$options['below'] = true;
+		}
 		if ( 'navbar' === $s['trigger_position'] && ! $args['preview'] ) {
 			$options['navbar'] = array(
 				'side'     => $s['navbar_side'],
@@ -89,7 +92,9 @@ class YEM_Renderer {
 	<button type="button" class="<?php echo esc_attr( $toggle_class ); ?>" aria-expanded="false" aria-controls="<?php echo esc_attr( $uid ); ?>-panel">
 		<span class="yem-sr"><?php esc_html_e( 'Open menu', 'elegant-menus' ); ?></span>
 		<?php echo self::burger(); // phpcs:ignore ?>
-		<?php if ( '' !== $s['label_text'] ) : ?>
+		<?php if ( $s['below_navbar'] && '' !== $s['label_text'] && '' !== $s['label_close'] ) : ?>
+			<span class="yem-label yem-label--swap" aria-hidden="true"><span class="yem-label__open"><?php echo esc_html( $s['label_text'] ); ?></span><span class="yem-label__close"><?php echo esc_html( $s['label_close'] ); ?></span></span>
+		<?php elseif ( '' !== $s['label_text'] ) : ?>
 			<span class="yem-label"><?php echo esc_html( $s['label_text'] ); ?></span>
 		<?php endif; ?>
 	</button>

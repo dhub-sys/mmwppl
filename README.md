@@ -73,6 +73,10 @@
 
 Το panel μεταφέρεται αυτόματα στο `<body>`, οπότε δεν κόβεται από sticky headers ή transforms του YOOtheme.
 
+### Άνοιγμα κάτω από το navbar
+
+Στην καρτέλα General ενεργοποίησε το **Open below the navbar**. Το μενού ανοίγει κάτω από το header, που μένει ορατό, και το burger γίνεται X στο ίδιο σημείο (το «MENU» αλλάζει σε «CLOSE», αν έχεις ορίσει κείμενο κλεισίματος).
+
 ## Weglot και άλλα plugins μετάφρασης
 
 Το plugin λειτουργεί με Weglot (auto translate), WPML και Polylang:

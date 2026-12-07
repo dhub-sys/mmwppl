@@ -134,6 +134,12 @@ class YEM_Settings {
 						'desc'    => __( 'Uses the navbar toggle colours from the YOOtheme customizer instead of "Burger icon" colour below.', 'elegant-menus' ),
 						'default' => 1,
 					),
+					'below_navbar'     => array(
+						'type'    => 'checkbox',
+						'label'   => __( 'Open below the navbar', 'elegant-menus' ),
+						'desc'    => __( 'The menu opens under the header, which stays visible; the burger itself turns into the close X (and the label into the close text) in the same spot.', 'elegant-menus' ),
+						'default' => 0,
+					),
 					'hide_theme_toggle' => array(
 						'type'    => 'checkbox',
 						'label'   => __( 'Hide YOOtheme\'s own menu burger', 'elegant-menus' ),
@@ -1035,6 +1041,7 @@ class YEM_Settings {
 			'yem-sub--' . $s['submenu_mode'],
 			'yem-ind--' . $s['indicator'],
 			'yem-indpos--' . $s['indicator_position'],
+			$s['below_navbar'] ? 'yem-below' : 'yem-over',
 			$s['padding_x'] > 0 ? 'yem-padx' : 'yem-padx-auto',
 			'yem-align--' . $s['align'],
 			'yem-valign--' . $s['valign'],

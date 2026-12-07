@@ -57,6 +57,9 @@
 		// Portal: escape headers with transforms / sticky stacking contexts.
 		if (!this.preview) document.body.appendChild(this.panel);
 
+		// "Open below the navbar": the panel starts under the header, the page burger closes it.
+		this.below = !!opts.below;
+
 		// "Inside the YOOtheme navbar": move the burger into the visible header.
 		this.navbarOpts = opts.navbar || null;
 		if (this.navbarOpts && !this.preview) {
@@ -223,6 +226,27 @@
 			}
 		},
 
+		// Top edge for "open below the navbar": the bottom of the header that holds the
+		// burger, relative to the panel's containing block. 0 = not possible here.
+		belowTop: function () {
+			if (!this.below || !this.toggle.getClientRects().length) return 0;
+			var header = this.toggle.closest('.uk-navbar-container, .tm-header, .tm-header-mobile, .yem-stage__header, header, nav') || this.toggle.parentElement;
+			if (!header) return 0;
+			var bottom = header.getBoundingClientRect().bottom;
+			var base = 0;
+			if (this.preview && this.panel.offsetParent) base = this.panel.offsetParent.getBoundingClientRect().top;
+			var top = Math.round(bottom - base);
+			var room = (this.preview && this.panel.offsetParent ? this.panel.offsetParent.clientHeight : window.innerHeight) - top;
+			return top > 0 && room > 200 ? top : 0;
+		},
+
+		applyBelow: function () {
+			var top = this.belowTop();
+			this.isBelow = top > 0;
+			this.panel.classList.toggle('is-below', this.isBelow);
+			this.panel.style.top = this.isBelow ? top + 'px' : '';
+		},
+
 		position: function () {
 			var t = this.toggle.getBoundingClientRect();
 			var p = this.panel.getBoundingClientRect();
@@ -276,6 +300,7 @@
 			this.isOpen = true;
 			this.clearTimers();
 			this.resetSubs();
+			this.applyBelow();
 			this.position();
 
 			panel.classList.remove('is-closing', 'is-resetting');
@@ -286,7 +311,7 @@
 			panel.classList.add('is-open');
 			this.root.classList.add('is-open');
 			// Morph the page burger only when the close button sits on top of it.
-			this.toggle.classList.toggle('is-active', this.closeInside !== false);
+			this.toggle.classList.toggle('is-active', this.isBelow || this.closeInside !== false);
 			this.toggle.setAttribute('aria-expanded', 'true');
 
 			window.requestAnimationFrame(function () {
@@ -326,7 +351,7 @@
 			document.removeEventListener('keydown', this._onKey);
 			window.removeEventListener('resize', this._onResize);
 
-			if (returnFocus && panel.contains(document.activeElement)) {
+			if (returnFocus && (panel.contains(document.activeElement) || document.activeElement === this.toggle)) {
 				this.toggle.focus({ preventScroll: true });
 			}
 
@@ -337,6 +362,9 @@
 				panel.setAttribute('aria-hidden', 'true');
 				self.resetSubs();
 				if (!self.preview) unlockScroll();
+				self.panel.classList.remove('is-below');
+				self.panel.style.top = '';
+				self.isBelow = false;
 				window.requestAnimationFrame(function () {
 					window.requestAnimationFrame(function () { panel.classList.remove('is-resetting'); });
 				});
@@ -438,11 +466,21 @@
 			if (e.key !== 'Tab') return;
 
 			var items = this.focusables();
+			// Below the navbar the page burger is the close button, so it joins the focus loop.
+			if (this.isBelow) items.unshift(this.toggle);
 			if (!items.length) return;
 			var first = items[0];
 			var last = items[items.length - 1];
 			var active = document.activeElement;
 
+			if (this.isBelow) {
+				// The toggle lives in the header, far from the panel in the DOM: step manually.
+				e.preventDefault();
+				var i = items.indexOf(active);
+				var next = i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + items.length) % items.length;
+				items[next].focus();
+				return;
+			}
 			if (!this.panel.contains(active)) {
 				e.preventDefault();
 				first.focus();
@@ -461,6 +499,7 @@
 				this.close(false);
 				return;
 			}
+			if (this.below) this.applyBelow();
 			this.position();
 		},
 

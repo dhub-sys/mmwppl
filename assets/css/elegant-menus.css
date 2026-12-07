@@ -142,6 +142,19 @@
 	white-space: nowrap;
 }
 
+/* "Open below the navbar": the page burger becomes the close X, its label swaps */
+.yem-label--swap { display: inline-grid; }
+.yem-label--swap > span {
+	grid-area: 1 / 1;
+	transition: opacity .35s ease, transform .5s var(--yem-ease-out, cubic-bezier(.22, 1, .36, 1));
+}
+.yem-label__close { opacity: 0; transform: translate3d(0, 60%, 0); }
+.yem-toggle.is-active .yem-label__open { opacity: 0; transform: translate3d(0, -60%, 0); }
+.yem-toggle.is-active .yem-label__close { opacity: 1; transform: none; }
+.yem-label--swap { justify-items: end; }
+.yem-labelpos--right .yem-label--swap { justify-items: start; }
+.yem-panel.is-below .yem-close { display: none; }
+
 .yem-shape--circle .yem-toggle { background: var(--yem-burger-bg); border-radius: 999px; }
 .yem-shape--rounded .yem-toggle { background: var(--yem-burger-bg); border-radius: 12px; }
 .yem-shape--square .yem-toggle { background: var(--yem-burger-bg); }

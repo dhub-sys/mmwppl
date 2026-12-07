@@ -4,7 +4,7 @@ Tags: menu, burger, off-canvas, yootheme, animation
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 
 Burger, fullscreen and drawer menus with multi-level submenus, elegant animation presets and full colour control. YOOtheme Pro element, widget and shortcode.
@@ -21,6 +21,9 @@ Burger, fullscreen and drawer menus with multi-level submenus, elegant animation
 * Accessible: focus trap, Esc, aria attributes, reduced-motion support
 
 == Changelog ==
+
+= 1.8.0 =
+* New "Open below the navbar" option: the menu opens under the header, which stays visible, and the burger itself morphs into the close X in the same spot (its label swaps to the close text). Works with sticky headers, on mobile and in the live preview.
 
 = 1.7.0 =
 * Admin redesign: clearer pill tabs in a sticky bar, Quick styles as the first tab, and the live preview opens on top of the page from the burger "Preview" button (top right). Esc closes the menu, then the preview.
