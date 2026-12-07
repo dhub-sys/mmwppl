@@ -90,6 +90,15 @@ class YEM_Settings {
 						'var'     => '--yem-radius',
 						'default' => 20,
 					),
+					'padding_x'        => array(
+						'type'    => 'range',
+						'label'   => __( 'Left / right padding', 'elegant-menus' ),
+						'desc'    => __( '0 = automatic (responsive). On phones it is capped so the menu keeps its room.', 'elegant-menus' ),
+						'min'     => 0,
+						'max'     => 200,
+						'unit'    => 'px',
+						'default' => 0,
+					),
 					'trigger_position' => array(
 						'type'    => 'select',
 						'label'   => __( 'Burger position', 'elegant-menus' ),
@@ -390,6 +399,16 @@ class YEM_Settings {
 							'arrow'   => __( 'Arrow', 'elegant-menus' ),
 						),
 						'default' => 'chevron',
+					),
+					'indicator_position' => array(
+						'type'    => 'select',
+						'label'   => __( 'Indicator position', 'elegant-menus' ),
+						'desc'    => __( 'At the far edge, all submenu icons line up in one column whatever the length of each item.', 'elegant-menus' ),
+						'options' => array(
+							'end'    => __( 'Far edge (aligned column)', 'elegant-menus' ),
+							'inline' => __( 'Next to the text', 'elegant-menus' ),
+						),
+						'default' => 'end',
 					),
 					'back_label'   => array(
 						'type'    => 'text',
@@ -991,6 +1010,8 @@ class YEM_Settings {
 			'yem-hover--' . $s['hover_effect'],
 			'yem-sub--' . $s['submenu_mode'],
 			'yem-ind--' . $s['indicator'],
+			'yem-indpos--' . $s['indicator_position'],
+			$s['padding_x'] > 0 ? 'yem-padx' : 'yem-padx-auto',
 			'yem-align--' . $s['align'],
 			'yem-valign--' . $s['valign'],
 			'yem-pos--' . $s['trigger_position'],
@@ -1061,6 +1082,8 @@ class YEM_Settings {
 		}
 
 		$vars['--yem-panel-w'] = '%' === $s['panel_width_unit'] ? (int) $s['panel_width_pct'] . '%' : (int) $s['panel_width'] . 'px';
+
+		$vars['--yem-pad-x'] = (int) $s['padding_x'] . 'px';
 
 		// Fields that map 1:1 onto a variable.
 		foreach ( self::flat_fields() as $key => $field ) {

@@ -5,7 +5,7 @@
 ## Δυνατότητες
 
 - **Πολλά διαφορετικά μενού (styles).** Κάθε style είναι ξεχωριστή εγγραφή στο *Elegant Menus* του admin, με δικά του χρώματα, animation και WordPress μενού. Υπάρχει και Duplicate.
-- **4 layouts:** Full modal (όλη η οθόνη), κεντραρισμένο modal παράθυρο, Off-canvas δεξιά και Off-canvas αριστερά. Το off-canvas μπορεί να είναι κολλητό στην άκρη ή «floating» (αιωρούμενη κάρτα με στρογγυλεμένες γωνίες). Ρυθμίζονται πλάτος (σε px ή σε % της οθόνης), ακτίνα γωνιών και κάθετη στοίχιση του μενού (πάνω, μέση, κάτω).
+- **4 layouts:** Full modal (όλη η οθόνη), κεντραρισμένο modal παράθυρο, Off-canvas δεξιά και Off-canvas αριστερά. Το off-canvas μπορεί να είναι κολλητό στην άκρη ή «floating» (αιωρούμενη κάρτα με στρογγυλεμένες γωνίες). Ρυθμίζονται πλάτος (σε px ή σε % της οθόνης), ακτίνα γωνιών κάθετη στοίχιση του μενού (πάνω, μέση, κάτω) και padding δεξιά-αριστερά. Τα εικονίδια των υπομενού στοιχίζονται σε μία στήλη στη δεξιά άκρη.
 - **11 animations ανοίγματος, που δουλεύουν σε κάθε layout:** Circle reveal (ξεκινά από το burger· σε floating off-canvas και modal γίνεται ένας μόνο κύκλος), Card glide (όλη η κάρτα γλιστρά μέσα με μια λάμψη, ιδανικό για floating off-canvas με στρογγυλεμένες γωνίες), Horizon (μια γραμμή ορίζοντα ισιώνει και ανοίγει), Curtain, Slide, Layers, Split, Diagonal, Iris, Frosted glass, 3D flip.
 - **7 τρόποι εισόδου των items:** Mask, Climb (ανεβαίνουν με κλίση και ισιώνουν), Fade up, Slide, 3D rotate, Blur, Scale.
 - **8 hover effects:** Text roll, Flight (ένα αεροπλανάκι σχεδιάζει την υπογράμμιση· μπορείς να βάλεις το δικό σου SVG, με περιστροφή, μέγεθος και χρώμα), Contrail, Underline, Strike, Shift, Dim others, Colour.

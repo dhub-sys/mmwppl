@@ -632,6 +632,20 @@
 .yem-align--right .yem-footer,
 .yem-align--right .yem-cta-wrap { text-align: right; }
 
+/* custom left / right padding */
+.yem-padx .yem-content,
+.yem-layout--modal.yem-padx .yem-content,
+.yem-layout--offcanvas-right.yem-padx .yem-content,
+.yem-layout--offcanvas-left.yem-padx .yem-content {
+	padding-inline: var(--yem-pad-x);
+}
+@media (max-width: 640px) {
+	.yem-padx .yem-content,
+	.yem-layout--modal.yem-padx .yem-content,
+	.yem-layout--offcanvas-right.yem-padx .yem-content,
+	.yem-layout--offcanvas-left.yem-padx .yem-content { padding-inline: min(var(--yem-pad-x), 7vw); }
+}
+
 /* vertical alignment of the menu inside the panel (middle is the default) */
 .yem-valign--top .yem-nav { margin-top: 0; }
 .yem-valign--bottom .yem-nav { margin-bottom: 0; }
@@ -665,6 +679,10 @@
 }
 .yem-align--center .yem-row { justify-content: center; }
 .yem-align--right .yem-row { justify-content: flex-end; }
+
+/* submenu icons in one column at the far edge */
+.yem-indpos--end:not(.yem-align--center) .yem-row > .yem-sub-toggle { margin-left: auto; }
+.yem-indpos--end.yem-align--right .yem-row > .yem-sub-toggle { order: -1; margin-left: 0; margin-right: auto; }
 
 .yem-panel a.yem-link {
 	position: relative;
