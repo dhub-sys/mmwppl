@@ -26,6 +26,52 @@
 		document.documentElement.classList.remove('yem-locked');
 	}
 
+	// Soft lock for "open below the navbar": the page scrollbar stays where it is (hiding
+	// it would shift the fixed/sticky header and leave a gap next to the panel); wheel,
+	// touch and scroll keys simply stop moving the page while the menu is open.
+	var SCROLL_KEYS = { ' ': 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ArrowUp: 1, ArrowDown: 1 };
+	function canScroll(el, dy) {
+		for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+			var st = window.getComputedStyle(el).overflowY;
+			if ((st === 'auto' || st === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+				if (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
+			}
+		}
+		return false;
+	}
+	function softLock(panel) {
+		var lastY = 0;
+		var h = {
+			wheel: function (e) {
+				if (!(panel.contains(e.target) && canScroll(e.target, e.deltaY))) e.preventDefault();
+			},
+			touchstart: function (e) { lastY = e.touches[0].clientY; },
+			touchmove: function (e) {
+				var y = e.touches[0].clientY, dy = lastY - y;
+				lastY = y;
+				if (!(panel.contains(e.target) && canScroll(e.target, dy))) e.preventDefault();
+			},
+			keydown: function (e) {
+				if (!SCROLL_KEYS[e.key]) return;
+				var t = e.target;
+				if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return;
+				var dy = (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Home' || (e.key === ' ' && e.shiftKey)) ? -1 : 1;
+				if (!(panel.contains(t) && canScroll(t, dy))) e.preventDefault();
+			}
+		};
+		var o = { passive: false };
+		window.addEventListener('wheel', h.wheel, o);
+		window.addEventListener('touchstart', h.touchstart, { passive: true });
+		window.addEventListener('touchmove', h.touchmove, o);
+		window.addEventListener('keydown', h.keydown, o);
+		return function () {
+			window.removeEventListener('wheel', h.wheel, o);
+			window.removeEventListener('touchstart', h.touchstart, { passive: true });
+			window.removeEventListener('touchmove', h.touchmove, o);
+			window.removeEventListener('keydown', h.keydown, o);
+		};
+	}
+
 	function isVisible(el) {
 		if (!el.getClientRects().length) return false;
 		return window.getComputedStyle(el).visibility !== 'hidden';
@@ -228,6 +274,11 @@
 
 		// Top edge for "open below the navbar": the bottom of the header that holds the
 		// burger, relative to the panel's containing block. 0 = not possible here.
+		releaseScroll: function () {
+			if (this._unsoft) { this._unsoft(); this._unsoft = null; }
+			if (this._hardLock) { unlockScroll(); this._hardLock = false; }
+		},
+
 		belowTop: function () {
 			if (!this.below || !this.toggle.getClientRects().length) return 0;
 			var header = this.toggle.closest('.uk-navbar-container, .tm-header, .tm-header-mobile, .yem-stage__header, header, nav') || this.toggle.parentElement;
@@ -320,7 +371,12 @@
 				});
 			});
 
-			if (!this.preview) lockScroll();
+			if (!this.preview) {
+				if (this._unsoft) { this._unsoft(); this._unsoft = null; }
+				if (this._hardLock) { unlockScroll(); this._hardLock = false; }
+				if (this.isBelow) this._unsoft = softLock(panel);
+				else { lockScroll(); this._hardLock = true; }
+			}
 			document.addEventListener('keydown', this._onKey);
 			window.addEventListener('resize', this._onResize);
 
@@ -361,7 +417,7 @@
 				panel.setAttribute('inert', '');
 				panel.setAttribute('aria-hidden', 'true');
 				self.resetSubs();
-				if (!self.preview) unlockScroll();
+				self.releaseScroll();
 				self.panel.classList.remove('is-below');
 				self.panel.style.top = '';
 				self.isBelow = false;
@@ -516,7 +572,7 @@
 
 		destroy: function () {
 			this.clearTimers();
-			if (this.isOpen && !this.preview) unlockScroll();
+			this.releaseScroll();
 			this.isOpen = false;
 			document.removeEventListener('keydown', this._onKey);
 			window.removeEventListener('resize', this._onResize);
