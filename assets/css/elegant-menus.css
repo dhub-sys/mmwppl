@@ -1063,14 +1063,51 @@
 	opacity: 1;
 	animation: yem-flight-fly var(--fly) both, yem-flight-show .25s ease both, yem-flight-lift .5s ease .7s both;
 }
-/* the current page (and its parent) keeps the plane parked at the end of its line */
-.yem-hover--flight .is-active-item > .yem-row > a.yem-link::before,
-.yem-hover--flight .is-active-parent > .yem-row > a.yem-link::before {
-	transform: scaleX(1);
+/* The current page (and its parent) keeps the plane parked at the end of its line.
+   It is tied to the panel: hidden while closed, it flies in right after the item's
+   text has arrived (same stagger), and fades out together with the items on close.
+   The delay is its own (not --yem-base, which shortens once the panel is ready). */
+.yem-hover--flight .is-active-item > .yem-row > a.yem-link,
+.yem-hover--flight .is-active-parent > .yem-row > a.yem-link {
+	--fd: calc(var(--yem-dur) * .38 + var(--i, 0) * var(--yem-stagger) + var(--yem-dur) * .5);
 }
 .yem-hover--flight .is-active-item > .yem-row > a.yem-link::after,
 .yem-hover--flight .is-active-parent > .yem-row > a.yem-link::after {
+	transition: opacity .25s ease;
+}
+.yem-hover--flight.is-open .is-active-item > .yem-row > a.yem-link::before,
+.yem-hover--flight.is-open .is-active-parent > .yem-row > a.yem-link::before {
+	transform: scaleX(1);
+	transform-origin: 0 50%;
+	animation: yem-flight-line-in var(--fly) var(--fd) both;
+}
+.yem-hover--flight.is-open .is-active-item > .yem-row > a.yem-link::after,
+.yem-hover--flight.is-open .is-active-parent > .yem-row > a.yem-link::after {
 	opacity: 1;
+	animation:
+		yem-flight-fly-in var(--fly) var(--fd) both,
+		yem-flight-show-in .25s ease var(--fd) both,
+		yem-flight-lift-in .5s ease calc(var(--fd) + .7s) both;
+}
+/* (hovering the active item keeps it parked: replaying would restart the intro on leave) */
+/* closing: the line rolls up towards the plane and both fade with the leaving items */
+.yem-hover--flight.is-closing .is-active-item > .yem-row > a.yem-link::before,
+.yem-hover--flight.is-closing .is-active-parent > .yem-row > a.yem-link::before {
+	transform-origin: 100% 50%;
+	animation: yem-flight-line-out calc(var(--yem-dur) * .35) var(--yem-ease-in) both;
+}
+.yem-hover--flight.is-closing .is-active-item > .yem-row > a.yem-link::after,
+.yem-hover--flight.is-closing .is-active-parent > .yem-row > a.yem-link::after {
+	animation: yem-flight-hide calc(var(--yem-dur) * .3) ease both;
+}
+@keyframes yem-flight-line-out { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes yem-flight-hide { from { opacity: 1; } to { opacity: 0; } }
+@keyframes yem-flight-line-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes yem-flight-fly-in { from { left: 0; } to { left: 100%; } }
+@keyframes yem-flight-show-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes yem-flight-lift-in {
+	from { transform: translate3d(0, 0, 0) rotate(var(--rot)); }
+	to { transform: var(--lift); }
 }
 @keyframes yem-flight-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes yem-flight-fly { from { left: 0; } to { left: 100%; } }
