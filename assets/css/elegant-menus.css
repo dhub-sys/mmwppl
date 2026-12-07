@@ -677,6 +677,8 @@
 	gap: .35em;
 	padding-block: var(--yem-gap-y);
 }
+.yem-panel .yem-list:not([data-level="0"]) > .yem-item > .yem-row { padding-block: var(--yem-gap-y-sub, var(--yem-gap-y)); }
+.yem-panel .yem-list:not([data-level="0"]) a.yem-link { font-weight: var(--yem-fw-sub, var(--yem-fw)); }
 .yem-align--center .yem-row { justify-content: center; }
 .yem-align--right .yem-row { justify-content: flex-end; }
 
@@ -753,6 +755,9 @@
 	flex: none;
 	width: max(36px, .8em);
 	height: max(36px, .8em);
+	/* a big touch target that does not make its row taller than the others,
+	   so "Space between items" stays even with and without submenus */
+	margin-block: calc((max(36px, .8em) - 1em * var(--yem-lh)) / -2);
 	border-radius: 50%;
 }
 .yem-sub-toggle:hover,

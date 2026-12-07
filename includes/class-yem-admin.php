@@ -11,6 +11,7 @@ class YEM_Admin {
 		add_action( 'add_meta_boxes_' . YEM_Plugin::POST_TYPE, array( __CLASS__, 'meta_boxes' ) );
 		add_action( 'save_post_' . YEM_Plugin::POST_TYPE, array( __CLASS__, 'save' ), 10, 2 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+		add_action( 'admin_footer', array( __CLASS__, 'preview_overlay' ) );
 		add_action( 'wp_ajax_yem_preview', array( __CLASS__, 'ajax_preview' ) );
 		add_action( 'admin_action_yem_duplicate', array( __CLASS__, 'duplicate' ) );
 
@@ -57,36 +58,47 @@ class YEM_Admin {
 	}
 
 	public static function meta_boxes( $post ) {
-		add_meta_box( 'yem_preview', __( 'Live preview', 'elegant-menus' ), array( __CLASS__, 'box_preview' ), null, 'normal', 'high' );
 		add_meta_box( 'yem_settings', __( 'Menu settings', 'elegant-menus' ), array( __CLASS__, 'box_settings' ), null, 'normal', 'high' );
 		add_meta_box( 'yem_usage', __( 'How to use', 'elegant-menus' ), array( __CLASS__, 'box_usage' ), null, 'side', 'default' );
 	}
 
 	/* ------------------------------------------------------------- preview */
 
-	public static function box_preview( $post ) {
+	/**
+	 * Live preview: a full-window overlay opened from the burger button in the
+	 * settings bar, so it never pushes the settings down the page.
+	 */
+	public static function preview_overlay() {
+		global $post;
+		if ( ! self::is_screen() || ! $post ) {
+			return;
+		}
 		$settings = YEM_Settings::sanitize( YEM_Settings::get_preset_settings( $post->ID ) );
 		?>
-		<div class="yem-admin-toolbar">
-			<button type="button" class="button button-primary" id="yem-preview-open"><?php esc_html_e( 'Open / close menu', 'elegant-menus' ); ?></button>
-			<span class="yem-admin-devices" role="group" aria-label="<?php esc_attr_e( 'Preview width', 'elegant-menus' ); ?>">
-				<button type="button" class="button is-active" data-device="desktop"><span class="dashicons dashicons-desktop"></span></button>
-				<button type="button" class="button" data-device="tablet"><span class="dashicons dashicons-tablet"></span></button>
-				<button type="button" class="button" data-device="mobile"><span class="dashicons dashicons-smartphone"></span></button>
-			</span>
-			<span class="yem-admin-hint"><?php esc_html_e( 'Updates live as you change settings. Click the burger to try it.', 'elegant-menus' ); ?></span>
-		</div>
-		<div class="yem-stage-wrap">
-			<div class="yem-stage" id="yem-stage" data-device="desktop">
-				<div class="yem-stage__header">
-					<span class="yem-stage__logo">Your&nbsp;Logo</span>
-					<div class="yem-stage__slot" id="yem-stage-slot">
-						<?php echo YEM_Renderer::render( $settings, array( 'preview' => true, 'label' => get_the_title( $post ) ) ); // phpcs:ignore ?>
+		<div class="yem-overlay" id="yem-overlay" hidden role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Live preview', 'elegant-menus' ); ?>">
+			<div class="yem-overlay__bar">
+				<strong class="yem-overlay__title"><?php esc_html_e( 'Live preview', 'elegant-menus' ); ?></strong>
+				<button type="button" class="button button-primary" id="yem-preview-open"><?php esc_html_e( 'Open / close menu', 'elegant-menus' ); ?></button>
+				<span class="yem-admin-devices" role="group" aria-label="<?php esc_attr_e( 'Preview width', 'elegant-menus' ); ?>">
+					<button type="button" class="button is-active" data-device="desktop" title="<?php esc_attr_e( 'Desktop', 'elegant-menus' ); ?>"><span class="dashicons dashicons-desktop"></span></button>
+					<button type="button" class="button" data-device="tablet" title="<?php esc_attr_e( 'Tablet', 'elegant-menus' ); ?>"><span class="dashicons dashicons-tablet"></span></button>
+					<button type="button" class="button" data-device="mobile" title="<?php esc_attr_e( 'Mobile', 'elegant-menus' ); ?>"><span class="dashicons dashicons-smartphone"></span></button>
+				</span>
+				<span class="yem-admin-hint"><?php esc_html_e( 'Shows your unsaved changes. Click the burger in the page to try it.', 'elegant-menus' ); ?></span>
+				<button type="button" class="yem-overlay__close" id="yem-overlay-close" aria-label="<?php esc_attr_e( 'Close preview', 'elegant-menus' ); ?>"><span class="dashicons dashicons-no-alt"></span></button>
+			</div>
+			<div class="yem-stage-wrap">
+				<div class="yem-stage" id="yem-stage" data-device="desktop">
+					<div class="yem-stage__header">
+						<span class="yem-stage__logo">Your&nbsp;Logo</span>
+						<div class="yem-stage__slot" id="yem-stage-slot">
+							<?php echo YEM_Renderer::render( $settings, array( 'preview' => true, 'label' => get_the_title( $post ) ) ); // phpcs:ignore ?>
+						</div>
 					</div>
-				</div>
-				<div class="yem-stage__page" aria-hidden="true">
-					<div class="yem-stage__hero"><span></span><span></span><span></span></div>
-					<div class="yem-stage__cards"><i></i><i></i><i></i></div>
+					<div class="yem-stage__page" aria-hidden="true">
+						<div class="yem-stage__hero"><span></span><span></span><span></span></div>
+						<div class="yem-stage__cards"><i></i><i></i><i></i></div>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -115,43 +127,61 @@ class YEM_Admin {
 			'general'  => __( 'General', 'elegant-menus' ),
 		);
 		?>
-		<div class="yem-quick">
-			<h4><?php esc_html_e( 'Quick styles', 'elegant-menus' ); ?></h4>
-			<p class="description"><?php esc_html_e( 'One click sets layout, colours, animations and type (your menu, texts and image stay). Fine-tune afterwards.', 'elegant-menus' ); ?></p>
-			<?php foreach ( $groups as $group_key => $group_label ) : ?>
-				<p class="yem-quick__group"><?php echo esc_html( $group_label ); ?></p>
-				<div class="yem-quick__list">
-					<?php foreach ( YEM_Settings::style_presets() as $key => $preset ) : ?>
-						<?php
-						if ( ( isset( $preset['group'] ) ? $preset['group'] : 'general' ) !== $group_key ) {
-							continue;
-						}
+		<div class="yem-tabs">
+			<div class="yem-tabs__bar">
+				<nav class="yem-tabs__nav" role="tablist">
+					<button type="button" role="tab" class="yem-tabs__tab is-active" data-tab="quick" aria-selected="true"><span class="dashicons dashicons-art"></span><?php esc_html_e( 'Quick styles', 'elegant-menus' ); ?></button>
+					<?php
+					$icons = array(
+						'general'    => 'admin-generic',
+						'burger'     => 'menu',
+						'animation'  => 'controls-play',
+						'submenus'   => 'editor-ul',
+						'content'    => 'format-image',
+						'colors'     => 'admin-appearance',
+						'typography' => 'editor-textcolor',
+					);
+					foreach ( YEM_Settings::fields() as $group_key => $group ) :
+						$icon = isset( $icons[ $group_key ] ) ? $icons[ $group_key ] : 'admin-settings';
 						?>
-						<button type="button" class="yem-quick__item" data-preset="<?php echo esc_attr( $key ); ?>"<?php echo ! empty( $preset['note'] ) ? ' title="' . esc_attr( $preset['note'] ) . '"' : ''; ?>>
-							<span class="yem-quick__swatch">
-								<?php foreach ( $preset['swatch'] as $color ) : ?>
-									<i style="background:<?php echo esc_attr( $color ); ?>"></i>
-								<?php endforeach; ?>
-							</span>
-							<span class="yem-quick__name"><?php echo esc_html( $preset['label'] ); ?></span>
-						</button>
+						<button type="button" role="tab" class="yem-tabs__tab" data-tab="<?php echo esc_attr( $group_key ); ?>" aria-selected="false"><span class="dashicons dashicons-<?php echo esc_attr( $icon ); ?>"></span><?php echo esc_html( $group['label'] ); ?></button>
+					<?php endforeach; ?>
+				</nav>
+				<button type="button" class="yem-launch" id="yem-launch" aria-controls="yem-overlay" title="<?php esc_attr_e( 'Live preview', 'elegant-menus' ); ?>">
+					<span class="yem-launch__icon" aria-hidden="true"><i></i><i></i><i></i></span>
+					<span class="yem-launch__text"><?php esc_html_e( 'Preview', 'elegant-menus' ); ?></span>
+				</button>
+			</div>
+
+			<div class="yem-tabs__panel is-active" role="tabpanel" data-panel="quick">
+		<div class="yem-quick">
+					<p class="description"><?php esc_html_e( 'One click sets layout, colours, animations and type (your menu, texts and image stay). Fine-tune afterwards.', 'elegant-menus' ); ?></p>
+					<?php foreach ( $groups as $group_key => $group_label ) : ?>
+						<p class="yem-quick__group"><?php echo esc_html( $group_label ); ?></p>
+						<div class="yem-quick__list">
+							<?php foreach ( YEM_Settings::style_presets() as $key => $preset ) : ?>
+								<?php
+								if ( ( isset( $preset['group'] ) ? $preset['group'] : 'general' ) !== $group_key ) {
+									continue;
+								}
+								?>
+								<button type="button" class="yem-quick__item" data-preset="<?php echo esc_attr( $key ); ?>"<?php echo ! empty( $preset['note'] ) ? ' title="' . esc_attr( $preset['note'] ) . '"' : ''; ?>>
+									<span class="yem-quick__swatch">
+										<?php foreach ( $preset['swatch'] as $color ) : ?>
+											<i style="background:<?php echo esc_attr( $color ); ?>"></i>
+										<?php endforeach; ?>
+									</span>
+									<span class="yem-quick__name"><?php echo esc_html( $preset['label'] ); ?></span>
+								</button>
+							<?php endforeach; ?>
+						</div>
 					<?php endforeach; ?>
 				</div>
-			<?php endforeach; ?>
-		</div>
 
-		<div class="yem-tabs">
-			<nav class="yem-tabs__nav" role="tablist">
-				<?php $first = true; ?>
-				<?php foreach ( YEM_Settings::fields() as $group_key => $group ) : ?>
-					<button type="button" role="tab" class="yem-tabs__tab<?php echo $first ? ' is-active' : ''; ?>" data-tab="<?php echo esc_attr( $group_key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>"><?php echo esc_html( $group['label'] ); ?></button>
-					<?php $first = false; ?>
-				<?php endforeach; ?>
-			</nav>
+			</div>
 
-			<?php $first = true; ?>
 			<?php foreach ( YEM_Settings::fields() as $group_key => $group ) : ?>
-				<div class="yem-tabs__panel<?php echo $first ? ' is-active' : ''; ?>" role="tabpanel" data-panel="<?php echo esc_attr( $group_key ); ?>">
+				<div class="yem-tabs__panel" role="tabpanel" data-panel="<?php echo esc_attr( $group_key ); ?>">
 					<div class="yem-fields<?php echo 'colors' === $group_key ? ' yem-fields--colors' : ''; ?>">
 						<?php
 						foreach ( $group['fields'] as $key => $field ) {
@@ -160,7 +190,6 @@ class YEM_Admin {
 						?>
 					</div>
 				</div>
-				<?php $first = false; ?>
 			<?php endforeach; ?>
 		</div>
 		<?php

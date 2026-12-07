@@ -640,7 +640,7 @@ class YEM_Settings {
 					),
 					'font_weight'    => array(
 						'type'    => 'select',
-						'label'   => __( 'Weight', 'elegant-menus' ),
+						'label'   => __( 'Weight – menu', 'elegant-menus' ),
 						'options' => array(
 							'200' => '200',
 							'300' => '300',
@@ -652,6 +652,21 @@ class YEM_Settings {
 						),
 						'var'     => '--yem-fw',
 						'default' => '300',
+					),
+					'sub_font_weight' => array(
+						'type'    => 'select',
+						'label'   => __( 'Weight – submenu', 'elegant-menus' ),
+						'options' => array(
+							''    => __( 'Same as menu', 'elegant-menus' ),
+							'200' => '200',
+							'300' => '300',
+							'400' => '400',
+							'500' => '500',
+							'600' => '600',
+							'700' => '700',
+							'800' => '800',
+						),
+						'default' => '',
 					),
 					'letter_spacing' => array(
 						'type'    => 'range',
@@ -671,11 +686,20 @@ class YEM_Settings {
 					),
 					'item_spacing'   => array(
 						'type'    => 'range',
-						'label'   => __( 'Space between items', 'elegant-menus' ),
+						'label'   => __( 'Space between items – menu', 'elegant-menus' ),
 						'min'     => 0,
-						'max'     => 40,
+						'max'     => 60,
 						'unit'    => 'px',
 						'var'     => '--yem-gap-y',
+						'default' => 4,
+					),
+					'sub_item_spacing' => array(
+						'type'    => 'range',
+						'label'   => __( 'Space between items – submenu', 'elegant-menus' ),
+						'min'     => 0,
+						'max'     => 60,
+						'unit'    => 'px',
+						'var'     => '--yem-gap-y-sub',
 						'default' => 4,
 					),
 					'text_transform' => array(
@@ -1084,6 +1108,7 @@ class YEM_Settings {
 		$vars['--yem-panel-w'] = '%' === $s['panel_width_unit'] ? (int) $s['panel_width_pct'] . '%' : (int) $s['panel_width'] . 'px';
 
 		$vars['--yem-pad-x'] = (int) $s['padding_x'] . 'px';
+		$vars['--yem-fw-sub'] = '' !== $s['sub_font_weight'] ? $s['sub_font_weight'] : $s['font_weight'];
 
 		// Fields that map 1:1 onto a variable.
 		foreach ( self::flat_fields() as $key => $field ) {

@@ -4,7 +4,7 @@ Tags: menu, burger, off-canvas, yootheme, animation
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 
 Burger, fullscreen and drawer menus with multi-level submenus, elegant animation presets and full colour control. YOOtheme Pro element, widget and shortcode.
@@ -21,6 +21,12 @@ Burger, fullscreen and drawer menus with multi-level submenus, elegant animation
 * Accessible: focus trap, Esc, aria attributes, reduced-motion support
 
 == Changelog ==
+
+= 1.7.0 =
+* Admin redesign: clearer pill tabs in a sticky bar, Quick styles as the first tab, and the live preview opens on top of the page from the burger "Preview" button (top right). Esc closes the menu, then the preview.
+* Fields no longer overlap at any screen width.
+* Separate font weight for submenu items.
+* Separate space between items for menu and submenu (up to 60px); items with a submenu icon are no longer taller than the others.
 
 = 1.6.0 =
 * New "Left / right padding" setting for the menu panel (0 = automatic, capped on phones).

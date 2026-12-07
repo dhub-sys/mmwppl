@@ -13,7 +13,7 @@
 		return root && root.yem ? root.yem : null;
 	}
 
-	function refresh() {
+	function refresh(after) {
 		var menu = current();
 		var wasOpen = !!(menu && menu.isOpen);
 		var data = $box.find(':input[name^="yem["]').serialize();
@@ -31,6 +31,7 @@
 				if (wasOpen && created[0]) {
 					created[0].open();
 				}
+				if (typeof after === 'function') after();
 			})
 			.always(function () {
 				$('#yem-stage').removeClass('is-loading');
@@ -38,11 +39,47 @@
 			});
 	}
 
+	var $overlay = $('#yem-overlay');
+	var dirty = false;
+
+	function overlayOpen() { return !$overlay.prop('hidden'); }
+
+	// Only rebuild the preview while it is visible; otherwise remember to do it on open.
 	function schedule() {
 		if (silent) return;
+		if (!overlayOpen()) { dirty = true; return; }
 		window.clearTimeout(timer);
 		timer = window.setTimeout(refresh, 280);
 	}
+
+	// Preview overlay, opened from the burger button in the settings bar
+	function showPreview() {
+		$overlay.prop('hidden', false);
+		$('html').addClass('yem-overlay-open');
+		$('#yem-launch').attr('aria-expanded', 'true');
+		window.requestAnimationFrame(function () { $overlay.addClass('is-visible'); });
+		var open = function () { var m = current(); if (m && !m.isOpen) window.setTimeout(function () { m.open(); }, 250); };
+		if (dirty) { dirty = false; refresh(open); } else { open(); }
+		$('#yem-overlay-close').trigger('focus');
+	}
+	function hidePreview() {
+		var m = current();
+		if (m && m.isOpen) m.close(true);
+		$overlay.removeClass('is-visible');
+		$('html').removeClass('yem-overlay-open');
+		$('#yem-launch').attr('aria-expanded', 'false');
+		window.setTimeout(function () { $overlay.prop('hidden', true); }, 250);
+		$('#yem-launch').trigger('focus');
+	}
+	$('#yem-launch').on('click', function () { if (overlayOpen()) hidePreview(); else showPreview(); });
+	$('#yem-overlay-close').on('click', hidePreview);
+	// Capture phase: decide before the menu's own Esc handler runs.
+	document.addEventListener('keydown', function (e) {
+		if (e.key !== 'Escape' || !overlayOpen()) return;
+		var m = current();
+		if (m && m.isOpen) return; // the menu closes first, a second Esc closes the preview
+		hidePreview();
+	}, true);
 
 	// Tabs
 	$box.on('click', '.yem-tabs__tab', function () {
