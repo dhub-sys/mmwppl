@@ -1210,6 +1210,99 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 .yem--preview .yem-panel { position: absolute; }
 .yem--preview[class*="yem-pos--fixed"] .yem-toggle { position: absolute; }
 
+/* ------------------------------------------------- flight link decoration
+   The menu's "Flight" hover for any link or button on the site. Add the class
+   "yem-flight-link" to the link itself or to an element that contains links
+   (e.g. a YOOtheme Button element: Advanced > Class). Optional variables:
+   --yem-flight-color (default: the link colour), --yem-flight-bottom (line
+   position, default -.2em), --yem-plane (your own icon: url("…svg")). */
+:is(a, button).yem-flight-link,
+.yem-flight-link :is(a, button) {
+	--ratio: var(--yem-plane-ratio, 3.333);
+	--pw: max(18px, calc(.6em * var(--yem-plane-scale, 1)));
+	--ps: calc(var(--pw) / var(--ratio));
+	--rot: var(--yem-plane-rot, 0deg);
+	--fly: .95s cubic-bezier(.65, 0, .35, 1);
+	--lift: translate3d(.35em, -.16em, 0) rotate(calc(var(--rot) - 12deg));
+	--fb: var(--yem-flight-bottom, -.2em);
+	position: relative;
+	overflow: visible;
+	text-decoration: none !important; /* the plane draws the underline */
+}
+:is(a, button).yem-flight-link::before,
+.yem-flight-link :is(a, button)::before {
+	content: "";
+	position: absolute;
+	top: auto;
+	left: 0;
+	right: 0;
+	bottom: var(--fb);
+	width: auto;
+	height: max(1px, .04em);
+	border: 0;
+	background: linear-gradient(90deg, transparent, var(--yem-flight-color, currentColor) 60%);
+	transform: scaleX(0);
+	transform-origin: 100% 50%;
+	transition: transform .5s cubic-bezier(.5, 0, .75, 0);
+	pointer-events: none;
+}
+:is(a, button).yem-flight-link::after,
+.yem-flight-link :is(a, button)::after {
+	content: "";
+	position: absolute;
+	top: auto;
+	left: 100%;
+	bottom: calc(var(--fb) - max(1px, .02em));
+	width: var(--pw);
+	height: var(--ps);
+	margin: 0 0 0 max(2px, .05em);
+	border: 0;
+	background: var(--yem-flight-color, currentColor);
+	-webkit-mask: var(--yem-plane, url("../img/plane.svg")) center / contain no-repeat;
+	mask: var(--yem-plane, url("../img/plane.svg")) center / contain no-repeat;
+	opacity: 0;
+	transform: var(--lift);
+	transition: opacity .35s ease;
+	pointer-events: none;
+}
+:is(a, button).yem-flight-link:hover::before,
+:is(a, button).yem-flight-link:focus-visible::before,
+.yem-flight-link :is(a, button):hover::before,
+.yem-flight-link :is(a, button):focus-visible::before {
+	transform: scaleX(1);
+	transform-origin: 0 50%;
+	animation: yem-flight-line var(--fly) both;
+}
+:is(a, button).yem-flight-link:hover::after,
+:is(a, button).yem-flight-link:focus-visible::after,
+.yem-flight-link :is(a, button):hover::after,
+.yem-flight-link :is(a, button):focus-visible::after {
+	opacity: 1;
+	animation: yem-flight-fly var(--fly) both, yem-flight-show .25s ease both, yem-flight-lift .5s ease .7s both;
+}
+/* current page / active: the plane stays parked at the end of its line */
+:is(a, button).yem-flight-link:is(.is-active, [aria-current="page"])::before,
+.yem-flight-link.is-active :is(a, button)::before,
+.yem-flight-link :is(a, button):is(.is-active, [aria-current="page"])::before,
+.yem-flight-link .uk-active > :is(a, button)::before,
+.uk-active > :is(a, button).yem-flight-link::before {
+	transform: scaleX(1);
+	transform-origin: 0 50%;
+}
+:is(a, button).yem-flight-link:is(.is-active, [aria-current="page"])::after,
+.yem-flight-link.is-active :is(a, button)::after,
+.yem-flight-link :is(a, button):is(.is-active, [aria-current="page"])::after,
+.yem-flight-link .uk-active > :is(a, button)::after,
+.uk-active > :is(a, button).yem-flight-link::after {
+	opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+	:is(a, button).yem-flight-link::before,
+.yem-flight-link :is(a, button)::before,
+	:is(a, button).yem-flight-link::after,
+.yem-flight-link :is(a, button)::after { animation: none !important; transition: none !important; }
+}
+
 /* ---------------------------------------------------------- reduced motion */
 @media (prefers-reduced-motion: reduce) {
 	.yem-panel,

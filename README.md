@@ -77,6 +77,22 @@
 
 Στην καρτέλα General ενεργοποίησε το **Open below the navbar**. Το μενού ανοίγει κάτω από το header, που μένει ορατό, και το burger γίνεται X στο ίδιο σημείο (το «MENU» αλλάζει σε «CLOSE», αν έχεις ορίσει κείμενο κλεισίματος).
 
+## Το αεροπλανάκι σε links και buttons της σελίδας
+
+Πρόσθεσε την class `yem-flight-link` σε ένα link ή σε στοιχείο που περιέχει links (π.χ. στο YOOtheme Button element: Advanced → Class). Δεν χρειάζεται script.
+
+Προαιρετικές ρυθμίσεις με CSS μεταβλητές (π.χ. στο Custom CSS του element):
+
+```css
+.yem-flight-link {
+	--yem-flight-color: #c9a227;  /* χρώμα γραμμής και αεροπλάνου (προεπιλογή: το χρώμα του link) */
+	--yem-flight-bottom: -.2em;   /* θέση της γραμμής */
+	--yem-plane-scale: 1.2;       /* μέγεθος αεροπλάνου */
+}
+```
+
+Ενεργό link (`aria-current="page"`, `.uk-active` ή `.is-active`): η γραμμή και το αεροπλανάκι μένουν μόνιμα.
+
 ## Weglot και άλλα plugins μετάφρασης
 
 Το plugin λειτουργεί με Weglot (auto translate), WPML και Polylang:
