@@ -539,6 +539,16 @@ class YEM_Settings {
 						'var'     => '--yem-blur',
 						'default' => 0,
 					),
+					'blur_scope'     => array(
+						'type'    => 'select',
+						'label'   => __( 'Blur applies to', 'elegant-menus' ),
+						'desc'    => __( 'Off-canvas and modal: blur only behind the panel, or also (softer) over the rest of the page.', 'elegant-menus' ),
+						'options' => array(
+							'page'  => __( 'Panel and the rest of the page', 'elegant-menus' ),
+							'panel' => __( 'Only the menu panel', 'elegant-menus' ),
+						),
+						'default' => 'page',
+					),
 					'layer_color'       => array(
 						'type'    => 'color',
 						'label'   => __( 'Accent layer (animation sheets)', 'elegant-menus' ),
@@ -1041,6 +1051,7 @@ class YEM_Settings {
 			'yem-sub--' . $s['submenu_mode'],
 			'yem-ind--' . $s['indicator'],
 			'yem-indpos--' . $s['indicator_position'],
+			'yem-blurscope--' . $s['blur_scope'],
 			$s['below_navbar'] ? 'yem-below' : 'yem-over',
 			$s['padding_x'] > 0 ? 'yem-padx' : 'yem-padx-auto',
 			'yem-align--' . $s['align'],

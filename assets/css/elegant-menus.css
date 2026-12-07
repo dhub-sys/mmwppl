@@ -304,6 +304,11 @@
 	backdrop-filter: blur(calc(var(--yem-blur) * .5));
 	transition: opacity calc(var(--yem-dur) * .8) var(--yem-ease) calc(var(--yem-dur) * .35);
 }
+/* "Blur applies to: only the menu panel" – the page around it stays sharp */
+.yem-blurscope--panel .yem-scrim {
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
 .yem-panel.is-open .yem-scrim {
 	opacity: 1;
 	transition-duration: calc(var(--yem-dur) * .9);
