@@ -77,6 +77,37 @@
 
 Στην καρτέλα General ενεργοποίησε το **Open below the navbar**. Το μενού ανοίγει κάτω από το header, που μένει ορατό, και το burger γίνεται X στο ίδιο σημείο (το «MENU» αλλάζει σε «CLOSE», αν έχεις ορίσει κείμενο κλεισίματος).
 
+## Visibility ανά breakpoint
+
+Στο **General → Visibility** επιλέγεις πού εμφανίζεται το μενού, με τα breakpoints του YOOtheme: Small 640px, Medium 960px, Large 1200px, X-Large 1600px.
+- **Visible from …:** το μενού εμφανίζεται από αυτό το πλάτος και πάνω.
+- **Hidden from …:** το μενού κρύβεται από αυτό το πλάτος και πάνω.
+- **Custom width (px):** δικό σου πλάτος. Παλιές ρυθμίσεις με «Hide burger from width» μεταφέρονται αυτόματα εδώ.
+
+Συνηθισμένος συνδυασμός: ένα burger μενού «Hidden from Medium» για κινητά και tablet, μαζί με ένα navbar μενού «Visible from Medium» για desktop.
+
+## Navbar μενού με dropdowns (desktop)
+
+Στο **General → Menu type** διάλεξε *Navbar menu with dropdowns*. Εμφανίζεται το tab **Navbar & dropdowns**. Όλα τα στυλ υποστηρίζουν 4 επίπεδα και περισσότερα. Τα επίπεδα και οι περιγραφές προέρχονται από το Appearance → Menus.
+
+| Dropdown style | Πώς δουλεύει |
+|---|---|
+| **Flight plan columns** | Dropdown σε όλο το πλάτος, κάτω από το header. Κάθε επίπεδο ανοίγει την επόμενη στήλη και ένα μικρό αεροπλανάκι δείχνει τη διαδρομή. Έχει προαιρετική κάρτα με εικόνα και CTA. |
+| **Drill-down** | Ένα dropdown όπου τα επίπεδα μπαίνουν από το πλάι, με Back και τίτλο του επιπέδου. Δεν βγαίνει ποτέ έξω από την οθόνη. |
+| **Cascade** | Κλασικά flyouts στο πλάι. Γυρίζουν μόνα τους στην άλλη πλευρά όταν δεν χωράνε. |
+| **Mega menu** | Το επίπεδο 2 γίνεται επικεφαλίδες στηλών και το επίπεδο 3 λίστες. Το επίπεδο 4 ανοίγει επί τόπου με το «+». |
+
+Βασικές ρυθμίσεις:
+- **Dropdown animation:** Glide, Fade, Slide, Curtain.
+- **Open dropdowns on:** hover ή click. Σε οθόνες αφής, το πρώτο tap ανοίγει το dropdown και το δεύτερο ακολουθεί το link.
+- **Replace YOOtheme's desktop menu:** το μενού μπαίνει στο header στη θέση του μενού του YOOtheme, που κρύβεται. Αρκεί να ενεργοποιήσεις το *Show on every page*· δεν χρειάζεται widget.
+- **Top-level items follow the YOOtheme navbar style:** τα κύρια items κρατούν γραμματοσειρά, χρώματα, ύψος και transparent / sticky από το YOOtheme.
+- **Top-level hover:** Flight (το αεροπλανάκι ως nav line, με παρκαρισμένο αεροπλανάκι στην ενότητα όπου βρίσκεσαι), underline ή το στυλ του θέματος.
+- **Item hover στα dropdowns:** η επιλογή *Hover effect* στο tab Animation (π.χ. Flight).
+- **Κάρτα:** εικόνα από Content → Background image, κείμενο από Content → Footer content, κουμπί από Call-to-action text / link.
+- **Χρώματα:** από το tab Colours. Background (με opacity και blur για glass), Text, Hover, Active, Submenu text, Muted για περιγραφές και γραμμές.
+- **Πληκτρολόγιο:** ↓ ανοίγει το dropdown, ↑ ↓ κινούνται στα items, → ανοίγει το επόμενο επίπεδο, ← γυρίζει πίσω, Esc κλείνει. Σε RTL τα βελάκια αντιστρέφονται.
+
 ## Το αεροπλανάκι σε links και buttons της σελίδας
 
 Πρόσθεσε την class `yem-flight-link` σε ένα link ή σε στοιχείο που περιέχει links (π.χ. στο YOOtheme Button element: Advanced → Class). Δεν χρειάζεται script.

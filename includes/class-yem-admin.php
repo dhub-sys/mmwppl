@@ -84,7 +84,7 @@ class YEM_Admin {
 					<button type="button" class="button" data-device="tablet" title="<?php esc_attr_e( 'Tablet', 'elegant-menus' ); ?>"><span class="dashicons dashicons-tablet"></span></button>
 					<button type="button" class="button" data-device="mobile" title="<?php esc_attr_e( 'Mobile', 'elegant-menus' ); ?>"><span class="dashicons dashicons-smartphone"></span></button>
 				</span>
-				<span class="yem-admin-hint"><?php esc_html_e( 'Shows your unsaved changes. Click the burger in the page to try it.', 'elegant-menus' ); ?></span>
+				<span class="yem-admin-hint"><?php esc_html_e( 'Shows your unsaved changes. Click the burger (or hover the navbar menu) in the page to try it.', 'elegant-menus' ); ?></span>
 				<button type="button" class="yem-overlay__close" id="yem-overlay-close" aria-label="<?php esc_attr_e( 'Close preview', 'elegant-menus' ); ?>"><span class="dashicons dashicons-no-alt"></span></button>
 			</div>
 			<div class="yem-stage-wrap">
@@ -134,6 +134,7 @@ class YEM_Admin {
 					<?php
 					$icons = array(
 						'general'    => 'admin-generic',
+						'navbar'     => 'menu-alt3',
 						'burger'     => 'menu',
 						'animation'  => 'controls-play',
 						'submenus'   => 'editor-ul',
@@ -144,7 +145,7 @@ class YEM_Admin {
 					foreach ( YEM_Settings::fields() as $group_key => $group ) :
 						$icon = isset( $icons[ $group_key ] ) ? $icons[ $group_key ] : 'admin-settings';
 						?>
-						<button type="button" role="tab" class="yem-tabs__tab" data-tab="<?php echo esc_attr( $group_key ); ?>" aria-selected="false"><span class="dashicons dashicons-<?php echo esc_attr( $icon ); ?>"></span><?php echo esc_html( $group['label'] ); ?></button>
+						<button type="button" role="tab" class="yem-tabs__tab" data-tab="<?php echo esc_attr( $group_key ); ?>" aria-selected="false"<?php echo self::show_attr( $group ); // phpcs:ignore ?>><span class="dashicons dashicons-<?php echo esc_attr( $icon ); ?>"></span><?php echo esc_html( $group['label'] ); ?></button>
 					<?php endforeach; ?>
 				</nav>
 				<button type="button" class="yem-launch" id="yem-launch" aria-controls="yem-overlay" title="<?php esc_attr_e( 'Live preview', 'elegant-menus' ); ?>">
@@ -195,12 +196,19 @@ class YEM_Admin {
 		<?php
 	}
 
+	/**
+	 * data-show='{"menu_type":["navbar"]}': the field or tab is shown only for these values.
+	 */
+	private static function show_attr( array $def ) {
+		return empty( $def['show'] ) ? '' : ' data-show="' . esc_attr( wp_json_encode( $def['show'] ) ) . '"';
+	}
+
 	private static function field( $key, array $field, $value ) {
 		$id   = 'yem-field-' . $key;
 		$name = 'yem[' . $key . ']';
 		$wide = in_array( $field['type'], array( 'textarea', 'menu', 'image', 'svg' ), true ) ? ' yem-field--wide' : '';
 
-		echo '<div class="yem-field yem-field--' . esc_attr( $field['type'] ) . $wide . '" data-key="' . esc_attr( $key ) . '">';
+		echo '<div class="yem-field yem-field--' . esc_attr( $field['type'] ) . $wide . '" data-key="' . esc_attr( $key ) . '"' . self::show_attr( $field ) . '>'; // phpcs:ignore
 
 		if ( 'checkbox' === $field['type'] ) {
 			printf(

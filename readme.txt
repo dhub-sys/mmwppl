@@ -4,7 +4,7 @@ Tags: menu, burger, off-canvas, yootheme, animation
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.10.0
+Stable tag: 1.11.0
 License: GPLv2 or later
 
 Burger, fullscreen and drawer menus with multi-level submenus, elegant animation presets and full colour control. YOOtheme Pro element, widget and shortcode.
@@ -21,6 +21,16 @@ Burger, fullscreen and drawer menus with multi-level submenus, elegant animation
 * Accessible: focus trap, Esc, aria attributes, reduced-motion support
 
 == Changelog ==
+
+= 1.11.0 =
+* Visibility with YOOtheme's breakpoints (Visible from / Hidden from Small, Medium, Large, X-Large, or a custom width). The old px setting is migrated.
+* New menu type "Navbar menu with dropdowns" for the desktop header, with 4+ levels in four dropdown styles: Flight plan columns, Drill-down, Cascade and Mega menu.
+  * Dropdown animations: Glide, Fade, Slide and Curtain.
+  * Hover or click, and touch friendly.
+  * Can replace YOOtheme's desktop menu.
+  * Top level follows the YOOtheme navbar style, with the Flight nav line.
+  * Item descriptions and a featured card.
+  * Keyboard navigation and RTL support.
 
 = 1.10.0 =
 * New Elegant Menus > Settings page with "Navbar flight hover": the Flight hover as the nav line of the theme's desktop navbar (YOOtheme / UIkit .uk-navbar-nav). It has an optional colour, space under the text, and a parked plane on the current item.

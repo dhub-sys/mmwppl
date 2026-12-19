@@ -335,3 +335,6 @@ html.yem-overlay-open, html.yem-overlay-open body { overflow: hidden; }
 .yem-range { min-width: 0; }
 .yem-range input[type="range"] { min-width: 0; }
 .wp-picker-container .wp-picker-input-wrap input[type="text"] { width: 5.5em; }
+
+/* fields and tabs that do not apply to the chosen menu type / option */
+#yem_settings .yem-cond-hidden { display: none !important; }

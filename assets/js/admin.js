@@ -9,7 +9,7 @@
 	var silent = false;
 
 	function current() {
-		var root = $slot.find('.yem')[0];
+		var root = $slot.find('.yem, .yem-nb')[0];
 		return root && root.yem ? root.yem : null;
 	}
 
@@ -190,6 +190,23 @@
 	}
 	$box.on('change', '[name="yem[panel_width_unit]"]', widthUnit);
 	widthUnit();
+
+	// Fields and tabs with data-show='{"key":["value"]}' follow the value of that key
+	function conditions() {
+		$box.find('[data-show]').each(function () {
+			var rules = $(this).data('show'), ok = true;
+			$.each(rules, function (key, values) {
+				var $f = $box.find('[name="yem[' + key + ']"]').not('[type="hidden"]');
+				var v = $f.is(':checkbox') ? ($f.prop('checked') ? '1' : '0') : String($f.val());
+				if ($.inArray(v, $.map(values, String)) < 0) ok = false;
+			});
+			$(this).toggleClass('yem-cond-hidden', !ok);
+		});
+		var $active = $box.find('.yem-tabs__tab.is-active');
+		if ($active.hasClass('yem-cond-hidden')) $box.find('.yem-tabs__tab[data-tab="general"]').trigger('click');
+	}
+	$box.on('change', 'select[name^="yem["], input[type="checkbox"][name^="yem["]', conditions);
+	conditions();
 
 	// Toolbar
 	$('#yem-preview-open').on('click', function () {

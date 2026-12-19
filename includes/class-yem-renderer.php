@@ -55,6 +55,10 @@ class YEM_Renderer {
 		$uid  = 'yem-' . ( $args['preset'] ? (int) $args['preset'] . '-' : '' ) . self::$count;
 		$tree = self::build_tree( $items );
 
+		if ( 'navbar' === $s['menu_type'] ) {
+			return self::render_navbar( $s, $args, $tree, $uid );
+		}
+
 		$classes = YEM_Settings::modifier_classes( $s );
 		$style   = '';
 		foreach ( YEM_Settings::css_vars( $s ) as $var => $value ) {
@@ -77,16 +81,14 @@ class YEM_Renderer {
 		// In YOOtheme the toggle takes UIkit's navbar-toggle styling (colours, hover, height, light/dark header).
 		$toggle_class = 'yem-toggle' . ( $s['navbar_style'] && ! $args['preview'] ? ' uk-navbar-toggle' : '' );
 
-		$wrapper_classes = 'yem ' . $mods . ( $args['preview'] ? ' yem--preview' : '' ) . ( $args['class'] ? ' ' . esc_attr( $args['class'] ) : '' );
+		$wrapper_classes = 'yem ' . $mods . ( $args['preview'] ? ' yem--preview' : ' ' . esc_attr( self::visibility_class( $s ) ) ) . ( $args['class'] ? ' ' . esc_attr( $args['class'] ) : '' );
 
 		ob_start();
 
 		if ( $s['hide_theme_toggle'] && ! $args['preview'] ) {
 			echo '<style>.tm-header .uk-navbar-toggle:not(.yem-toggle):has([uk-navbar-toggle-icon]),.tm-header-mobile .uk-navbar-toggle:not(.yem-toggle):has([uk-navbar-toggle-icon]),.tm-header [uk-navbar-toggle-icon].uk-navbar-toggle:not(.yem-toggle),.tm-header-mobile [uk-navbar-toggle-icon].uk-navbar-toggle:not(.yem-toggle){display:none!important}</style>';
 		}
-		if ( $s['breakpoint'] > 0 && ! $args['preview'] ) {
-			printf( '<style>@media (min-width:%dpx){#%s{display:none!important}}</style>', (int) $s['breakpoint'], esc_attr( $uid ) );
-		}
+		echo self::visibility_style( $s, $args, $uid ); // phpcs:ignore
 		?>
 <div id="<?php echo esc_attr( $uid ); ?>" class="<?php echo $wrapper_classes; // phpcs:ignore WordPress.Security.EscapeOutput ?>" style="<?php echo $style; // phpcs:ignore ?>" data-yem="<?php echo esc_attr( wp_json_encode( $options ) ); ?>">
 	<button type="button" class="<?php echo esc_attr( $toggle_class ); ?>" aria-expanded="false" aria-controls="<?php echo esc_attr( $uid ); ?>-panel">
@@ -139,6 +141,253 @@ class YEM_Renderer {
 </div>
 		<?php
 		return trim( ob_get_clean() );
+	}
+
+	/**
+	 * Visibility class (YOOtheme breakpoints: s 640, m 960, l 1200, xl 1600).
+	 */
+	private static function visibility_class( array $s ) {
+		return ( '' !== $s['visibility'] && 'custom' !== $s['visibility'] ) ? 'yem-vis--' . $s['visibility'] : '';
+	}
+
+	private static function visibility_style( array $s, array $args, $uid ) {
+		if ( $args['preview'] || 'custom' !== $s['visibility'] || $s['breakpoint'] <= 0 ) {
+			return '';
+		}
+		return sprintf( '<style>@media (min-width:%dpx){#%s{display:none!important}}</style>', (int) $s['breakpoint'], esc_attr( $uid ) );
+	}
+
+	/* ------------------------------------------------------------ navbar */
+
+	/**
+	 * Horizontal menu with dropdowns: cascade, drill-down, flight plan columns or mega.
+	 */
+	private static function render_navbar( array $s, array $args, array $tree, $uid ) {
+		$classes = array(
+			'yem-nb',
+			'yem-nbdd--' . $s['nav_dropdown'],
+			'yem-nban--' . $s['nav_animation'],
+			'yem-nbhover--' . $s['nav_hover'],
+			'yem-hover--' . $s['hover_effect'],
+			'yem-nbtrig--' . $s['nav_trigger'],
+			// the admin preview has no YOOtheme navbar to take the style from
+			$s['nav_theme_style'] && ! $args['preview'] ? 'yem-nb--theme' : 'yem-nb--own',
+			$s['nav_active_line'] ? 'yem-nb--activeline' : '',
+			$s['nav_shadow'] ? 'yem-nb--shadow' : '',
+			$s['bg_opacity'] < 100 ? 'yem-glass' : 'yem-solid',
+			'' !== $s['flight_icon'] && 'original' === $s['flight_icon_color'] ? 'yem-plane--original' : 'yem-plane--tint',
+		);
+		if ( $args['preview'] ) {
+			$classes[] = 'yem-nb--preview';
+		} else {
+			$classes[] = self::visibility_class( $s );
+		}
+		if ( $args['class'] ) {
+			$classes[] = $args['class'];
+		}
+		$classes = implode( ' ', array_filter( array_map( 'sanitize_html_class', $classes ) ) );
+
+		$vars              = YEM_Settings::css_vars( $s );
+		$vars['--yem-nb-dur'] = (int) $s['nav_duration'] . 'ms';
+		$style             = '';
+		foreach ( $vars as $var => $value ) {
+			$style .= $var . ':' . $value . ';';
+		}
+
+		$options = array(
+			'dropdown' => $s['nav_dropdown'],
+			'trigger'  => $s['nav_trigger'],
+		);
+		if ( $s['nav_replace'] && ! $args['preview'] ) {
+			$options['replace']  = true;
+			$options['selector'] = $s['nav_selector'];
+		}
+
+		$label = $args['label'] ? $args['label'] : __( 'Main menu', 'elegant-menus' );
+		$ul    = 'yem-nb__menu' . ( $s['nav_theme_style'] && ! $args['preview'] ? ' uk-navbar-nav' : '' );
+
+		$html  = self::visibility_style( $s, $args, $uid );
+		$html .= '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( $classes ) . '" style="' . esc_attr( $style ) . '" data-yem-nb="' . esc_attr( wp_json_encode( $options ) ) . '">';
+		$html .= '<nav class="yem-nb__nav" aria-label="' . esc_attr( $label ) . '"><ul class="' . esc_attr( $ul ) . '">';
+
+		foreach ( isset( $tree[0] ) ? $tree[0] : array() as $item ) {
+			$id       = (int) $item->ID;
+			$has      = ! empty( $tree[ $id ] );
+			$current  = ! empty( $item->current );
+			$ancestor = ! empty( $item->current_item_ancestor ) || ! empty( $item->current_item_parent );
+			$plain    = trim( wp_strip_all_tags( $item->title ) );
+			$dd_id    = $uid . '-dd-' . $id;
+
+			$li = array( 'yem-nb__top' );
+			if ( $has ) {
+				$li[] = 'has-children';
+				$li[] = 'uk-parent';
+			}
+			if ( $current || $ancestor ) {
+				$li[] = 'uk-active';
+				$li[] = 'is-active';
+			}
+			if ( ! empty( $item->yem_user_classes ) ) {
+				$li = array_merge( $li, $item->yem_user_classes );
+			}
+
+			$html .= '<li class="' . esc_attr( implode( ' ', array_map( 'sanitize_html_class', $li ) ) ) . '">';
+			$html .= '<a class="yem-nb__link"' . self::link_atts( $item ) . ( $has ? ' aria-haspopup="true" aria-expanded="false"' : '' ) . '>'
+				. '<span class="yem-nb__label">' . wp_kses_post( $item->title ) . '</span>'
+				. ( $has && $s['nav_parent_icon'] ? '<span class="yem-nb__caret" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 9l6 6 6-6"/></svg></span>' : '' )
+				. '</a>';
+
+			if ( $has ) {
+				/* translators: %s: menu item title */
+				$html .= '<button type="button" class="yem-nb__toggle" aria-expanded="false" aria-controls="' . esc_attr( $dd_id ) . '"><span class="yem-sr">' . esc_html( sprintf( __( 'Submenu: %s', 'elegant-menus' ), $plain ) ) . '</span></button>';
+				$html .= '<div class="yem-nb__dd" id="' . esc_attr( $dd_id ) . '">' . self::navbar_dropdown( $s, $tree, $id, $plain ) . '</div>';
+			}
+			$html .= '</li>';
+		}
+
+		$html .= '</ul></nav></div>';
+		return $html;
+	}
+
+	private static function navbar_dropdown( array $s, array $tree, $parent, $parent_title ) {
+		switch ( $s['nav_dropdown'] ) {
+			case 'mega':
+				$out = '<div class="yem-nb__wide"><div class="yem-nb__mega">';
+				foreach ( $tree[ $parent ] as $item ) {
+					$id   = (int) $item->ID;
+					$out .= '<div class="yem-nb__group' . ( self::is_current( $item ) ? ' is-active-item' : '' ) . '">'
+						. '<a class="yem-nb__heading yem-link"' . self::link_atts( $item ) . '>' . self::link_inner( $item, $s ) . '</a>'
+						. ( $s['nav_descriptions'] && ! empty( $item->description ) ? '<p class="yem-nb__desc">' . esc_html( $item->description ) . '</p>' : '' )
+						. ( ! empty( $tree[ $id ] ) ? self::navbar_list( $s, $tree, $id, 3, 'acc', '' ) : '' )
+						. '</div>';
+				}
+				return $out . '</div>' . self::navbar_card( $s ) . '</div>';
+
+			case 'columns':
+				return '<div class="yem-nb__wide"><div class="yem-nb__cols">' . self::navbar_list( $s, $tree, $parent, 2, 'cols', $parent_title ) . '</div>' . self::navbar_card( $s ) . '</div>';
+
+			case 'drill':
+				return '<div class="yem-nb__drill">' . self::navbar_list( $s, $tree, $parent, 2, 'drill', $parent_title ) . '</div>';
+
+			default:
+				return self::navbar_list( $s, $tree, $parent, 2, 'cascade', $parent_title );
+		}
+	}
+
+	/**
+	 * One level. $mode: cascade | drill | cols | acc (mega accordion).
+	 */
+	private static function navbar_list( array $s, array $tree, $parent, $level, $mode, $parent_title ) {
+		if ( empty( $tree[ $parent ] ) ) {
+			return '';
+		}
+		$html = '<ul class="yem-nb__list" data-level="' . (int) $level . '">';
+		$i    = 0;
+
+		if ( 'cols' === $mode && '' !== $parent_title ) {
+			$html .= '<li class="yem-nb__colhead" aria-hidden="true">' . esc_html( $parent_title ) . '</li>';
+		}
+		if ( 'drill' === $mode && $level > 2 ) {
+			$html .= '<li class="yem-nb__item yem-nb__item--back"><button type="button" class="yem-nb__back"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 6l-6 6 6 6"/></svg><span>' . esc_html( $s['back_label'] ) . '</span></button>'
+				. ( '' !== $parent_title ? '<span class="yem-nb__crumb">' . esc_html( $parent_title ) . '</span>' : '' ) . '</li>';
+			$i = 1;
+		}
+
+		foreach ( $tree[ $parent ] as $item ) {
+			$id    = (int) $item->ID;
+			$plain = trim( wp_strip_all_tags( $item->title ) );
+			$sub   = self::navbar_list( $s, $tree, $id, $level + 1, $mode, $plain );
+			$has   = '' !== $sub;
+			$li    = array( 'yem-nb__item' );
+			if ( $has ) {
+				$li[] = 'has-children';
+			}
+			if ( ! empty( $item->current ) ) {
+				$li[] = 'is-active-item';
+			}
+			if ( ! empty( $item->current_item_ancestor ) || ! empty( $item->current_item_parent ) ) {
+				$li[] = 'is-active-parent';
+			}
+			if ( ! empty( $item->yem_user_classes ) ) {
+				$li = array_merge( $li, $item->yem_user_classes );
+			}
+
+			$html .= '<li class="' . esc_attr( implode( ' ', array_map( 'sanitize_html_class', $li ) ) ) . '" style="--i:' . (int) $i . '"><div class="yem-nb__row">';
+			$html .= '<a class="yem-link"' . self::link_atts( $item ) . ( $has && 'drill' !== $mode && 'acc' !== $mode ? ' aria-haspopup="true" aria-expanded="false"' : '' ) . '>' . self::link_inner( $item, $s ) . '</a>';
+
+			if ( $has ) {
+				/* translators: %s: menu item title */
+				$aria = esc_html( sprintf( __( 'Submenu: %s', 'elegant-menus' ), $plain ) );
+				if ( 'drill' === $mode || 'acc' === $mode ) {
+					$icon  = 'acc' === $mode ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="yem-ind-h" d="M5 12h14"/><path class="yem-ind-v" d="M12 5v14"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>';
+					$html .= '<button type="button" class="yem-nb__next" aria-expanded="false"><span class="yem-sr">' . $aria . '</span>' . $icon . '</button>';
+				} else {
+					$html .= '<span class="yem-nb__chev" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span>';
+				}
+			}
+			if ( $s['nav_descriptions'] && ! empty( $item->description ) ) {
+				$html .= '<span class="yem-nb__desc">' . esc_html( $item->description ) . '</span>';
+			}
+			$html .= '</div>';
+			if ( $has ) {
+				$html .= 'acc' === $mode ? '<div class="yem-nb__acc"><div>' . $sub . '</div></div>' : $sub;
+			}
+			$html .= '</li>';
+			$i++;
+		}
+		return $html . '</ul>';
+	}
+
+	private static function is_current( $item ) {
+		return ! empty( $item->current ) || ! empty( $item->current_item_ancestor ) || ! empty( $item->current_item_parent );
+	}
+
+	private static function link_inner( $item, array $s ) {
+		$title = wp_kses_post( $item->title );
+		$out   = '<span class="yem-mask"><span class="yem-inner"><span class="yem-text">' . $title
+			. ( 'roll' === $s['hover_effect'] ? '<span class="yem-roll" aria-hidden="true">' . $title . '</span>' : '' )
+			. '</span></span></span>';
+		return $out;
+	}
+
+	private static function link_atts( $item ) {
+		$url  = ! empty( $item->url ) ? $item->url : '#';
+		$atts = ' href="' . esc_url( $url ) . '"';
+		if ( ! empty( $item->target ) ) {
+			$atts .= ' target="' . esc_attr( $item->target ) . '"';
+		}
+		$rel = ! empty( $item->xfn ) ? $item->xfn : '';
+		if ( '_blank' === ( isset( $item->target ) ? $item->target : '' ) && false === strpos( $rel, 'noopener' ) ) {
+			$rel = trim( $rel . ' noopener' );
+		}
+		if ( $rel ) {
+			$atts .= ' rel="' . esc_attr( $rel ) . '"';
+		}
+		if ( ! empty( $item->attr_title ) ) {
+			$atts .= ' title="' . esc_attr( $item->attr_title ) . '"';
+		}
+		if ( ! empty( $item->current ) ) {
+			$atts .= ' aria-current="page"';
+		}
+		return $atts;
+	}
+
+	private static function navbar_card( array $s ) {
+		if ( ! $s['nav_card'] || ( '' === $s['bg_image'] && '' === $s['cta_text'] && '' === trim( $s['footer_text'] ) ) ) {
+			return '';
+		}
+		$out = '<aside class="yem-nb__card">';
+		if ( '' !== $s['bg_image'] ) {
+			$out .= '<span class="yem-nb__card-img" style="background-image:url(\'' . esc_url( $s['bg_image'] ) . '\')"></span>';
+		}
+		$out .= '<div class="yem-nb__card-body">';
+		if ( '' !== trim( $s['footer_text'] ) ) {
+			$out .= '<div class="yem-nb__card-text">' . do_shortcode( wp_kses_post( $s['footer_text'] ) ) . '</div>';
+		}
+		if ( '' !== $s['cta_text'] ) {
+			$out .= '<a class="yem-nb__card-cta" href="' . esc_url( '' !== $s['cta_url'] ? $s['cta_url'] : '#' ) . '"><span>' . esc_html( $s['cta_text'] ) . '</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>';
+		}
+		return $out . '</div></aside>';
 	}
 
 	private static function burger() {
@@ -356,15 +605,23 @@ class YEM_Renderer {
 		$data = array(
 			array( 1, 0, 'Home' ),
 			array( 2, 0, 'Studio' ),
-			array( 21, 2, 'About us' ),
-			array( 22, 2, 'Team' ),
+			array( 21, 2, 'About us', 'Who we are and how we work' ),
+			array( 22, 2, 'Team', 'The people behind the work' ),
 			array( 23, 2, 'History' ),
 			array( 231, 23, '1998 – 2010' ),
 			array( 232, 23, '2010 – today' ),
+			array( 2321, 232, 'Awards' ),
+			array( 2322, 232, 'Press' ),
 			array( 3, 0, 'Services' ),
-			array( 31, 3, 'Branding' ),
-			array( 32, 3, 'Web design' ),
-			array( 33, 3, 'Photography' ),
+			array( 31, 3, 'Branding', 'Identity, naming and guidelines' ),
+			array( 311, 31, 'Strategy' ),
+			array( 312, 31, 'Visual identity' ),
+			array( 3121, 312, 'Logo design' ),
+			array( 3122, 312, 'Typography' ),
+			array( 32, 3, 'Web design', 'Sites that feel effortless' ),
+			array( 321, 32, 'UX research' ),
+			array( 322, 32, 'WordPress' ),
+			array( 33, 3, 'Photography', 'Studio and on location' ),
 			array( 4, 0, 'Projects' ),
 			array( 5, 0, 'Journal' ),
 			array( 6, 0, 'Contact' ),
@@ -381,6 +638,7 @@ class YEM_Renderer {
 				'target'           => '',
 				'xfn'              => '',
 				'attr_title'       => '',
+				'description'      => isset( $row[3] ) ? $row[3] : '',
 				'current'          => 1 === $row[0],
 			);
 		}

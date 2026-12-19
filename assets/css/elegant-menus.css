@@ -1308,7 +1308,7 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
    of YOOtheme's desktop navbar. A small script measures the text box into
    --x0 / --x1 (side padding) and --fb (space below the text). Full declarations,
    so a theme's own nav line on ::before / ::after is replaced. */
-.yem-navflight .tm-header .uk-navbar-nav > li > a {
+:is(.yem-navflight .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nbhover--flight .yem-nb__menu) > li > a {
 	--ratio: var(--yem-plane-ratio, 3.333);
 	--pw: max(18px, calc(.6em * var(--yem-plane-scale, 1)));
 	--ps: calc(var(--pw) / var(--ratio));
@@ -1320,8 +1320,8 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	--ly: calc(var(--fb, 30%) - var(--yem-navflight-gap, 6px) - max(1px, .06em));
 	position: relative;
 }
-.yem-navflight .tm-header .uk-navbar-nav > li > a::before,
-.yem-navflight .tm-header .uk-navbar-nav > li > a::after {
+:is(.yem-navflight .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nbhover--flight .yem-nb__menu) > li > a::before,
+:is(.yem-navflight .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nbhover--flight .yem-nb__menu) > li > a::after {
 	content: "";
 	position: absolute;
 	top: auto;
@@ -1332,7 +1332,7 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	visibility: visible;
 	pointer-events: none;
 }
-.yem-navflight .tm-header .uk-navbar-nav > li > a::before {
+:is(.yem-navflight .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nbhover--flight .yem-nb__menu) > li > a::before {
 	left: var(--x0, 0px);
 	right: var(--x1, 0px);
 	bottom: var(--ly);
@@ -1344,7 +1344,7 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	transform-origin: var(--oe, 100%) 50%;
 	transition: transform .5s cubic-bezier(.5, 0, .75, 0);
 }
-.yem-navflight .tm-header .uk-navbar-nav > li > a::after {
+:is(.yem-navflight .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nbhover--flight .yem-nb__menu) > li > a::after {
 	left: var(--fx1);
 	right: auto;
 	bottom: calc(var(--ly) - 1px);
@@ -1358,26 +1358,26 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	transform: var(--lift);
 	transition: opacity .35s ease;
 }
-.yem-navflight .tm-header .uk-navbar-nav > li:hover > a::before,
-.yem-navflight .tm-header .uk-navbar-nav > li > a:focus-visible::before {
+:is(.yem-navflight .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nbhover--flight .yem-nb__menu) > li:hover > a::before,
+:is(.yem-navflight .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nbhover--flight .yem-nb__menu) > li > a:focus-visible::before {
 	transform: scaleX(1);
 	transform-origin: var(--os, 0%) 50%;
 	animation: yem-flight-line var(--fly) both;
 }
-.yem-navflight .tm-header .uk-navbar-nav > li:hover > a::after,
-.yem-navflight .tm-header .uk-navbar-nav > li > a:focus-visible::after {
+:is(.yem-navflight .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nbhover--flight .yem-nb__menu) > li:hover > a::after,
+:is(.yem-navflight .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nbhover--flight .yem-nb__menu) > li > a:focus-visible::after {
 	opacity: 1;
 	animation: yem-flight-fly var(--fly) both, yem-flight-show .25s ease both, yem-flight-lift .5s ease .7s both;
 }
-.yem-navflight--active .tm-header .uk-navbar-nav > li.uk-active > a::before {
+:is(.yem-navflight--active .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nb--activeline.yem-nbhover--flight .yem-nb__menu) > li.uk-active > a::before {
 	transform: scaleX(1);
 	transform-origin: var(--os, 0%) 50%;
 }
-.yem-navflight--active .tm-header .uk-navbar-nav > li.uk-active > a::after { opacity: 1; }
+:is(.yem-navflight--active .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nb--activeline.yem-nbhover--flight .yem-nb__menu) > li.uk-active > a::after { opacity: 1; }
 /* the active item stays parked on hover (no replay) */
-.yem-navflight--active .tm-header .uk-navbar-nav > li.uk-active:hover > a::before,
-.yem-navflight--active .tm-header .uk-navbar-nav > li.uk-active:hover > a::after { animation: none; }
-.yem-navflight .tm-header .uk-navbar-nav > li > a:dir(rtl) {
+:is(.yem-navflight--active .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nb--activeline.yem-nbhover--flight .yem-nb__menu) > li.uk-active:hover > a::before,
+:is(.yem-navflight--active .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nb--activeline.yem-nbhover--flight .yem-nb__menu) > li.uk-active:hover > a::after { animation: none; }
+:is(.yem-navflight .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nbhover--flight .yem-nb__menu) > li > a:dir(rtl) {
 	--fx0: calc(100% - var(--x1, 0px));
 	--fx1: var(--x0, 0px);
 	--fm: calc((var(--pw) + max(2px, .05em)) * -1);
@@ -1388,8 +1388,8 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	--lift: translate3d(-.35em, -.16em, 0) rotate(calc(12deg - var(--rot))) scaleX(-1);
 }
 @media (prefers-reduced-motion: reduce) {
-	.yem-navflight .tm-header .uk-navbar-nav > li > a::before,
-	.yem-navflight .tm-header .uk-navbar-nav > li > a::after { animation: none !important; transition: none !important; }
+	:is(.yem-navflight .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nbhover--flight .yem-nb__menu) > li > a::before,
+	:is(.yem-navflight .tm-header .uk-navbar-nav:not(.yem-nb__menu), .yem-nbhover--flight .yem-nb__menu) > li > a::after { animation: none !important; transition: none !important; }
 }
 
 /* ------------------------------------------------------------------- RTL
@@ -1398,6 +1398,7 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
    what moves sideways is turned around here. The plane flies right-to-left with
    its nose to the left: every Flight host reads these direction variables. */
 .yem-panel:dir(rtl) .yem-link,
+.yem-nb:dir(rtl) .yem-link,
 :is(a, button).yem-flight-link:dir(rtl),
 .yem-flight-link :is(a, button):dir(rtl) {
 	--fx0: 100%;
@@ -1441,4 +1442,544 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 		transition-delay: 0s !important;
 		animation: none !important;
 	}
+}
+
+/* ======================================================================
+   Visibility (YOOtheme breakpoints: s 640, m 960, l 1200, xl 1600)
+   ====================================================================== */
+@media (max-width: 639.98px) { .yem-vis--v-s { display: none !important; } }
+@media (max-width: 959.98px) { .yem-vis--v-m { display: none !important; } }
+@media (max-width: 1199.98px) { .yem-vis--v-l { display: none !important; } }
+@media (max-width: 1599.98px) { .yem-vis--v-xl { display: none !important; } }
+@media (min-width: 640px) { .yem-vis--h-s { display: none !important; } }
+@media (min-width: 960px) { .yem-vis--h-m { display: none !important; } }
+@media (min-width: 1200px) { .yem-vis--h-l { display: none !important; } }
+@media (min-width: 1600px) { .yem-vis--h-xl { display: none !important; } }
+
+/* ======================================================================
+   Navbar menu with dropdowns (menu type "Navbar")
+   ====================================================================== */
+.yem-replaced { display: none !important; }
+
+.yem-nb {
+	--yem-nb-dur: 420ms;
+	--yem-nb-ease: cubic-bezier(.22, 1, .36, 1);
+	--yem-nb-pad: 22px;
+	--dir: 1;
+	position: relative;
+	display: flex;
+	align-items: stretch;
+	align-self: stretch;
+}
+.yem-nb:dir(rtl) { --dir: -1; }
+.yem-nb__nav { display: flex; align-items: stretch; }
+.yem-nb__menu,
+.yem-nb__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.yem-nb__menu { display: flex; align-items: stretch; }
+.yem-nb__top { position: relative; display: flex; align-items: stretch; }
+.yem-nb__link { position: relative; text-decoration: none; }
+.yem-nb__caret {
+	display: inline-flex;
+	width: .8em;
+	height: .8em;
+	transition: transform var(--yem-nb-dur) var(--yem-nb-ease);
+}
+.yem-nb__caret svg,
+.yem-nb__chev svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.yem-nb__top.is-open > .yem-nb__link .yem-nb__caret { transform: rotate(180deg); }
+
+/* own style (not the YOOtheme navbar) */
+.yem-nb--own .yem-nb__menu { gap: var(--yem-nb-gap, 30px); }
+.yem-nb--own .yem-nb__link {
+	display: flex;
+	align-items: center;
+	gap: .35em;
+	min-height: 56px;
+	color: inherit;
+	font-family: var(--yem-font, inherit);
+	font-size: var(--yem-nb-fs, 15px);
+	transition: color .3s ease;
+}
+.yem-nb--own .yem-nb__top:hover > .yem-nb__link,
+.yem-nb--own .yem-nb__top.is-open > .yem-nb__link,
+.yem-nb--own .yem-nb__top.uk-active > .yem-nb__link { color: var(--yem-hover); }
+/* theme style: the link is UIkit's .uk-navbar-nav > li > a, the caret just aligns */
+.yem-nb--theme .yem-nb__link { gap: .3em; }
+
+/* keyboard-only submenu toggle: invisible until it gets focus */
+.yem-nb__toggle {
+	position: absolute;
+	bottom: 4px;
+	left: 50%;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	border: 0;
+	background: none;
+	color: inherit;
+}
+.yem-nb__toggle:focus-visible {
+	width: 22px;
+	height: 14px;
+	margin-left: -11px;
+	clip-path: none;
+	border-radius: 7px;
+	outline: 1px dashed currentColor;
+	background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* underline hover for the top level */
+.yem-nbhover--underline .yem-nb__menu > li > a::before {
+	content: "";
+	position: absolute;
+	left: var(--x0, 0px);
+	right: var(--x1, 0px);
+	top: auto;
+	bottom: calc(var(--fb, 30%) - 6px);
+	height: max(1px, .06em);
+	border: 0;
+	background: currentColor;
+	transform: scaleX(0);
+	transform-origin: var(--oe, 100%) 50%;
+	transition: transform .6s cubic-bezier(.65, 0, .35, 1);
+}
+.yem-nbhover--underline .yem-nb__menu > li:hover > a::before,
+.yem-nbhover--underline .yem-nb__menu > li.is-open > a::before,
+.yem-nbhover--underline .yem-nb__menu > li > a:focus-visible::before,
+.yem-nbhover--underline.yem-nb--activeline .yem-nb__menu > li.uk-active > a::before {
+	transform: scaleX(1);
+	transform-origin: var(--os, 0%) 50%;
+}
+.yem-nb:dir(rtl) .yem-nb__menu > li > a { --os: 100%; --oe: 0%; }
+/* the flight line stays drawn while its dropdown is open */
+.yem-nbhover--flight .yem-nb__menu > li.is-open > a::before { transform: scaleX(1); }
+.yem-nbhover--flight .yem-nb__menu > li.is-open > a::after { opacity: 1; }
+
+/* ----------------------------------------------------- dropdown surface */
+.yem-nb__dd {
+	position: absolute;
+	top: calc(100% + var(--yem-nb-off, 8px));
+	inset-inline-start: calc(var(--yem-nb-pad) * -1);
+	z-index: var(--yem-z, 10000);
+	visibility: hidden;
+	opacity: 0;
+	pointer-events: none;
+	color: var(--yem-text);
+	font-family: var(--yem-font, inherit);
+	font-size: var(--yem-nb-dfs, 15px);
+	font-weight: var(--yem-nb-fw, 400);
+	line-height: 1.35;
+	text-align: start;
+	text-transform: none;
+	letter-spacing: normal;
+	transition:
+		opacity var(--yem-nb-dur) var(--yem-nb-ease),
+		transform var(--yem-nb-dur) var(--yem-nb-ease),
+		filter var(--yem-nb-dur) var(--yem-nb-ease),
+		clip-path var(--yem-nb-dur) var(--yem-nb-ease),
+		visibility 0s linear var(--yem-nb-dur);
+}
+/* bridge the gap between item and dropdown so the pointer never "falls" through */
+.yem-nb__dd::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 100%;
+	height: calc(var(--yem-nb-off, 8px) + 4px);
+}
+.yem-nb__top.is-flip > .yem-nb__dd { inset-inline-start: auto; inset-inline-end: calc(var(--yem-nb-pad) * -1); }
+.yem-nb__top.is-open > .yem-nb__dd {
+	visibility: visible;
+	opacity: 1;
+	pointer-events: auto;
+	transform: none;
+	filter: none;
+	transition-delay: 0s;
+}
+.yem-nb__surface,
+.yem-nbdd--cascade .yem-nb__list,
+.yem-nbdd--drill .yem-nb__dd,
+.yem-nbdd--columns .yem-nb__dd,
+.yem-nbdd--mega .yem-nb__dd {
+	background-color: var(--yem-bg);
+	background-image: var(--yem-bg-image, none);
+	border-radius: var(--yem-nb-r, 12px);
+}
+.yem-glass.yem-nb .yem-nb__dd,
+.yem-glass.yem-nbdd--cascade .yem-nb__list {
+	-webkit-backdrop-filter: blur(var(--yem-blur, 0px)) saturate(1.2);
+	backdrop-filter: blur(var(--yem-blur, 0px)) saturate(1.2);
+}
+.yem-glass.yem-nbdd--cascade .yem-nb__dd { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.yem-nb--shadow.yem-nbdd--cascade .yem-nb__list,
+.yem-nb--shadow:not(.yem-nbdd--cascade) .yem-nb__dd {
+	box-shadow: 0 24px 60px -18px rgba(0, 0, 0, .35), 0 2px 8px -2px rgba(0, 0, 0, .12);
+}
+
+/* animations */
+.yem-nban--slide .yem-nb__dd { transform: translate3d(0, -10px, 0); }
+.yem-nban--glide .yem-nb__dd { transform: translate3d(0, 14px, 0) scale(.985); transform-origin: 50% 0; filter: blur(6px); }
+.yem-nban--curtain .yem-nb__dd { opacity: 1; clip-path: inset(0 -100vw 100% -100vw); }
+.yem-nban--curtain .yem-nb__top.is-open > .yem-nb__dd { clip-path: inset(0 -100vw -40vh -100vw); }
+.yem-nban--curtain .yem-nb__top:not(.is-open) > .yem-nb__dd { transition-property: clip-path, visibility; }
+
+/* items arrive with a short stagger */
+.yem-nb__dd .yem-nb__item,
+.yem-nb__dd .yem-nb__group,
+.yem-nb__dd .yem-nb__colhead,
+.yem-nb__card {
+	opacity: 0;
+	transform: translate3d(0, 6px, 0);
+	transition: opacity .35s ease, transform .5s var(--yem-nb-ease);
+}
+.yem-nb__top.is-open > .yem-nb__dd .yem-nb__item,
+.yem-nb__top.is-open > .yem-nb__dd .yem-nb__group,
+.yem-nb__top.is-open > .yem-nb__dd .yem-nb__colhead,
+.yem-nb__top.is-open > .yem-nb__dd .yem-nb__card {
+	opacity: 1;
+	transform: none;
+	transition-delay: calc(var(--yem-nb-dur) * .25 + var(--i, 0) * 28ms);
+}
+.yem-nb__top.is-open > .yem-nb__dd .yem-nb__card { transition-delay: calc(var(--yem-nb-dur) * .45); }
+
+/* rows, links, descriptions */
+.yem-nb__row {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: .6em;
+	padding: var(--yem-nb-gy, 7px) var(--yem-nb-pad);
+}
+.yem-nb a.yem-link {
+	position: relative;
+	display: inline-flex;
+	align-items: baseline;
+	min-width: 0;
+	color: var(--yem-text);
+	font: inherit;
+	text-decoration: none;
+	transition: color .3s ease, transform .5s var(--yem-nb-ease), opacity .3s ease;
+}
+.yem-nb .yem-nb__list[data-level]:not([data-level="2"]) a.yem-link { color: var(--yem-sub-text, var(--yem-text)); }
+.yem-nb a.yem-link:hover,
+.yem-nb a.yem-link:focus-visible,
+.yem-nb .yem-nb__item.is-open > .yem-nb__row > a.yem-link,
+.yem-nb .yem-nb__item.is-drilled > .yem-nb__row > a.yem-link,
+.yem-nb .yem-nb__row:has(> .yem-nb__next:hover) > a.yem-link { color: var(--yem-hover); }
+.yem-nb .is-active-item > .yem-nb__row > a.yem-link,
+.yem-nb .is-active-parent > .yem-nb__row > a.yem-link,
+.yem-nb .yem-nb__group.is-active-item > a.yem-link { color: var(--yem-active); }
+.yem-nb a.yem-link:focus-visible { outline: 1px dashed var(--yem-muted); outline-offset: 4px; }
+.yem-nb .yem-mask { padding-bottom: .15em; margin-bottom: -.15em; }
+.yem-nb__desc {
+	flex: 0 0 100%;
+	order: 3;
+	margin-top: .2em;
+	color: var(--yem-muted);
+	font-size: .8em;
+	line-height: 1.4;
+}
+.yem-nb__chev {
+	display: inline-flex;
+	width: .85em;
+	height: .85em;
+	margin-inline-start: auto;
+	color: var(--yem-muted);
+	transition: color .3s ease, transform .4s var(--yem-nb-ease);
+}
+.yem-nb__item.is-open > .yem-nb__row > .yem-nb__chev { color: var(--yem-hover); transform: translateX(calc(3px * var(--dir))); }
+.yem-nb:dir(rtl) .yem-nb__chev svg,
+.yem-nb:dir(rtl) .yem-nb__next svg,
+.yem-nb:dir(rtl) .yem-nb__back svg,
+.yem-nb:dir(rtl) .yem-nb__card-cta svg { transform: scaleX(-1); }
+.yem-nb__next,
+.yem-nb__back {
+	-webkit-appearance: none;
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: none;
+	color: var(--yem-muted);
+	font: inherit;
+	cursor: pointer;
+	transition: color .3s ease, background-color .3s ease;
+}
+.yem-nb__next {
+	width: 28px;
+	height: 28px;
+	margin-inline-start: auto;
+	margin-block: -6px;
+	border-radius: 50%;
+}
+.yem-nb__next:hover,
+.yem-nb__next:focus-visible { color: var(--yem-hover); background: color-mix(in srgb, var(--yem-hover) 12%, transparent); }
+.yem-nb__next svg,
+.yem-nb__back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.yem-nb__next .yem-ind-v { transition: transform .35s var(--yem-nb-ease); transform-origin: 50% 50%; }
+.yem-nb__item.is-expanded > .yem-nb__row > .yem-nb__next .yem-ind-v { transform: scaleY(0); }
+
+/* --------------------------------------------------------------- cascade */
+.yem-nbdd--cascade .yem-nb__list {
+	position: relative;
+	width: var(--yem-nb-w, 260px);
+	padding: 12px 0;
+}
+.yem-nbdd--cascade .yem-nb__item { position: relative; }
+.yem-nbdd--cascade .yem-nb__list .yem-nb__list {
+	position: absolute;
+	top: -12px;
+	inset-inline-start: calc(100% + 6px);
+	visibility: hidden;
+	opacity: 0;
+	transform: translate3d(calc(-8px * var(--dir)), 0, 0);
+	transition: opacity calc(var(--yem-nb-dur) * .8) var(--yem-nb-ease), transform calc(var(--yem-nb-dur) * .8) var(--yem-nb-ease), visibility 0s linear calc(var(--yem-nb-dur) * .8);
+}
+.yem-nbdd--cascade .yem-nb__list .yem-nb__list::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	inset-inline-end: 100%;
+	width: 8px;
+}
+.yem-nbdd--cascade .yem-nb__item.is-flip > .yem-nb__list { inset-inline-start: auto; inset-inline-end: calc(100% + 6px); transform: translate3d(calc(8px * var(--dir)), 0, 0); }
+.yem-nbdd--cascade .yem-nb__item.is-flip > .yem-nb__list::before { inset-inline-end: auto; inset-inline-start: 100%; }
+.yem-nbdd--cascade .yem-nb__item.is-open > .yem-nb__list {
+	visibility: visible;
+	opacity: 1;
+	transform: none;
+	transition-delay: 0s;
+}
+.yem-nbdd--cascade .yem-nb__item.is-open > .yem-nb__list > .yem-nb__item { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 24ms); }
+
+/* ----------------------------------------------------------- drill-down */
+.yem-nbdd--drill .yem-nb__dd {
+	width: var(--yem-nb-w, 260px);
+	overflow: hidden;
+}
+.yem-nb__drill {
+	position: relative;
+	transition: height calc(var(--yem-nb-dur) * .9) var(--yem-nb-ease);
+}
+.yem-nbdd--drill .yem-nb__list {
+	position: relative;
+	width: 100%;
+	padding: 12px 0;
+}
+.yem-nb__drill > .yem-nb__list {
+	transform: translate3d(calc(var(--d, 0) * -100% * var(--dir)), 0, 0);
+	transition: transform calc(var(--yem-nb-dur) * .9) var(--yem-nb-ease);
+}
+.yem-nbdd--drill .yem-nb__item { position: static; }
+.yem-nbdd--drill .yem-nb__list .yem-nb__list {
+	position: absolute;
+	top: 0;
+	inset-inline-start: 100%;
+	visibility: hidden;
+}
+.yem-nbdd--drill .yem-nb__item.is-drilled > .yem-nb__list { visibility: visible; }
+/* levels that slid away are hidden once out of view, so Tab never lands on them */
+.yem-nb__drill > .yem-nb__list[data-behind] { visibility: hidden; transition: transform calc(var(--yem-nb-dur) * .9) var(--yem-nb-ease), visibility 0s linear calc(var(--yem-nb-dur) * .9); }
+.yem-nbdd--drill .yem-nb__item.is-drilled > .yem-nb__list[data-behind] { visibility: hidden; transition: visibility 0s linear calc(var(--yem-nb-dur) * .9); }
+.yem-nbdd--drill .yem-nb__item.is-drilled > .yem-nb__list > .yem-nb__item { opacity: 1; transform: none; transition-delay: calc(var(--yem-nb-dur) * .3 + var(--i, 0) * 24ms); }
+.yem-nb__item--back {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 2px var(--yem-nb-pad) 12px;
+	margin-bottom: 6px;
+	border-bottom: 1px solid color-mix(in srgb, var(--yem-muted) 25%, transparent);
+}
+.yem-nb__back { gap: 6px; font-size: .8em; letter-spacing: .06em; text-transform: uppercase; }
+.yem-nb__back:hover,
+.yem-nb__back:focus-visible { color: var(--yem-hover); }
+.yem-nb__crumb {
+	margin-inline-start: auto;
+	color: var(--yem-text);
+	font-size: .8em;
+	font-weight: 500;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* ---------------------------------------- full-width: columns and mega */
+.yem-nbdd--columns .yem-nb__dd,
+.yem-nbdd--mega .yem-nb__dd {
+	position: fixed;
+	inset-inline-start: auto;
+	inset-inline-end: auto;
+	top: var(--t, 80px);
+	left: var(--l, 0px);
+	right: auto;
+	width: var(--w, 100vw);
+	border-radius: 0 0 var(--yem-nb-r, 12px) var(--yem-nb-r, 12px);
+}
+.yem-nbdd--columns .yem-nb__dd::before,
+.yem-nbdd--mega .yem-nb__dd::before { height: 0; }
+.yem-nb__wide {
+	display: flex;
+	gap: 48px;
+	max-width: var(--yem-nb-mw, 1200px);
+	margin: 0 auto;
+	padding: 34px 40px 40px;
+	box-sizing: border-box;
+}
+.yem-nb__wide > :first-child { flex: 1 1 auto; min-width: 0; }
+
+/* flight plan columns: each level opens the next column to the side */
+.yem-nb__cols { position: relative; transition: min-height calc(var(--yem-nb-dur) * .8) var(--yem-nb-ease); }
+.yem-nbdd--columns .yem-nb__list {
+	position: relative;
+	width: var(--yem-nb-w, 260px);
+	min-height: 100%;
+	box-sizing: border-box;
+}
+.yem-nbdd--columns .yem-nb__item { position: static; }
+.yem-nbdd--columns .yem-nb__row { border-radius: 10px; transition: background-color .3s ease; }
+.yem-nbdd--columns .yem-nb__item.is-open > .yem-nb__row { background: color-mix(in srgb, var(--yem-hover) 10%, transparent); }
+.yem-nbdd--columns .yem-nb__list .yem-nb__list {
+	position: absolute;
+	top: 0;
+	inset-inline-start: calc(100% + 12px);
+	height: auto;
+	padding-inline-start: 28px;
+	border-inline-start: 1px solid color-mix(in srgb, var(--yem-muted) 22%, transparent);
+	visibility: hidden;
+	opacity: 0;
+	transform: translate3d(calc(-10px * var(--dir)), 0, 0);
+	transition: opacity calc(var(--yem-nb-dur) * .8) var(--yem-nb-ease), transform calc(var(--yem-nb-dur) * .8) var(--yem-nb-ease), visibility 0s linear calc(var(--yem-nb-dur) * .8);
+}
+.yem-nbdd--columns .yem-nb__item.is-open > .yem-nb__list {
+	visibility: visible;
+	opacity: 1;
+	transform: none;
+	transition-delay: 0s;
+}
+.yem-nbdd--columns .yem-nb__item.is-open > .yem-nb__list > :is(.yem-nb__item, .yem-nb__colhead) { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 26ms + 60ms); }
+.yem-nb__colhead {
+	padding: 0 var(--yem-nb-pad) 12px;
+	color: var(--yem-muted);
+	font-size: .72em;
+	font-weight: 500;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+}
+/* the flight path: a small plane waits at the edge of the open item, pointing at the next column */
+.yem-nbdd--columns .yem-nb__item.has-children > .yem-nb__row::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	inset-inline-start: calc(100% + 2px);
+	width: 16px;
+	height: calc(16px / var(--yem-plane-ratio, 3.333));
+	margin-top: calc(8px / var(--yem-plane-ratio, 3.333) * -1);
+	background: var(--yem-hover);
+	-webkit-mask: var(--yem-plane, url("../img/plane.svg")) center / contain no-repeat;
+	mask: var(--yem-plane, url("../img/plane.svg")) center / contain no-repeat;
+	opacity: 0;
+	transform: translate3d(calc(-14px * var(--dir)), 0, 0) rotate(var(--yem-plane-rot, 0deg)) scaleX(var(--dir));
+	transition: opacity .3s ease, transform .55s var(--yem-nb-ease);
+	pointer-events: none;
+}
+.yem-nbdd--columns .yem-nb__item.is-open > .yem-nb__row::after {
+	opacity: 1;
+	transform: translate3d(0, 0, 0) rotate(var(--yem-plane-rot, 0deg)) scaleX(var(--dir));
+}
+.yem-nbdd--columns .yem-nb__item.has-children > .yem-nb__row > .yem-nb__chev { transition: opacity .3s ease, color .3s ease; }
+.yem-nbdd--columns .yem-nb__item.is-open > .yem-nb__row > .yem-nb__chev { opacity: 0; }
+
+/* mega: level 2 headings, level 3 lists, level 4 expands in place */
+.yem-nb__mega {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(calc(var(--yem-nb-w, 260px) * .8), 1fr));
+	gap: 32px 40px;
+	align-content: start;
+}
+.yem-nb__group { min-width: 0; }
+.yem-nb a.yem-nb__heading {
+	display: inline-flex;
+	margin-bottom: 4px;
+	font-size: 1.08em;
+	font-weight: 500;
+}
+.yem-nb__group > .yem-nb__desc { display: block; margin: 0 0 6px; }
+.yem-nb__group > .yem-nb__list { margin-top: 10px; }
+.yem-nbdd--mega .yem-nb__list { --yem-nb-pad: 0px; }
+.yem-nbdd--mega .yem-nb__list .yem-nb__row { padding-block: calc(var(--yem-nb-gy, 7px) * .7); }
+.yem-nb__acc {
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows calc(var(--yem-nb-dur) * .9) var(--yem-nb-ease);
+}
+.yem-nb__acc > div { min-height: 0; overflow: hidden; }
+.yem-nb__item.is-expanded > .yem-nb__acc { grid-template-rows: 1fr; }
+.yem-nb__acc .yem-nb__list {
+	margin: 2px 0 8px;
+	padding-inline-start: 14px;
+	border-inline-start: 1px solid color-mix(in srgb, var(--yem-muted) 25%, transparent);
+	font-size: .93em;
+}
+.yem-nb__top.is-open > .yem-nb__dd .yem-nb__acc .yem-nb__item { transition-delay: 0s; }
+
+/* featured card */
+.yem-nb__card {
+	flex: 0 0 300px;
+	align-self: flex-start;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: calc(var(--yem-nb-r, 12px) * .8);
+	background: color-mix(in srgb, var(--yem-text) 6%, transparent);
+}
+.yem-nb__wide.is-crowded .yem-nb__card { opacity: 0 !important; pointer-events: none; transition-delay: 0s !important; }
+.yem-nb__card-img {
+	display: block;
+	aspect-ratio: 16 / 10;
+	background-position: center;
+	background-size: cover;
+	transition: transform 1.4s var(--yem-nb-ease);
+}
+.yem-nb__card:hover .yem-nb__card-img { transform: scale(1.04); }
+.yem-nb__card-body { padding: 18px 20px 20px; }
+.yem-nb__card-text { color: var(--yem-sub-text, var(--yem-text)); font-size: .92em; line-height: 1.5; }
+.yem-nb__card-text > :first-child { margin-top: 0; }
+.yem-nb__card-text > :last-child { margin-bottom: 0; }
+.yem-nb__card-text + .yem-nb__card-cta { margin-top: 14px; }
+.yem-nb__card-cta {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--yem-hover);
+	font-size: .82em;
+	font-weight: 500;
+	letter-spacing: .08em;
+	text-decoration: none;
+	text-transform: uppercase;
+}
+.yem-nb__card-cta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .5s var(--yem-nb-ease); }
+.yem-nb__card-cta:hover svg { transform: translateX(calc(4px * var(--dir))); }
+.yem-nb:dir(rtl) .yem-nb__card-cta:hover svg { transform: scaleX(-1) translateX(4px); }
+
+/* admin preview: the stage is the page */
+.yem-nb--preview { align-self: center; color: #1d1d1f; }
+.yem-nb--preview .yem-nb__link { min-height: 64px; }
+
+@media (prefers-reduced-motion: reduce) {
+	.yem-nb *,
+	.yem-nb *::before,
+	.yem-nb *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
 }

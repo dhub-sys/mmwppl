@@ -25,6 +25,43 @@ class YEM_Settings {
 			'general'    => array(
 				'label'  => __( 'General', 'elegant-menus' ),
 				'fields' => array(
+					'menu_type'        => array(
+						'type'    => 'select',
+						'label'   => __( 'Menu type', 'elegant-menus' ),
+						'desc'    => __( 'Burger: a button that opens a full-screen, modal or off-canvas menu. Navbar: horizontal items with elegant dropdowns (up to 4 and more levels), for the desktop header.', 'elegant-menus' ),
+						'options' => array(
+							'burger' => __( 'Burger menu (panel)', 'elegant-menus' ),
+							'navbar' => __( 'Navbar menu with dropdowns (desktop)', 'elegant-menus' ),
+						),
+						'default' => 'burger',
+					),
+					'visibility'       => array(
+						'type'    => 'select',
+						'label'   => __( 'Visibility', 'elegant-menus' ),
+						'desc'    => __( 'Same breakpoints as YOOtheme: Small 640px, Medium 960px, Large 1200px, X-Large 1600px. E.g. a burger "Hidden from Medium" together with a navbar menu "Visible from Medium".', 'elegant-menus' ),
+						'options' => array(
+							''       => __( 'Always visible', 'elegant-menus' ),
+							'v-s'    => __( 'Visible from Small (Phone Landscape)', 'elegant-menus' ),
+							'v-m'    => __( 'Visible from Medium (Tablet Landscape)', 'elegant-menus' ),
+							'v-l'    => __( 'Visible from Large (Desktop)', 'elegant-menus' ),
+							'v-xl'   => __( 'Visible from X-Large (Large Screens)', 'elegant-menus' ),
+							'h-s'    => __( 'Hidden from Small (Phone Landscape)', 'elegant-menus' ),
+							'h-m'    => __( 'Hidden from Medium (Tablet Landscape)', 'elegant-menus' ),
+							'h-l'    => __( 'Hidden from Large (Desktop)', 'elegant-menus' ),
+							'h-xl'   => __( 'Hidden from X-Large (Large Screens)', 'elegant-menus' ),
+							'custom' => __( 'Custom width (px)', 'elegant-menus' ),
+						),
+						'default' => '',
+					),
+					'breakpoint'       => array(
+						'type'    => 'number',
+						'label'   => __( 'Custom: hidden from width (px)', 'elegant-menus' ),
+						'desc'    => __( 'E.g. 1100 shows the menu only below 1100px.', 'elegant-menus' ),
+						'min'     => 0,
+						'max'     => 4000,
+						'default' => 0,
+						'show'    => array( 'visibility' => array( 'custom' ) ),
+					),
 					'sitewide'         => array(
 						'type'    => 'checkbox',
 						'label'   => __( 'Show on every page automatically', 'elegant-menus' ),
@@ -48,11 +85,13 @@ class YEM_Settings {
 							'offcanvas-left'  => __( 'Off-canvas – left', 'elegant-menus' ),
 						),
 						'default' => 'fullscreen',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'offcanvas_floating' => array(
 						'type'    => 'checkbox',
 						'label'   => __( 'Floating off-canvas (detached, rounded panel)', 'elegant-menus' ),
 						'default' => 0,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'panel_width_unit' => array(
 						'type'    => 'select',
@@ -62,6 +101,7 @@ class YEM_Settings {
 							'%'  => __( '% of the screen width', 'elegant-menus' ),
 						),
 						'default' => 'px',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'panel_width'      => array(
 						'type'    => 'range',
@@ -71,6 +111,7 @@ class YEM_Settings {
 						'step'    => 10,
 						'unit'    => 'px',
 						'default' => 480,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'panel_width_pct'  => array(
 						'type'    => 'range',
@@ -80,6 +121,7 @@ class YEM_Settings {
 						'max'     => 100,
 						'unit'    => '%',
 						'default' => 40,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'panel_radius'     => array(
 						'type'    => 'range',
@@ -89,6 +131,7 @@ class YEM_Settings {
 						'unit'    => 'px',
 						'var'     => '--yem-radius',
 						'default' => 20,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'padding_x'        => array(
 						'type'    => 'range',
@@ -98,6 +141,7 @@ class YEM_Settings {
 						'max'     => 200,
 						'unit'    => 'px',
 						'default' => 0,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'trigger_position' => array(
 						'type'    => 'select',
@@ -112,6 +156,7 @@ class YEM_Settings {
 							'fixed-bl' => __( 'Fixed – bottom left', 'elegant-menus' ),
 						),
 						'default' => 'inline',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'navbar_side'      => array(
 						'type'    => 'select',
@@ -121,30 +166,35 @@ class YEM_Settings {
 							'left'  => __( 'Left (before the logo)', 'elegant-menus' ),
 						),
 						'default' => 'right',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'navbar_selector'  => array(
 						'type'    => 'text',
 						'label'   => __( 'Navbar container (advanced)', 'elegant-menus' ),
 						'desc'    => __( 'Optional CSS selector of the element the burger is moved into, e.g. .tm-header .uk-navbar-center. Empty = automatic.', 'elegant-menus' ),
 						'default' => '',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'navbar_style'     => array(
 						'type'    => 'checkbox',
 						'label'   => __( 'Burger follows the YOOtheme navbar style (colour, hover, height, transparent & sticky header)', 'elegant-menus' ),
 						'desc'    => __( 'Uses the navbar toggle colours from the YOOtheme customizer instead of "Burger icon" colour below.', 'elegant-menus' ),
 						'default' => 1,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'below_navbar'     => array(
 						'type'    => 'checkbox',
 						'label'   => __( 'Open below the navbar', 'elegant-menus' ),
 						'desc'    => __( 'The menu opens under the header, which stays visible; the burger itself turns into the close X (and the label into the close text) in the same spot.', 'elegant-menus' ),
 						'default' => 0,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'hide_theme_toggle' => array(
 						'type'    => 'checkbox',
 						'label'   => __( 'Hide YOOtheme\'s own menu burger', 'elegant-menus' ),
 						'desc'    => __( 'Avoids two burgers in the mobile header.', 'elegant-menus' ),
 						'default' => 0,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'trigger_offset'   => array(
 						'type'    => 'range',
@@ -153,25 +203,20 @@ class YEM_Settings {
 						'max'     => 80,
 						'unit'    => 'px',
 						'default' => 24,
-					),
-					'breakpoint'       => array(
-						'type'    => 'number',
-						'label'   => __( 'Hide burger from width (px)', 'elegant-menus' ),
-						'desc'    => __( '0 = always visible. E.g. 960 shows the burger only below 960px, so you can keep YOOtheme\'s normal navbar on desktop.', 'elegant-menus' ),
-						'min'     => 0,
-						'max'     => 4000,
-						'default' => 0,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'label_text'       => array(
 						'type'    => 'text',
 						'label'   => __( 'Burger label', 'elegant-menus' ),
 						'desc'    => __( 'Optional text next to the icon, e.g. "Menu". Leave empty for icon only.', 'elegant-menus' ),
 						'default' => '',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'label_close'      => array(
 						'type'    => 'text',
 						'label'   => __( 'Close label', 'elegant-menus' ),
 						'default' => '',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'label_position'   => array(
 						'type'    => 'select',
@@ -181,11 +226,13 @@ class YEM_Settings {
 							'left'  => __( 'Left of icon', 'elegant-menus' ),
 						),
 						'default' => 'right',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'numbering'        => array(
 						'type'    => 'checkbox',
 						'label'   => __( 'Editorial numbering (01, 02…) on top-level items', 'elegant-menus' ),
 						'default' => 0,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'z_index'          => array(
 						'type'    => 'number',
@@ -196,8 +243,200 @@ class YEM_Settings {
 					),
 				),
 			),
+			'navbar'     => array(
+				'label'  => __( 'Navbar & dropdowns', 'elegant-menus' ),
+				'show'   => array( 'menu_type' => array( 'navbar' ) ),
+				'fields' => array(
+					'nav_dropdown'    => array(
+						'type'    => 'select',
+						'label'   => __( 'Dropdown style', 'elegant-menus' ),
+						'desc'    => __( 'Every style supports 4 and more levels.', 'elegant-menus' ),
+						'options' => array(
+							'columns' => __( 'Flight plan columns – full-width, each level opens the next column', 'elegant-menus' ),
+							'drill'   => __( 'Drill-down – one dropdown, levels slide in with Back and path', 'elegant-menus' ),
+							'cascade' => __( 'Cascade – classic flyouts to the side', 'elegant-menus' ),
+							'mega'    => __( 'Mega menu – level 2 as column headings, level 3 lists, level 4 expands in place', 'elegant-menus' ),
+						),
+						'default' => 'columns',
+					),
+					'nav_animation'   => array(
+						'type'    => 'select',
+						'label'   => __( 'Dropdown animation', 'elegant-menus' ),
+						'options' => array(
+							'glide'   => __( 'Glide – rises softly with a touch of blur', 'elegant-menus' ),
+							'fade'    => __( 'Fade', 'elegant-menus' ),
+							'slide'   => __( 'Slide down', 'elegant-menus' ),
+							'curtain' => __( 'Curtain – unrolls from the top', 'elegant-menus' ),
+						),
+						'default' => 'glide',
+					),
+					'nav_trigger'     => array(
+						'type'    => 'select',
+						'label'   => __( 'Open dropdowns on', 'elegant-menus' ),
+						'options' => array(
+							'hover' => __( 'Hover (click on touch screens)', 'elegant-menus' ),
+							'click' => __( 'Click', 'elegant-menus' ),
+						),
+						'default' => 'hover',
+					),
+					'nav_duration'    => array(
+						'type'    => 'range',
+						'label'   => __( 'Dropdown duration', 'elegant-menus' ),
+						'min'     => 150,
+						'max'     => 1000,
+						'step'    => 10,
+						'unit'    => 'ms',
+						'default' => 420,
+					),
+					'nav_replace'     => array(
+						'type'    => 'checkbox',
+						'label'   => __( 'Replace YOOtheme\'s desktop menu', 'elegant-menus' ),
+						'desc'    => __( 'The menu moves into the YOOtheme header in place of the theme\'s own navbar menu (which is hidden). Works with "Show on every page", a widget or a shortcode.', 'elegant-menus' ),
+						'default' => 1,
+					),
+					'nav_selector'    => array(
+						'type'    => 'text',
+						'label'   => __( 'Menu to replace (advanced)', 'elegant-menus' ),
+						'desc'    => __( 'Optional CSS selector, e.g. .tm-header .uk-navbar-left .uk-navbar-nav. Empty = the first menu of the desktop header.', 'elegant-menus' ),
+						'default' => '',
+					),
+					'nav_theme_style' => array(
+						'type'    => 'checkbox',
+						'label'   => __( 'Top-level items follow the YOOtheme navbar style', 'elegant-menus' ),
+						'desc'    => __( 'Font, colours, height and transparent / sticky header from the YOOtheme customizer. Off: the font sizes and colours below.', 'elegant-menus' ),
+						'default' => 1,
+					),
+					'nav_hover'       => array(
+						'type'    => 'select',
+						'label'   => __( 'Top-level hover', 'elegant-menus' ),
+						'options' => array(
+							'flight'    => __( 'Flight – the plane draws the nav line', 'elegant-menus' ),
+							'underline' => __( 'Drawn underline', 'elegant-menus' ),
+							'theme'     => __( 'Theme default', 'elegant-menus' ),
+						),
+						'default' => 'flight',
+					),
+					'nav_active_line' => array(
+						'type'    => 'checkbox',
+						'label'   => __( 'Keep the line under the current section (parked plane)', 'elegant-menus' ),
+						'default' => 1,
+					),
+					'nav_parent_icon' => array(
+						'type'    => 'checkbox',
+						'label'   => __( 'Small chevron on top-level items with a dropdown', 'elegant-menus' ),
+						'default' => 1,
+					),
+					'nav_descriptions' => array(
+						'type'    => 'checkbox',
+						'label'   => __( 'Show menu item descriptions', 'elegant-menus' ),
+						'desc'    => __( 'The "Description" field of each item in Appearance → Menus (enable it in Screen Options) appears under the item.', 'elegant-menus' ),
+						'default' => 1,
+					),
+					'nav_card'        => array(
+						'type'    => 'checkbox',
+						'label'   => __( 'Featured card in full-width dropdowns', 'elegant-menus' ),
+						'desc'    => __( 'Flight plan columns and Mega menu. Image: Content → Background image. Text: Content → Footer content. Button: Content → Call-to-action text and link.', 'elegant-menus' ),
+						'default' => 1,
+					),
+					'nav_shadow'      => array(
+						'type'    => 'checkbox',
+						'label'   => __( 'Soft shadow under dropdowns', 'elegant-menus' ),
+						'default' => 1,
+					),
+					'nav_font_size'   => array(
+						'type'    => 'range',
+						'label'   => __( 'Top-level font size', 'elegant-menus' ),
+						'desc'    => __( 'When the YOOtheme navbar style is off.', 'elegant-menus' ),
+						'min'     => 11,
+						'max'     => 26,
+						'unit'    => 'px',
+						'var'     => '--yem-nb-fs',
+						'default' => 15,
+					),
+					'nav_item_gap'    => array(
+						'type'    => 'range',
+						'label'   => __( 'Space between top-level items', 'elegant-menus' ),
+						'desc'    => __( 'When the YOOtheme navbar style is off.', 'elegant-menus' ),
+						'min'     => 0,
+						'max'     => 80,
+						'unit'    => 'px',
+						'var'     => '--yem-nb-gap',
+						'default' => 30,
+					),
+					'nav_dd_font_size' => array(
+						'type'    => 'range',
+						'label'   => __( 'Dropdown font size', 'elegant-menus' ),
+						'min'     => 12,
+						'max'     => 26,
+						'unit'    => 'px',
+						'var'     => '--yem-nb-dfs',
+						'default' => 15,
+					),
+					'nav_dd_weight'   => array(
+						'type'    => 'select',
+						'label'   => __( 'Dropdown font weight', 'elegant-menus' ),
+						'options' => array(
+							'300' => __( 'Light', 'elegant-menus' ),
+							'400' => __( 'Regular', 'elegant-menus' ),
+							'500' => __( 'Medium', 'elegant-menus' ),
+							'600' => __( 'Semi-bold', 'elegant-menus' ),
+						),
+						'var'     => '--yem-nb-fw',
+						'default' => '400',
+					),
+					'nav_dd_spacing'  => array(
+						'type'    => 'range',
+						'label'   => __( 'Space between dropdown items', 'elegant-menus' ),
+						'min'     => 0,
+						'max'     => 24,
+						'unit'    => 'px',
+						'var'     => '--yem-nb-gy',
+						'default' => 7,
+					),
+					'nav_dd_width'    => array(
+						'type'    => 'range',
+						'label'   => __( 'Dropdown / column width', 'elegant-menus' ),
+						'min'     => 180,
+						'max'     => 420,
+						'step'    => 5,
+						'unit'    => 'px',
+						'var'     => '--yem-nb-w',
+						'default' => 260,
+					),
+					'nav_mega_width'  => array(
+						'type'    => 'range',
+						'label'   => __( 'Full-width dropdown: content width', 'elegant-menus' ),
+						'min'     => 600,
+						'max'     => 1800,
+						'step'    => 10,
+						'unit'    => 'px',
+						'var'     => '--yem-nb-mw',
+						'default' => 1200,
+					),
+					'nav_dd_radius'   => array(
+						'type'    => 'range',
+						'label'   => __( 'Dropdown corner radius', 'elegant-menus' ),
+						'min'     => 0,
+						'max'     => 28,
+						'unit'    => 'px',
+						'var'     => '--yem-nb-r',
+						'default' => 12,
+					),
+					'nav_dd_offset'   => array(
+						'type'    => 'range',
+						'label'   => __( 'Dropdown distance from the item', 'elegant-menus' ),
+						'desc'    => __( 'Cascade and Drill-down. Full-width dropdowns sit right under the header.', 'elegant-menus' ),
+						'min'     => 0,
+						'max'     => 30,
+						'unit'    => 'px',
+						'var'     => '--yem-nb-off',
+						'default' => 8,
+					),
+				),
+			),
 			'burger'     => array(
 				'label'  => __( 'Burger icon', 'elegant-menus' ),
+				'show'   => array( 'menu_type' => array( 'burger' ) ),
 				'fields' => array(
 					'burger_style'     => array(
 						'type'    => 'select',
@@ -282,6 +521,7 @@ class YEM_Settings {
 							'flip'     => __( '3D flip down', 'elegant-menus' ),
 						),
 						'default' => 'circle',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'item_animation' => array(
 						'type'    => 'select',
@@ -296,6 +536,7 @@ class YEM_Settings {
 							'scale'   => __( 'Scale up', 'elegant-menus' ),
 						),
 						'default' => 'mask',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'hover_effect'   => array(
 						'type'    => 'select',
@@ -358,6 +599,7 @@ class YEM_Settings {
 						'step'    => 50,
 						'unit'    => 'ms',
 						'default' => 1100,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'stagger'        => array(
 						'type'    => 'range',
@@ -367,6 +609,7 @@ class YEM_Settings {
 						'step'    => 5,
 						'unit'    => 'ms',
 						'default' => 70,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'easing'         => array(
 						'type'    => 'select',
@@ -395,6 +638,7 @@ class YEM_Settings {
 							'accordion' => __( 'Accordion – levels expand in place', 'elegant-menus' ),
 						),
 						'default' => 'drilldown',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'indicator'    => array(
 						'type'    => 'select',
@@ -415,6 +659,7 @@ class YEM_Settings {
 							'inline' => __( 'Next to the text', 'elegant-menus' ),
 						),
 						'default' => 'end',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'back_label'   => array(
 						'type'    => 'text',
@@ -425,6 +670,7 @@ class YEM_Settings {
 						'type'    => 'checkbox',
 						'label'   => __( 'Show parent title next to Back', 'elegant-menus' ),
 						'default' => 1,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 				),
 			),
@@ -444,6 +690,7 @@ class YEM_Settings {
 						'max'     => 100,
 						'unit'    => '%',
 						'default' => 35,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'bg_image_blend'   => array(
 						'type'    => 'select',
@@ -455,6 +702,7 @@ class YEM_Settings {
 							'screen'     => __( 'Screen (glowing)', 'elegant-menus' ),
 						),
 						'default' => 'luminosity',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'bg_image_position' => array(
 						'type'    => 'select',
@@ -467,6 +715,7 @@ class YEM_Settings {
 							'right'  => __( 'Right', 'elegant-menus' ),
 						),
 						'default' => 'center',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'cta_text'         => array(
 						'type'    => 'text',
@@ -488,6 +737,7 @@ class YEM_Settings {
 							'link'    => __( 'Text link with arrow', 'elegant-menus' ),
 						),
 						'default' => 'filled',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'footer_text'      => array(
 						'type'    => 'textarea',
@@ -509,6 +759,7 @@ class YEM_Settings {
 						'type'    => 'color',
 						'label'   => __( 'Background 2 (gradient / middle layer)', 'elegant-menus' ),
 						'default' => '#1f1c19',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'gradient'          => array(
 						'type'    => 'select',
@@ -519,6 +770,7 @@ class YEM_Settings {
 							'radial' => __( 'Radial glow', 'elegant-menus' ),
 						),
 						'default' => 'radial',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'bg_opacity'        => array(
 						'type'    => 'range',
@@ -548,12 +800,14 @@ class YEM_Settings {
 							'panel' => __( 'Only the menu panel', 'elegant-menus' ),
 						),
 						'default' => 'page',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'layer_color'       => array(
 						'type'    => 'color',
 						'label'   => __( 'Accent layer (animation sheets)', 'elegant-menus' ),
 						'var'     => '--yem-layer',
 						'default' => '#c8a97e',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'text_color'        => array(
 						'type'    => 'color',
@@ -590,23 +844,27 @@ class YEM_Settings {
 						'label'   => __( 'Burger icon', 'elegant-menus' ),
 						'var'     => '--yem-burger',
 						'default' => '#141414',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'burger_color_open' => array(
 						'type'    => 'color',
 						'label'   => __( 'Close icon (menu open)', 'elegant-menus' ),
 						'var'     => '--yem-burger-open',
 						'default' => '#f4efe6',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'burger_bg'         => array(
 						'type'    => 'color',
 						'label'   => __( 'Burger button background (with a shape)', 'elegant-menus' ),
 						'var'     => '--yem-burger-bg',
 						'default' => '#ffffff',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'scrim_color'       => array(
 						'type'    => 'color',
 						'label'   => __( 'Page overlay (modal & off-canvas)', 'elegant-menus' ),
 						'default' => '#000000',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'scrim_opacity'     => array(
 						'type'    => 'range',
@@ -615,6 +873,7 @@ class YEM_Settings {
 						'max'     => 100,
 						'unit'    => '%',
 						'default' => 45,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 				),
 			),
@@ -635,6 +894,7 @@ class YEM_Settings {
 						'unit'    => 'px',
 						'var'     => '--yem-fs',
 						'default' => 58,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'font_size_mobile' => array(
 						'type'    => 'range',
@@ -644,6 +904,7 @@ class YEM_Settings {
 						'unit'    => 'px',
 						'var'     => '--yem-fs-m',
 						'default' => 34,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'sub_font_size'  => array(
 						'type'    => 'range',
@@ -653,6 +914,7 @@ class YEM_Settings {
 						'unit'    => 'px',
 						'var'     => '--yem-fs-sub',
 						'default' => 30,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'font_weight'    => array(
 						'type'    => 'select',
@@ -668,6 +930,7 @@ class YEM_Settings {
 						),
 						'var'     => '--yem-fw',
 						'default' => '300',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'sub_font_weight' => array(
 						'type'    => 'select',
@@ -683,6 +946,7 @@ class YEM_Settings {
 							'800' => '800',
 						),
 						'default' => '',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'letter_spacing' => array(
 						'type'    => 'range',
@@ -691,6 +955,7 @@ class YEM_Settings {
 						'max'     => 30,
 						'unit'    => '/100 em',
 						'default' => -2,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'line_height'    => array(
 						'type'    => 'range',
@@ -699,6 +964,7 @@ class YEM_Settings {
 						'max'     => 180,
 						'unit'    => '%',
 						'default' => 110,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'item_spacing'   => array(
 						'type'    => 'range',
@@ -708,6 +974,7 @@ class YEM_Settings {
 						'unit'    => 'px',
 						'var'     => '--yem-gap-y',
 						'default' => 4,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'sub_item_spacing' => array(
 						'type'    => 'range',
@@ -717,6 +984,7 @@ class YEM_Settings {
 						'unit'    => 'px',
 						'var'     => '--yem-gap-y-sub',
 						'default' => 4,
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'text_transform' => array(
 						'type'    => 'select',
@@ -729,6 +997,7 @@ class YEM_Settings {
 						),
 						'var'     => '--yem-tt',
 						'default' => 'none',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'align'          => array(
 						'type'    => 'select',
@@ -739,6 +1008,7 @@ class YEM_Settings {
 							'right'  => __( 'Right', 'elegant-menus' ),
 						),
 						'default' => 'left',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 					'valign'         => array(
 						'type'    => 'select',
@@ -749,6 +1019,7 @@ class YEM_Settings {
 							'bottom' => __( 'Bottom', 'elegant-menus' ),
 						),
 						'default' => 'middle',
+						'show'    => array( 'menu_type' => array( 'burger' ) ),
 					),
 				),
 			),
@@ -966,6 +1237,10 @@ class YEM_Settings {
 			$raw['panel_width'] = $raw['drawer_width'];
 		}
 		unset( $raw['drawer_width'] );
+		// Before 1.11 the px breakpoint was the only visibility option.
+		if ( ! isset( $raw['visibility'] ) && ! empty( $raw['breakpoint'] ) && (int) $raw['breakpoint'] > 0 ) {
+			$raw['visibility'] = 'custom';
+		}
 		return $raw;
 	}
 

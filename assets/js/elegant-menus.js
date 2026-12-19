@@ -615,12 +615,453 @@
 		}
 	};
 
+	/* ==================================================================
+	   Navbar menu with dropdowns (cascade, drill-down, columns, mega)
+	   ================================================================== */
+	var canHover = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : { matches: true };
+
+	function NavbarMenu(root) {
+		var self = this;
+		this.root = root;
+		root.yem = this;
+		try { this.opts = JSON.parse(root.getAttribute('data-yem-nb') || '{}'); } catch (e) { this.opts = {}; }
+		this.type = this.opts.dropdown || 'columns';
+		this.preview = root.classList.contains('yem-nb--preview');
+		this.openTop = null;
+		this.isOpen = false;
+		this.timers = {};
+
+		if (this.opts.replace) this.place();
+
+		this.tops = Array.prototype.slice.call(root.querySelectorAll('.yem-nb__top'));
+		this.tops.forEach(function (li) {
+			var link = li.querySelector(':scope > .yem-nb__link');
+			var dd = li.querySelector(':scope > .yem-nb__dd');
+			li._link = link;
+			li._dd = dd;
+			if (!dd) {
+				li.addEventListener('mouseenter', function () { if (self.hoverMode()) self.later('top', function () { self.closeAll(); }, 120); });
+				return;
+			}
+			li.addEventListener('mouseenter', function () {
+				if (!self.hoverMode()) return;
+				self.cancel('close');
+				if (self.openTop && self.openTop !== li) self.openDropdown(li);
+				else self.later('top', function () { self.openDropdown(li); }, 70);
+			});
+			li.addEventListener('mouseleave', function () {
+				if (!self.hoverMode()) return;
+				self.cancel('top');
+				self.later('close', function () { self.closeAll(); }, 320);
+			});
+			link.addEventListener('click', function (e) {
+				// touch, or "open on click": the first tap opens, a second one follows the link
+				if (self.hoverMode() && li.classList.contains('is-open')) return;
+				if (!li.classList.contains('is-open')) {
+					e.preventDefault();
+					self.openDropdown(li);
+				} else if (!link.getAttribute('href') || link.getAttribute('href') === '#') {
+					e.preventDefault();
+					self.closeAll();
+				}
+			});
+			var toggle = li.querySelector(':scope > .yem-nb__toggle');
+			if (toggle) {
+				toggle.addEventListener('click', function () {
+					if (li.classList.contains('is-open')) self.closeAll();
+					else { self.openDropdown(li); self.focusFirst(li); }
+				});
+			}
+		});
+
+		// nested items: cascade and columns open on hover, drill / mega on their buttons
+		root.addEventListener('mouseover', function (e) {
+			if (!self.hoverMode() || (self.type !== 'cascade' && self.type !== 'columns')) return;
+			var item = e.target.closest && e.target.closest('.yem-nb__item');
+			if (!item || !root.contains(item) || item === self._hoverItem) return;
+			self._hoverItem = item;
+			self.later('item', function () { self.openItem(item); }, self.type === 'columns' ? 90 : 110);
+		});
+		root.addEventListener('mouseleave', function () { self._hoverItem = null; self.cancel('item'); });
+		root.addEventListener('click', function (e) {
+			var t = e.target.closest ? e.target : null;
+			if (!t) return;
+			var next = t.closest('.yem-nb__next'), back = t.closest('.yem-nb__back');
+			if (next && root.contains(next)) {
+				var it = next.closest('.yem-nb__item');
+				if (self.type === 'drill') self.drill(it, true);
+				else self.expand(it);
+				return;
+			}
+			if (back && root.contains(back)) { self.back(true); return; }
+			// touch / click mode: first tap on a parent item opens it
+			var a = t.closest('.yem-nb__item.has-children > .yem-nb__row > a.yem-link');
+			if (a && (self.type === 'cascade' || self.type === 'columns') && !self.hoverMode()) {
+				var li = a.parentNode.parentNode;
+				if (!li.classList.contains('is-open')) { e.preventDefault(); self.openItem(li); }
+			}
+		});
+		root.addEventListener('keydown', function (e) { self.onKey(e); });
+		root.addEventListener('focusout', function (e) {
+			if (self.openTop && e.relatedTarget && !self.openTop.contains(e.relatedTarget)) self.closeAll();
+		});
+
+		this._onDoc = function (e) { if (self.openTop && !root.contains(e.target)) self.closeAll(); };
+		this._onEsc = function (e) {
+			if (e.key !== 'Escape' || !self.openTop || root.contains(e.target)) return;
+			self.closeAll();
+		};
+		document.addEventListener('keydown', this._onEsc);
+		this._onResize = function () {
+			window.clearTimeout(self._rt);
+			self._rt = window.setTimeout(function () { self.measure(); if (self.openTop) self.position(); }, 100);
+		};
+		this._onScroll = function () { if (self.openTop && self.isWide()) self.position(); };
+		document.addEventListener('click', this._onDoc);
+		window.addEventListener('resize', this._onResize);
+		window.addEventListener('scroll', this._onScroll, { passive: true });
+		window.addEventListener('load', this._onResize);
+		if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { self.measure(); });
+		this.measure();
+	}
+
+	NavbarMenu.prototype = {
+		hoverMode: function () { return this.opts.trigger !== 'click' && canHover.matches; },
+		isWide: function () { return this.type === 'columns' || this.type === 'mega'; },
+		later: function (k, fn, ms) { this.cancel(k); this.timers[k] = window.setTimeout(fn, ms); },
+		cancel: function (k) { window.clearTimeout(this.timers[k]); },
+
+		// In place of YOOtheme's own desktop menu
+		place: function () {
+			var target = null;
+			if (this.opts.selector) { try { target = document.querySelector(this.opts.selector); } catch (e) { target = null; } }
+			if (!target) target = document.querySelector('.tm-header .uk-navbar-nav:not(.yem-nb__menu)');
+			if (target && target.parentNode) {
+				target.parentNode.insertBefore(this.root, target);
+				target.classList.add('yem-replaced');
+				return;
+			}
+			var box = document.querySelector('.tm-header .uk-navbar-left, .tm-header .uk-navbar-center, .tm-header .uk-navbar-right');
+			if (box) box.appendChild(this.root);
+		},
+
+		// where the words sit inside each top link: the line is drawn right under them
+		measure: function () {
+			this.tops.forEach(function (li) {
+				var a = li._link, label = a && a.querySelector('.yem-nb__label');
+				if (!label) return;
+				var r = document.createRange();
+				r.selectNodeContents(label);
+				var t = r.getBoundingClientRect(), b = a.getBoundingClientRect();
+				if (!t.width || !b.width) return;
+				a.style.setProperty('--x0', (t.left - b.left).toFixed(1) + 'px');
+				a.style.setProperty('--x1', (b.right - t.right).toFixed(1) + 'px');
+				a.style.setProperty('--fb', (b.bottom - t.bottom).toFixed(1) + 'px');
+			});
+		},
+
+		openDropdown: function (li) {
+			if (this.openTop === li) return;
+			if (this.openTop) this.closeTop(this.openTop, true);
+			this.cancel('close');
+			this.openTop = li;
+			this.isOpen = true;
+			li.classList.add('is-open');
+			li._link.setAttribute('aria-expanded', 'true');
+			var tg = li.querySelector(':scope > .yem-nb__toggle');
+			if (tg) tg.setAttribute('aria-expanded', 'true');
+			this.position();
+			if (this.type === 'drill') this.drillReset(li, false);
+			this.emit('elegantmenus:open');
+		},
+
+		closeTop: function (li, instant) {
+			var self = this;
+			li.classList.remove('is-open', 'is-flip');
+			li._link.setAttribute('aria-expanded', 'false');
+			var tg = li.querySelector(':scope > .yem-nb__toggle');
+			if (tg) tg.setAttribute('aria-expanded', 'false');
+			each(li.querySelectorAll('.yem-nb__item.is-open'), function (it) { self.setItem(it, false); });
+			var wide = li.querySelector('.yem-nb__wide');
+			if (wide) wide.classList.remove('is-crowded');
+			if (this.type === 'drill') {
+				window.setTimeout(function () { if (!li.classList.contains('is-open')) self.drillReset(li, true); }, instant ? 0 : 450);
+			}
+		},
+
+		closeAll: function () {
+			this.cancel('top'); this.cancel('close'); this.cancel('item');
+			this._hoverItem = null;
+			if (!this.openTop) return;
+			this.closeTop(this.openTop);
+			this.openTop = null;
+			this.isOpen = false;
+			this.emit('elegantmenus:close');
+		},
+
+		/* admin preview API */
+		// deferred, so the click that asked for it does not count as a click outside
+		open: function () {
+			var self = this, li = this.tops.filter(function (t) { return t._dd; })[0];
+			if (li) window.setTimeout(function () { self.openDropdown(li); }, 0);
+		},
+		close: function () { this.closeAll(); },
+
+		position: function () {
+			var li = this.openTop;
+			if (!li) return;
+			var dd = li._dd;
+			if (this.isWide()) {
+				var anchor = this.root.closest('.uk-navbar-container') || this.root.closest('.yem-stage__header') || this.root.closest('header') || this.root;
+				var stage = this.root.closest('.yem-stage');
+				var ar = anchor.getBoundingClientRect();
+				var left = 0, width = document.documentElement.clientWidth;
+				if (stage) { var sr = stage.getBoundingClientRect(); left = sr.left; width = sr.width; }
+				// "fixed" is relative to the window unless an ancestor is transformed (e.g. an
+				// animated sticky header): a zero-size probe tells where its origin really is.
+				var probe = document.createElement('span');
+				probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none';
+				li.appendChild(probe);
+				var pr = probe.getBoundingClientRect();
+				li.removeChild(probe);
+				dd.style.setProperty('--t', (ar.bottom - pr.top) + 'px');
+				dd.style.setProperty('--l', (left - pr.left) + 'px');
+				dd.style.setProperty('--w', width + 'px');
+				this.fitColumns(li);
+				return;
+			}
+			// cascade / drill: stay inside the window
+			li.classList.remove('is-flip');
+			var rect = dd.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+			if (rect.right > vw - 8 || rect.left < 8) li.classList.add('is-flip');
+		},
+
+		// one nested item open per level (cascade, columns)
+		openItem: function (item) {
+			var self = this, list = item.parentNode;
+			each(list.children, function (sib) {
+				if (sib !== item && sib.classList && sib.classList.contains('is-open')) {
+					self.setItem(sib, false);
+					each(sib.querySelectorAll('.yem-nb__item.is-open'), function (d) { self.setItem(d, false); });
+				}
+			});
+			if (item.classList.contains('has-children') && !item.classList.contains('is-open')) {
+				this.setItem(item, true);
+				if (this.type === 'cascade') this.flipItem(item);
+			}
+			if (this.type === 'columns' && this.openTop) this.fitColumns(this.openTop);
+		},
+
+		setItem: function (item, on) {
+			item.classList.toggle('is-open', on);
+			if (!on) item.classList.remove('is-flip');
+			var a = item.querySelector(':scope > .yem-nb__row > a[aria-expanded]');
+			if (a) a.setAttribute('aria-expanded', on ? 'true' : 'false');
+		},
+
+		flipItem: function (item) {
+			var sub = item.querySelector(':scope > .yem-nb__list');
+			if (!sub) return;
+			// keep flying the way the parent level went; turn only at the edge of the window
+			var parent = item.parentNode.closest('.yem-nb__item, .yem-nb__top');
+			var prefer = !!(parent && parent.classList.contains('is-flip'));
+			var vw = document.documentElement.clientWidth;
+			var out = function () { var r = sub.getBoundingClientRect(); return r.right > vw - 8 || r.left < 8; };
+			item.classList.toggle('is-flip', prefer);
+			if (out()) item.classList.toggle('is-flip', !prefer);
+			if (out()) item.classList.toggle('is-flip', prefer);
+		},
+
+		// columns: the panel grows with the tallest open column; the card steps aside when columns need its room
+		fitColumns: function (li) {
+			if (this.type !== 'columns') return;
+			var cols = li.querySelector('.yem-nb__cols'), wide = li.querySelector('.yem-nb__wide');
+			if (!cols) return;
+			var h = 0, rtl = getComputedStyle(this.root).direction === 'rtl', edge = rtl ? Infinity : 0;
+			each(cols.querySelectorAll('.yem-nb__list'), function (ul) {
+				if (ul.parentNode !== cols && !ul.parentNode.classList.contains('is-open')) return;
+				h = Math.max(h, ul.offsetHeight);
+				var r = ul.getBoundingClientRect();
+				edge = rtl ? Math.min(edge, r.left) : Math.max(edge, r.right);
+			});
+			cols.style.minHeight = h + 'px';
+			var card = wide && wide.querySelector('.yem-nb__card');
+			if (card) {
+				var c = card.getBoundingClientRect();
+				wide.classList.toggle('is-crowded', rtl ? edge < c.right - 1 : edge > c.left + 1);
+			}
+		},
+
+		/* drill-down */
+		drillLists: function (li) {
+			var lists = [li.querySelector('.yem-nb__drill > .yem-nb__list')];
+			each(li.querySelectorAll('.yem-nb__item.is-drilled'), function (it) { lists.push(it.querySelector(':scope > .yem-nb__list')); });
+			return lists;
+		},
+		drillUpdate: function (li) {
+			var lists = this.drillLists(li), cur = lists[lists.length - 1];
+			var wrap = li.querySelector('.yem-nb__drill'), rootList = lists[0];
+			rootList.style.setProperty('--d', lists.length - 1);
+			wrap.style.height = cur.offsetHeight + 'px';
+			lists.forEach(function (ul, i) { if (i < lists.length - 1) ul.setAttribute('data-behind', ''); else ul.removeAttribute('data-behind'); });
+		},
+		drill: function (item, focus) {
+			var li = this.openTop;
+			if (!li) return;
+			item.classList.add('is-drilled');
+			var btn = item.querySelector(':scope > .yem-nb__row > .yem-nb__next');
+			if (btn) btn.setAttribute('aria-expanded', 'true');
+			this.drillUpdate(li);
+			if (focus) {
+				var sub = item.querySelector(':scope > .yem-nb__list');
+				window.setTimeout(function () { var b = sub && sub.querySelector('.yem-nb__back, a.yem-link'); if (b) b.focus({ preventScroll: true }); }, 60);
+			}
+		},
+		back: function (focus) {
+			var li = this.openTop;
+			if (!li) return;
+			var drilled = li.querySelectorAll('.yem-nb__item.is-drilled');
+			var last = drilled[drilled.length - 1];
+			if (!last) return;
+			// slide back first, hide the level when it has left
+			last.classList.add('is-leaving');
+			last.classList.remove('is-drilled');
+			var btn = last.querySelector(':scope > .yem-nb__row > .yem-nb__next');
+			if (btn) btn.setAttribute('aria-expanded', 'false');
+			var sub = last.querySelector(':scope > .yem-nb__list');
+			if (sub) sub.style.visibility = 'visible';
+			this.drillUpdate(li);
+			window.setTimeout(function () { if (sub) sub.style.visibility = ''; last.classList.remove('is-leaving'); }, 420);
+			if (focus && btn) btn.focus({ preventScroll: true });
+		},
+		drillReset: function (li, full) {
+			if (full) each(li.querySelectorAll('.yem-nb__item.is-drilled'), function (it) {
+				it.classList.remove('is-drilled');
+				var b = it.querySelector(':scope > .yem-nb__row > .yem-nb__next');
+				if (b) b.setAttribute('aria-expanded', 'false');
+			});
+			var wrap = li.querySelector('.yem-nb__drill');
+			if (wrap) { wrap.style.transition = 'none'; this.drillUpdate(li); wrap.offsetHeight; wrap.style.transition = ''; }
+		},
+
+		/* mega: level 4 opens in place */
+		expand: function (item) {
+			var on = !item.classList.contains('is-expanded');
+			item.classList.toggle('is-expanded', on);
+			var btn = item.querySelector(':scope > .yem-nb__row > .yem-nb__next');
+			if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+		},
+
+		/* keyboard */
+		focusFirst: function (li) {
+			var self = this;
+			window.setTimeout(function () {
+				var l = self.visibleLinks(li._dd)[0];
+				if (l) l.focus({ preventScroll: true });
+			}, 30);
+		},
+		visibleLinks: function (scope) {
+			return Array.prototype.filter.call(scope.querySelectorAll('a[href], button:not(.yem-nb__toggle)'), function (el) {
+				if (!el.getClientRects().length) return false;
+				var cs = getComputedStyle(el);
+				if (cs.visibility === 'hidden') return false;
+				var behind = el.closest('[data-behind]');
+				return !(behind && el.closest('.yem-nb__list') === behind);
+			});
+		},
+		onKey: function (e) {
+			var k = e.key, t = e.target, self = this;
+			var rtl = getComputedStyle(this.root).direction === 'rtl';
+			var fwd = rtl ? 'ArrowLeft' : 'ArrowRight', bwd = rtl ? 'ArrowRight' : 'ArrowLeft';
+			var top = t.closest('.yem-nb__top');
+			if (!top) return;
+			if (k === 'Escape' && this.openTop) {
+				var o = this.openTop;
+				this.closeAll();
+				o._link.focus();
+				e.preventDefault();
+				return;
+			}
+			var inDd = top._dd && top._dd.contains(t);
+			if (!inDd) {
+				var i = this.tops.indexOf(top);
+				if (k === fwd || k === bwd) {
+					var n = this.tops[(i + (k === fwd ? 1 : -1) + this.tops.length) % this.tops.length];
+					if (n) { if (this.openTop) this.closeAll(); n._link.focus(); e.preventDefault(); }
+				} else if (k === 'ArrowDown' && top._dd) {
+					e.preventDefault();
+					this.openDropdown(top);
+					this.focusFirst(top);
+				}
+				return;
+			}
+			var list = t.closest('.yem-nb__list') || top._dd;
+			var item = t.closest('.yem-nb__item');
+			if (k === 'ArrowDown' || k === 'ArrowUp') {
+				var scope = this.type === 'mega' ? top._dd : list;
+				var links = this.visibleLinks(scope).filter(function (el) {
+					return self.type === 'mega' || el.closest('.yem-nb__list') === list;
+				});
+				var p = links.indexOf(t);
+				if (p < 0) return;
+				e.preventDefault();
+				if (k === 'ArrowUp' && p === 0 && list.getAttribute('data-level') === '2') { top._link.focus(); return; }
+				var nx = links[Math.max(0, Math.min(links.length - 1, p + (k === 'ArrowDown' ? 1 : -1)))];
+				if (nx) nx.focus({ preventScroll: true });
+			} else if (k === fwd && item && item.classList.contains('has-children')) {
+				e.preventDefault();
+				if (this.type === 'drill') this.drill(item, true);
+				else if (this.type === 'mega') { if (!item.classList.contains('is-expanded')) this.expand(item); }
+				else {
+					this.openItem(item);
+					var sub = item.querySelector(':scope > .yem-nb__list');
+					window.setTimeout(function () { var f = sub && self.visibleLinks(sub).filter(function (el) { return el.closest('.yem-nb__list') === sub; })[0]; if (f) f.focus({ preventScroll: true }); }, 40);
+				}
+			} else if (k === bwd) {
+				if (this.type === 'drill') { if (list.getAttribute('data-level') !== '2') { e.preventDefault(); this.back(true); } return; }
+				if (this.type === 'mega') { if (item && item.classList.contains('is-expanded')) { e.preventDefault(); this.expand(item); } return; }
+				var parent = list.parentNode && list.parentNode.closest && list.parentNode.closest('.yem-nb__item');
+				if (parent && top.contains(parent)) {
+					e.preventDefault();
+					this.setItem(parent, false);
+					var pa = parent.querySelector(':scope > .yem-nb__row > a.yem-link');
+					if (pa) pa.focus({ preventScroll: true });
+				}
+			}
+		},
+
+		emit: function (name) {
+			var ev;
+			try { ev = new CustomEvent(name, { bubbles: true, detail: { menu: this } }); }
+			catch (err) { ev = document.createEvent('CustomEvent'); ev.initCustomEvent(name, true, false, { menu: this }); }
+			this.root.dispatchEvent(ev);
+		},
+
+		destroy: function () {
+			for (var k in this.timers) window.clearTimeout(this.timers[k]);
+			document.removeEventListener('click', this._onDoc);
+			document.removeEventListener('keydown', this._onEsc);
+			window.removeEventListener('resize', this._onResize);
+			window.removeEventListener('scroll', this._onScroll);
+			window.removeEventListener('load', this._onResize);
+			var i = instances.indexOf(this);
+			if (i > -1) instances.splice(i, 1);
+			delete this.root.yem;
+		}
+	};
+
 	function init(context) {
 		var created = [];
 		each((context || document).querySelectorAll('.yem:not([data-yem-ready])'), function (root) {
 			root.setAttribute('data-yem-ready', '');
 			var menu = new ElegantMenu(root);
 			if (menu.panel) created.push(menu);
+		});
+		each((context || document).querySelectorAll('.yem-nb:not([data-yem-ready])'), function (root) {
+			root.setAttribute('data-yem-ready', '');
+			var nav = new NavbarMenu(root);
+			instances.push(nav);
+			created.push(nav);
 		});
 		return created;
 	}
