@@ -1983,3 +1983,12 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	.yem-nb *::before,
 	.yem-nb *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
 }
+
+/* "Justify" header layouts: the items share the whole navbar */
+.yem-nb--justify,
+.yem-nb--justify .yem-nb__nav,
+.yem-nb--justify .yem-nb__menu { flex: 1 1 auto; }
+.yem-nb--justify .yem-nb__top { flex: 1 1 auto; justify-content: center; }
+.yem-nb--justify .yem-nb__link { flex: 1 1 auto; justify-content: center; }
+.uk-navbar-left:has(> .yem-nb--justify),
+.uk-navbar-right:has(> .yem-nb--justify) { flex: 1 1 auto; }

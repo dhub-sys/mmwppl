@@ -630,10 +630,12 @@
 		this.openTop = null;
 		this.isOpen = false;
 		this.timers = {};
+		this.roots = [root];
 
 		if (this.opts.replace) this.place();
 
-		this.tops = Array.prototype.slice.call(root.querySelectorAll('.yem-nb__top'));
+		this.tops = [];
+		this.roots.forEach(function (r) { self.tops = self.tops.concat(Array.prototype.slice.call(r.querySelectorAll('.yem-nb__top'))); });
 		this.tops.forEach(function (li) {
 			var link = li.querySelector(':scope > .yem-nb__link');
 			var dd = li.querySelector(':scope > .yem-nb__dd');
@@ -674,41 +676,43 @@
 			}
 		});
 
-		// nested items: cascade and columns open on hover, drill / mega on their buttons
-		root.addEventListener('mouseover', function (e) {
-			if (!self.hoverMode() || (self.type !== 'cascade' && self.type !== 'columns')) return;
-			var item = e.target.closest && e.target.closest('.yem-nb__item');
-			if (!item || !root.contains(item) || item === self._hoverItem) return;
-			self._hoverItem = item;
-			self.later('item', function () { self.openItem(item); }, self.type === 'columns' ? 90 : 110);
-		});
-		root.addEventListener('mouseleave', function () { self._hoverItem = null; self.cancel('item'); });
-		root.addEventListener('click', function (e) {
-			var t = e.target.closest ? e.target : null;
-			if (!t) return;
-			var next = t.closest('.yem-nb__next'), back = t.closest('.yem-nb__back');
-			if (next && root.contains(next)) {
-				var it = next.closest('.yem-nb__item');
-				if (self.type === 'drill') self.drill(it, true);
-				else self.expand(it);
-				return;
-			}
-			if (back && root.contains(back)) { self.back(true); return; }
-			// touch / click mode: first tap on a parent item opens it
-			var a = t.closest('.yem-nb__item.has-children > .yem-nb__row > a.yem-link');
-			if (a && (self.type === 'cascade' || self.type === 'columns') && !self.hoverMode()) {
-				var li = a.parentNode.parentNode;
-				if (!li.classList.contains('is-open')) { e.preventDefault(); self.openItem(li); }
-			}
-		});
-		root.addEventListener('keydown', function (e) { self.onKey(e); });
-		root.addEventListener('focusout', function (e) {
-			if (self.openTop && e.relatedTarget && !self.openTop.contains(e.relatedTarget)) self.closeAll();
-		});
+		this.roots.forEach(function (root) {
+			// nested items: cascade and columns open on hover, drill / mega on their buttons
+			root.addEventListener('mouseover', function (e) {
+				if (!self.hoverMode() || (self.type !== 'cascade' && self.type !== 'columns')) return;
+				var item = e.target.closest && e.target.closest('.yem-nb__item');
+				if (!item || !self.contains(item) || item === self._hoverItem) return;
+				self._hoverItem = item;
+				self.later('item', function () { self.openItem(item); }, self.type === 'columns' ? 90 : 110);
+			});
+			root.addEventListener('mouseleave', function () { self._hoverItem = null; self.cancel('item'); });
+			root.addEventListener('click', function (e) {
+				var t = e.target.closest ? e.target : null;
+				if (!t) return;
+				var next = t.closest('.yem-nb__next'), back = t.closest('.yem-nb__back');
+				if (next && self.contains(next)) {
+					var it = next.closest('.yem-nb__item');
+					if (self.type === 'drill') self.drill(it, true);
+					else self.expand(it);
+					return;
+				}
+				if (back && self.contains(back)) { self.back(true); return; }
+				// touch / click mode: first tap on a parent item opens it
+				var a = t.closest('.yem-nb__item.has-children > .yem-nb__row > a.yem-link');
+				if (a && (self.type === 'cascade' || self.type === 'columns') && !self.hoverMode()) {
+					var li = a.parentNode.parentNode;
+					if (!li.classList.contains('is-open')) { e.preventDefault(); self.openItem(li); }
+				}
+			});
+			root.addEventListener('keydown', function (e) { self.onKey(e); });
+			root.addEventListener('focusout', function (e) {
+				if (self.openTop && e.relatedTarget && !self.openTop.contains(e.relatedTarget)) self.closeAll();
+			});
 
-		this._onDoc = function (e) { if (self.openTop && !root.contains(e.target)) self.closeAll(); };
+		});
+		this._onDoc = function (e) { if (self.openTop && !self.contains(e.target)) self.closeAll(); };
 		this._onEsc = function (e) {
-			if (e.key !== 'Escape' || !self.openTop || root.contains(e.target)) return;
+			if (e.key !== 'Escape' || !self.openTop || self.contains(e.target)) return;
 			self.closeAll();
 		};
 		document.addEventListener('keydown', this._onEsc);
@@ -731,18 +735,87 @@
 		later: function (k, fn, ms) { this.cancel(k); this.timers[k] = window.setTimeout(fn, ms); },
 		cancel: function (k) { window.clearTimeout(this.timers[k]); },
 
-		// In place of YOOtheme's own desktop menu
+		contains: function (el) {
+			return this.roots.some(function (r) { return r.contains(el); });
+		},
+
+		/*
+		 * Into the YOOtheme header, where its own menu goes: the position follows the
+		 * header layout of the YOOtheme customizer (or "Position in the header").
+		 * Split layouts (logo in the middle) share the items on both sides of the logo.
+		 */
 		place: function () {
-			var target = null;
-			if (this.opts.selector) { try { target = document.querySelector(this.opts.selector); } catch (e) { target = null; } }
-			if (!target) target = document.querySelector('.tm-header .uk-navbar-nav:not(.yem-nb__menu)');
-			if (target && target.parentNode) {
-				target.parentNode.insertBefore(this.root, target);
-				target.classList.add('yem-replaced');
-				return;
+			var o = this.opts, root = this.root;
+			var header = document.querySelector('.tm-header') || document.body;
+			var q = function (sel, ctx) { try { return (ctx || header).querySelector(sel); } catch (e) { return null; } };
+			var themeNavs = function (box) { return box ? Array.prototype.slice.call(box.querySelectorAll('.uk-navbar-nav:not(.yem-nb__menu)')) : []; };
+			var hide = function (list) { list.forEach(function (n) { n.classList.add('yem-replaced'); }); };
+			// into a box: where the theme menu was, otherwise after the logo (left) / before widgets (right)
+			var put = function (el, box, side) {
+				var navs = themeNavs(box);
+				if (navs.length) { navs[0].parentNode.insertBefore(el, navs[0]); hide(navs); }
+				else if (side === 'right') box.insertBefore(el, box.firstChild);
+				else box.appendChild(el);
+			};
+
+			if (o.selector) {
+				var t = q(o.selector) || q(o.selector, document);
+				if (t && t.parentNode) { t.parentNode.insertBefore(root, t); t.classList.add('yem-replaced'); return; }
 			}
-			var box = document.querySelector('.tm-header .uk-navbar-left, .tm-header .uk-navbar-center, .tm-header .uk-navbar-right');
-			if (box) box.appendChild(this.root);
+
+			var LAYOUTS = {
+				'horizontal-left': 'left', 'horizontal-center': 'center', 'horizontal-right': 'right',
+				'horizontal-justify': 'justify', 'horizontal-center-logo': 'split',
+				'stacked-center-a': 'center', 'stacked-center-b': 'center', 'stacked-center-c': 'center',
+				'stacked-center-split-a': 'split', 'stacked-center-split-b': 'split',
+				'stacked-left': 'left', 'stacked-justify': 'justify'
+			};
+			var pos = o.position && o.position !== 'auto' ? o.position : LAYOUTS[o.layout];
+			var navbar = q('.uk-navbar-container .uk-navbar') || q('.uk-navbar');
+			var anyTheme = themeNavs(header)[0];
+
+			if (pos === 'split') {
+				var l = q('.uk-navbar-center-left', navbar), r = q('.uk-navbar-center-right', navbar);
+				if (l && r) { this.split(l, r, put); return; }
+				pos = 'center';
+			}
+			if (pos === 'justify') {
+				root.classList.add('yem-nb--justify');
+				pos = q(':scope > .uk-navbar-right', navbar) ? 'right' : 'left';
+			}
+			if (pos) {
+				var box = q(':scope > .uk-navbar-' + pos, navbar) || q('.uk-navbar-' + pos, navbar);
+				if (!box && navbar) {
+					// the layout has no such box (e.g. "center" in a left layout): make one
+					box = document.createElement('div');
+					box.className = 'uk-navbar-' + pos;
+					if (pos === 'left') navbar.insertBefore(box, navbar.firstChild); else navbar.appendChild(box);
+				}
+				if (box) {
+					put(root, box, pos);
+					if (anyTheme && !anyTheme.classList.contains('yem-replaced')) anyTheme.classList.add('yem-replaced');
+					return;
+				}
+			}
+			if (anyTheme) { anyTheme.parentNode.insertBefore(root, anyTheme); anyTheme.classList.add('yem-replaced'); return; }
+			var any = q('.uk-navbar-right') || q('.uk-navbar-center') || q('.uk-navbar-left');
+			if (any) any.appendChild(root);
+		},
+
+		// a second wrapper takes the second half of the items, on the other side of the logo
+		split: function (left, right, put) {
+			var root2 = this.root.cloneNode(false);
+			root2.id = this.root.id + '-b';
+			var nav = this.root.querySelector('.yem-nb__nav'), ul = nav.querySelector('.yem-nb__menu');
+			var nav2 = nav.cloneNode(false), ul2 = ul.cloneNode(false);
+			nav2.appendChild(ul2);
+			root2.appendChild(nav2);
+			var items = Array.prototype.slice.call(ul.children);
+			items.slice(Math.ceil(items.length / 2)).forEach(function (li) { ul2.appendChild(li); });
+			put(this.root, left, 'left');
+			put(root2, right, 'right');
+			root2.yem = this;
+			this.roots.push(root2);
 		},
 
 		// where the words sit inside each top link: the line is drawn right under them

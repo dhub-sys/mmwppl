@@ -101,6 +101,11 @@
 - **Dropdown animation:** Glide, Fade, Slide, Curtain.
 - **Open dropdowns on:** hover ή click. Σε οθόνες αφής, το πρώτο tap ανοίγει το dropdown και το δεύτερο ακολουθεί το link.
 - **Replace YOOtheme's desktop menu:** το μενού μπαίνει στο header στη θέση του μενού του YOOtheme, που κρύβεται. Αρκεί να ενεργοποιήσεις το *Show on every page*· δεν χρειάζεται widget.
+- **Position in the header:** στο *Automatic* η θέση ακολουθεί το **Header → Layout** του YOOtheme customizer:
+  - Horizontal Left: μετά το logo. Horizontal Center: στο κέντρο. Horizontal Right: δεξιά.
+  - Justify: τα items μοιράζονται όλο το navbar.
+  - Horizontal Center Logo και Stacked Center Split: τα μισά items μπαίνουν αριστερά και τα μισά δεξιά από το logo.
+  - Μπορείς να ορίσεις και τη θέση χειροκίνητα (Left / Center / Right / Justify / Split) ή ένα ακριβές σημείο με CSS selector.
 - **Top-level items follow the YOOtheme navbar style:** τα κύρια items κρατούν γραμματοσειρά, χρώματα, ύψος και transparent / sticky από το YOOtheme.
 - **Top-level hover:** Flight (το αεροπλανάκι ως nav line, με παρκαρισμένο αεροπλανάκι στην ενότητα όπου βρίσκεσαι), underline ή το στυλ του θέματος.
 - **Item hover στα dropdowns:** η επιλογή *Hover effect* στο tab Animation (π.χ. Flight).

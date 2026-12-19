@@ -129,6 +129,30 @@ class YEM_Plugin {
 		}
 	}
 
+	/**
+	 * Desktop header layout chosen in the YOOtheme customizer (e.g. "horizontal-right"), or ''.
+	 */
+	public static function yootheme_header_layout() {
+		$layout = '';
+		if ( function_exists( 'YOOtheme\app' ) && class_exists( 'YOOtheme\Config' ) ) {
+			try {
+				$config = \YOOtheme\app( \YOOtheme\Config::class );
+				$layout = (string) $config->get( '~theme.header.layout', '' );
+			} catch ( \Throwable $e ) {
+				$layout = '';
+			}
+		}
+		if ( '' === $layout ) {
+			$raw  = get_theme_mod( 'config' );
+			$data = is_string( $raw ) ? json_decode( $raw, true ) : ( is_array( $raw ) ? $raw : null );
+			if ( is_array( $data ) && isset( $data['header']['layout'] ) ) {
+				$layout = (string) $data['header']['layout'];
+			}
+		}
+		$layout = sanitize_key( $layout );
+		return (string) apply_filters( 'elegant_menus_header_layout', $layout );
+	}
+
 	public static function is_yootheme() {
 		return class_exists( '\YOOtheme\Application', false ) || 'yootheme' === get_template();
 	}

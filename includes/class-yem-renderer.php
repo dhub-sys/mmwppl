@@ -201,6 +201,8 @@ class YEM_Renderer {
 		if ( $s['nav_replace'] && ! $args['preview'] ) {
 			$options['replace']  = true;
 			$options['selector'] = $s['nav_selector'];
+			$options['position'] = $s['nav_position'];
+			$options['layout']   = YEM_Plugin::yootheme_header_layout();
 		}
 
 		$label = $args['label'] ? $args['label'] : __( 'Main menu', 'elegant-menus' );
