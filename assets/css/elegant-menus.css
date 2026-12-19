@@ -1567,7 +1567,7 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	position: absolute;
 	top: calc(100% + var(--yem-nb-off, 8px));
 	inset-inline-start: calc(var(--yem-nb-pad) * -1);
-	z-index: var(--yem-z, 10000);
+	z-index: var(--yem-nb-ddz, var(--yem-z, 10000));
 	visibility: hidden;
 	opacity: 0;
 	pointer-events: none;
