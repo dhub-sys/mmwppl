@@ -112,7 +112,7 @@
   - **Extra left / right space of top-level items:** προσθέτει χώρο μέσα σε κάθε item, δεξιά και αριστερά. Αν τα items έχουν φόντο (tiles), φαρδαίνει και το φόντο. Το μενού δεν μετακινείται: οι λέξεις μένουν εκεί που τις βάζει το YOOtheme και μόνο το φόντο μεγαλώνει προς τα έξω.
   - **Space between top-level items:** κενό ανάμεσα στα items.
   - **Top-level flight: where the plane lands:** *Just after the word* (το αεροπλανάκι προσγειώνεται αμέσως μετά το λεκτικό) ή *At the end of the word*, ώστε να μένει μέσα στο item και να μην ακουμπά το επόμενο.
-- **Dropdown z-index** (tab Navbar & dropdowns): η σειρά στοίβαξης των submenus (default 10000). Αν κάποιο στοιχείο της σελίδας τα σκεπάζει, βάλε μεγαλύτερο νούμερο. Ισχύει μέσα στο header: αν σκεπάζεται όλο το header, ανέβασε το z-index του header στο YOOtheme.
+- **Dropdown z-index** (tab Navbar & dropdowns): η σειρά στοίβαξης των submenus (default 10000). Αν κάποιο στοιχείο της σελίδας τα σκεπάζει, βάλε μεγαλύτερο νούμερο. Όσο ένα dropdown είναι ανοιχτό, το plugin ανεβάζει προσωρινά και το z-index του header στην ίδια τιμή, ώστε τα dropdowns να βγαίνουν πάνω από sticky στοιχεία της σελίδας. Μόλις κλείσει, το header επιστρέφει στην τιμή του YOOtheme.
 - **Item hover στα dropdowns:** η επιλογή *Hover effect* στο tab Animation (π.χ. Flight).
 - **Κάρτα:** εικόνα από Content → Background image, κείμενο από Content → Footer content, κουμπί από Call-to-action text / link.
 - **Χρώματα:** από το tab Colours. Background (με opacity και blur για glass), Text, Hover, Active, Submenu text, Muted για περιγραφές και γραμμές.

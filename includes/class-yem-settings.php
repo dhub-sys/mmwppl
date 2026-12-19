@@ -480,7 +480,7 @@ class YEM_Settings {
 					'nav_dd_z'        => array(
 						'type'    => 'number',
 						'label'   => __( 'Dropdown z-index', 'elegant-menus' ),
-						'desc'    => __( 'Stacking order of the submenus (dropdowns). Raise it if page elements cover them. It works inside the header, so if the whole header sits under something, raise the header\'s z-index in YOOtheme.', 'elegant-menus' ),
+						'desc'    => __( 'Stacking order of the submenus (dropdowns). Raise it if page elements cover them. While a dropdown is open, the header is raised to the same value, so dropdowns also cover sticky page sections.', 'elegant-menus' ),
 						'min'     => 1,
 						'max'     => 2147483000,
 						'var'     => '--yem-nb-ddz',

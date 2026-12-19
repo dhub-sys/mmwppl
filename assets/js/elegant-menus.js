@@ -885,6 +885,7 @@
 			if (tg) tg.setAttribute('aria-expanded', 'true');
 			this.position();
 			if (this.type === 'drill') this.drillReset(li, false);
+			this.lift(true);
 			this.emit('elegantmenus:open');
 		},
 
@@ -909,7 +910,38 @@
 			this.closeTop(this.openTop);
 			this.openTop = null;
 			this.isOpen = false;
+			this.lift(false);
 			this.emit('elegantmenus:close');
+		},
+
+		// A z-index only counts inside its stacking context: the header (UIkit sticky,
+		// z-index 980) is one, so a page sticky stacked above the header would cover the
+		// dropdown whatever its own z-index. While a dropdown is open, the header's
+		// stacking contexts are raised to the dropdown z-index, then given back.
+		lift: function (on) {
+			var self = this;
+			window.clearTimeout(this._liftT);
+			if (!on) {
+				this._liftT = window.setTimeout(function () {
+					if (self.isOpen || !self._lifted) return;
+					self._lifted.forEach(function (x) { x.el.style.zIndex = x.z; });
+					self._lifted = null;
+				}, this.dur ? this.dur() + 60 : 500);
+				return;
+			}
+			if (this._lifted || !this.openTop) return;
+			var dd = this.openTop.querySelector(':scope > .yem-nb__dd');
+			var z = dd ? parseInt(getComputedStyle(dd).zIndex, 10) : 0;
+			if (!z) return;
+			var list = [];
+			for (var el = this.root.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+				var cs = getComputedStyle(el);
+				if (cs.position === 'static' || cs.zIndex === 'auto') continue;
+				if ((parseInt(cs.zIndex, 10) || 0) >= z) continue;
+				list.push({ el: el, z: el.style.zIndex });
+				el.style.zIndex = String(z);
+			}
+			this._lifted = list;
 		},
 
 		/* admin preview API */
