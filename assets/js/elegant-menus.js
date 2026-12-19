@@ -689,6 +689,13 @@
 			root.addEventListener('click', function (e) {
 				var t = e.target.closest ? e.target : null;
 				if (!t) return;
+				// the whole row acts as the item's link
+				var row = t.closest('.yem-nb__row');
+				if (row && self.contains(row) && !t.closest('a, button')) {
+					var link = row.querySelector(':scope > a.yem-link');
+					if (link) link.click();
+					return;
+				}
 				var next = t.closest('.yem-nb__next'), back = t.closest('.yem-nb__back');
 				if (next && self.contains(next)) {
 					var it = next.closest('.yem-nb__item');

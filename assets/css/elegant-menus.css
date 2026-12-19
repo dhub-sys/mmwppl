@@ -1878,29 +1878,6 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	letter-spacing: .14em;
 	text-transform: uppercase;
 }
-/* the flight path: a small plane waits at the edge of the open item, pointing at the next column */
-.yem-nbdd--columns .yem-nb__item.has-children > .yem-nb__row::after {
-	content: "";
-	position: absolute;
-	top: 50%;
-	inset-inline-start: calc(100% + 2px);
-	width: 16px;
-	height: calc(16px / var(--yem-plane-ratio, 3.333));
-	margin-top: calc(8px / var(--yem-plane-ratio, 3.333) * -1);
-	background: var(--yem-hover);
-	-webkit-mask: var(--yem-plane, url("../img/plane.svg")) center / contain no-repeat;
-	mask: var(--yem-plane, url("../img/plane.svg")) center / contain no-repeat;
-	opacity: 0;
-	transform: translate3d(calc(-14px * var(--dir)), 0, 0) rotate(var(--yem-plane-rot, 0deg)) scaleX(var(--dir));
-	transition: opacity .3s ease, transform .55s var(--yem-nb-ease);
-	pointer-events: none;
-}
-.yem-nbdd--columns .yem-nb__item.is-open > .yem-nb__row::after {
-	opacity: 1;
-	transform: translate3d(0, 0, 0) rotate(var(--yem-plane-rot, 0deg)) scaleX(var(--dir));
-}
-.yem-nbdd--columns .yem-nb__item.has-children > .yem-nb__row > .yem-nb__chev { transition: opacity .3s ease, color .3s ease; }
-.yem-nbdd--columns .yem-nb__item.is-open > .yem-nb__row > .yem-nb__chev { opacity: 0; }
 
 /* mega: level 2 headings, level 3 lists, level 4 expands in place */
 .yem-nb__mega {
@@ -1992,3 +1969,26 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 .yem-nb--justify .yem-nb__link { flex: 1 1 auto; justify-content: center; }
 .uk-navbar-left:has(> .yem-nb--justify),
 .uk-navbar-right:has(> .yem-nb--justify) { flex: 1 1 auto; }
+
+/* dropdowns: the whole row (not only the words) plays the item's hover effect */
+.yem-nb .yem-nb__row:hover > a.yem-link { color: var(--yem-hover); }
+.yem-hover--flight.yem-nb .yem-nb__row:hover > a.yem-link::before {
+	transform: scaleX(1);
+	transform-origin: var(--os, 0%) 50%;
+	animation: yem-flight-line var(--fly) both;
+}
+.yem-hover--flight.yem-nb .yem-nb__row:hover > a.yem-link::after {
+	opacity: 1;
+	animation: yem-flight-fly var(--fly) both, yem-flight-show .25s ease both, yem-flight-lift .5s ease .7s both;
+}
+.yem-hover--underline.yem-nb .yem-nb__row:hover > a.yem-link .yem-mask::after,
+.yem-hover--strike.yem-nb .yem-nb__row:hover > a.yem-link .yem-mask::after {
+	transform: scaleX(1);
+	transform-origin: var(--os, 0%) 50%;
+}
+.yem-hover--contrail.yem-nb .yem-nb__row:hover > a.yem-link .yem-mask::after { animation: yem-contrail 1.2s cubic-bezier(.65, 0, .35, 1) forwards; }
+.yem-hover--roll.yem-nb .yem-nb__row:hover > a.yem-link .yem-text { transform: translate3d(0, calc(-100% - .12em), 0); }
+.yem-hover--shift.yem-nb .yem-nb__row:hover > a.yem-link { transform: translate3d(calc(.5em * var(--dir)), 0, 0); }
+.yem-hover--shift.yem-nb .yem-nb__row:hover > a.yem-link::before { width: .4em; }
+.yem-nb .yem-nb__row { cursor: pointer; }
+.yem-nb .yem-nb__row:hover > .yem-nb__chev { color: var(--yem-hover); }
