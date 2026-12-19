@@ -826,7 +826,28 @@
 		},
 
 		// where the words sit inside each top link: the line is drawn right under them
+		// "extra left / right space": added to the item's own padding (read from the theme
+		// at this breakpoint), so the theme's inset dividers and backgrounds stay in place
+		pad: function () {
+			var root = this.root;
+			if (!root.classList.contains('yem-nb--ipad')) return;
+			var extra = parseFloat(getComputedStyle(root).getPropertyValue('--yem-nb-ipad')) || 0;
+			root.classList.add('yem-nb--ipadjs');
+			this.tops.forEach(function (li) {
+				var a = li._link;
+				if (!a) return;
+				a.style.removeProperty('padding-left');
+				a.style.removeProperty('padding-right');
+				if (!extra) return;
+				var cs = getComputedStyle(a);
+				var l = parseFloat(cs.paddingLeft) || 0, r = parseFloat(cs.paddingRight) || 0;
+				a.style.setProperty('padding-left', (l + extra) + 'px');
+				a.style.setProperty('padding-right', (r + extra) + 'px');
+			});
+		},
+
 		measure: function () {
+			this.pad();
 			var inside = this.root.classList.contains('yem-nb--planein');
 			var rtl = getComputedStyle(this.root).direction === 'rtl';
 			this.tops.forEach(function (li) {

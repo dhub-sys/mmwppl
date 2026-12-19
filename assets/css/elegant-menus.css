@@ -2005,9 +2005,10 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 }
 .yem-nb__list--multi > .yem-nb__colhead { grid-column: 1 / -1; grid-row: 1; }
 
-/* extra left / right space of top-level items: transparent borders widen the item
-   together with its own (theme) hover / active background */
-.yem-nb--ipad .yem-nb__menu > li > .yem-nb__link {
+/* extra left / right space of top-level items: the script adds it to the item's own
+   padding (so theme dividers drawn with inset shadows stay on the edge); without the
+   script, transparent borders widen the item and its hover / active background */
+.yem-nb--ipad:not(.yem-nb--ipadjs) .yem-nb__menu > li > .yem-nb__link {
 	border-left: var(--yem-nb-ipad, 0px) solid transparent;
 	border-right: var(--yem-nb-ipad, 0px) solid transparent;
 }
