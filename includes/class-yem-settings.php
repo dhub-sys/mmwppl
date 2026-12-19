@@ -419,6 +419,15 @@ class YEM_Settings {
 						'var'     => '--yem-nb-w',
 						'default' => 260,
 					),
+					'nav_col_rows'    => array(
+						'type'    => 'range',
+						'label'   => __( 'Flight plan columns: items per column', 'elegant-menus' ),
+						'desc'    => __( 'From the 2nd submenu on, a longer list is laid out in several balanced columns (e.g. 8 items with 6 = 2 columns of 4). 0 = always one column.', 'elegant-menus' ),
+						'min'     => 0,
+						'max'     => 20,
+						'default' => 6,
+						'show'    => array( 'nav_dropdown' => array( 'columns' ) ),
+					),
 					'nav_mega_width'  => array(
 						'type'    => 'range',
 						'label'   => __( 'Full-width dropdown: content width', 'elegant-menus' ),

@@ -283,7 +283,15 @@ class YEM_Renderer {
 		if ( empty( $tree[ $parent ] ) ) {
 			return '';
 		}
-		$html = '<ul class="yem-nb__list" data-level="' . (int) $level . '">';
+		$count = count( $tree[ $parent ] );
+		$multi = '';
+		if ( 'cols' === $mode && $level > 2 && $s['nav_col_rows'] > 0 && $count > $s['nav_col_rows'] ) {
+			// balanced: 8 items with 6 per column = 2 columns of 4
+			$cols  = (int) ceil( $count / $s['nav_col_rows'] );
+			$rows  = (int) ceil( $count / $cols );
+			$multi = ' yem-nb__list--multi" style="--cols:' . $cols . ';--rows:' . $rows;
+		}
+		$html = '<ul class="yem-nb__list' . $multi . '" data-level="' . (int) $level . '">';
 		$i    = 0;
 
 		if ( 'cols' === $mode && '' !== $parent_title ) {
