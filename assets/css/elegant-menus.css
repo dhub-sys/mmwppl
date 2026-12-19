@@ -2011,3 +2011,6 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	border-left: var(--yem-nb-ipad, 0px) solid transparent;
 	border-right: var(--yem-nb-ipad, 0px) solid transparent;
 }
+/* ...without moving the items: the outer edges of the menu are pulled back by
+   the same amount, so the words stay exactly where YOOtheme puts them */
+.yem-nb--ipad .yem-nb__menu { margin-inline: calc(var(--yem-nb-ipad, 0px) * -1); }

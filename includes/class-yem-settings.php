@@ -345,7 +345,7 @@ class YEM_Settings {
 					'nav_item_pad'    => array(
 						'type'    => 'range',
 						'label'   => __( 'Extra left / right space of top-level items', 'elegant-menus' ),
-						'desc'    => __( 'Added to the padding of each top-level item, also with the YOOtheme navbar style: the items (and their hover / active background) get wider, so there is room for the plane.', 'elegant-menus' ),
+						'desc'    => __( 'Added to the padding of each top-level item, also with the YOOtheme navbar style: the items (and their hover / active background) get wider, so there is room for the plane. The menu itself does not move.', 'elegant-menus' ),
 						'min'     => 0,
 						'max'     => 60,
 						'unit'    => 'px',

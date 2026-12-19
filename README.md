@@ -109,7 +109,7 @@
 - **Top-level items follow the YOOtheme navbar style:** τα κύρια items κρατούν γραμματοσειρά, χρώματα, ύψος και transparent / sticky από το YOOtheme.
 - **Top-level hover:** Flight (το αεροπλανάκι ως nav line, με παρκαρισμένο αεροπλανάκι στην ενότητα όπου βρίσκεσαι), underline ή το στυλ του θέματος.
 - **Κενό ανάμεσα στα κύρια items:** με το *Top-level items follow the YOOtheme navbar style* ενεργό, το κενό και το padding των items έρχονται από το YOOtheme customizer (**Style → Navbar**: *Item padding horizontal* και *Gap*). Από το plugin:
-  - **Extra left / right space of top-level items:** προσθέτει χώρο μέσα σε κάθε item, δεξιά και αριστερά. Αν τα items έχουν φόντο (tiles), φαρδαίνει και το φόντο.
+  - **Extra left / right space of top-level items:** προσθέτει χώρο μέσα σε κάθε item, δεξιά και αριστερά. Αν τα items έχουν φόντο (tiles), φαρδαίνει και το φόντο. Το μενού δεν μετακινείται: οι λέξεις μένουν εκεί που τις βάζει το YOOtheme και μόνο το φόντο μεγαλώνει προς τα έξω.
   - **Space between top-level items:** κενό ανάμεσα στα items.
   - **Top-level flight: where the plane lands:** *Just after the word* (το αεροπλανάκι προσγειώνεται αμέσως μετά το λεκτικό) ή *At the end of the word*, ώστε να μένει μέσα στο item και να μην ακουμπά το επόμενο.
 - **Item hover στα dropdowns:** η επιλογή *Hover effect* στο tab Animation (π.χ. Flight).
