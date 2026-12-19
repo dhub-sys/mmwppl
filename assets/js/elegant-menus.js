@@ -105,6 +105,8 @@
 
 		// "Open below the navbar": the panel starts under the header, the page burger closes it.
 		this.below = !!opts.below;
+		this.baseSide = this.panel.classList.contains('yem-layout--offcanvas-left') ? 'left'
+			: (this.panel.classList.contains('yem-layout--offcanvas-right') ? 'right' : '');
 
 		// "Inside the YOOtheme navbar": move the burger into the visible header.
 		this.navbarOpts = opts.navbar || null;
@@ -274,6 +276,26 @@
 
 		// Top edge for "open below the navbar": the bottom of the header that holds the
 		// burger, relative to the panel's containing block. 0 = not possible here.
+		// Right-to-left pages (Arabic, Hebrew…): the off-canvas opens on the side where
+		// the burger is, whether or not the theme mirrored its header.
+		applySide: function () {
+			if (!this.baseSide) return;
+			var side = this.baseSide;
+			if (window.getComputedStyle(this.panel).direction === 'rtl' && this.toggle.getClientRects().length) {
+				var t = this.toggle.getBoundingClientRect();
+				var box = this.preview && this.panel.offsetParent ? this.panel.offsetParent.getBoundingClientRect() : { left: 0, width: window.innerWidth };
+				side = (t.left + t.width / 2 - box.left) < box.width / 2 ? 'left' : 'right';
+			}
+			var cl = this.panel.classList;
+			if (cl.contains('yem-layout--offcanvas-' + side)) return;
+			// switch sides with transitions off, so nothing slides across while hidden
+			cl.add('is-resetting');
+			cl.toggle('yem-layout--offcanvas-left', side === 'left');
+			cl.toggle('yem-layout--offcanvas-right', side === 'right');
+			void this.panel.offsetWidth;
+			if (!this.isOpen) cl.remove('is-resetting');
+		},
+
 		releaseScroll: function () {
 			if (this._unsoft) { this._unsoft(); this._unsoft = null; }
 			if (this._hardLock) { unlockScroll(); this._hardLock = false; }
@@ -351,6 +373,7 @@
 			this.isOpen = true;
 			this.clearTimers();
 			this.resetSubs();
+			this.applySide();
 			this.applyBelow();
 			this.position();
 

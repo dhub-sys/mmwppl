@@ -93,12 +93,27 @@
 
 Ενεργό link (`aria-current="page"`, `.uk-active` ή `.is-active`): η γραμμή και το αεροπλανάκι μένουν μόνιμα.
 
+## Το αεροπλανάκι στο navbar του YOOtheme
+
+Στο **Elegant Menus → Settings** ενεργοποίησε το *Navbar flight hover*. Στο desktop navbar του YOOtheme (`.uk-navbar-nav`) το αεροπλανάκι σχεδιάζει τη γραμμή κάτω από το item, στη θέση του nav line του UIkit. Η γραμμή αντικαθιστά τυχόν nav line του θέματος.
+- **Current page:** στο ενεργό item (`uk-active`) η γραμμή μένει μόνιμα με το αεροπλανάκι παρκαρισμένο. Στο hover δεν ξαναπαίζει.
+- **Colour:** αν το αφήσεις κενό, παίρνει το χρώμα του link, οπότε ακολουθεί το navbar (transparent / sticky, light / dark).
+- **Space under the text:** απόσταση της γραμμής από τα γράμματα.
+
+Ένα μικρό inline script μετρά πού βρίσκεται το κείμενο μέσα στο link (το link έχει το ύψος του navbar), για να μπει η γραμμή ακριβώς κάτω από τις λέξεις. Το mobile header δεν επηρεάζεται.
+
 ## Weglot και άλλα plugins μετάφρασης
 
 Το plugin λειτουργεί με Weglot (auto translate), WPML και Polylang:
 - Όλα τα κείμενα που βλέπει ο χρήστης είναι κανονικό HTML κείμενο, οπότε το Weglot τα μεταφράζει: items, υπομενού, Back, CTA, footer. Το ίδιο ισχύει για το δεύτερο κείμενο του Text roll και για τα κρυφά labels των screen readers («Open menu» κ.λπ.).
 - Τα εσωτερικά links (π.χ. `/en/...`) τα ξαναγράφει το Weglot όπως σε κάθε άλλο μενού.
 - **Επιλογέας γλώσσας:** βάλε το `[weglot_switcher]` στο *Footer content in the menu* (tab Content & media). Επίσης, τα items περνούν από το φίλτρο `wp_nav_menu_objects`, όπως και στο κανονικό μενού του WordPress, οπότε plugins που προσθέτουν items στο μενού έχουν αποτέλεσμα και εδώ.
+- **Αραβικά / RTL:** όταν η σελίδα είναι RTL (`<html dir="rtl">`, όπως τη βγάζει το Weglot για τα αραβικά), όλα γυρίζουν αυτόματα, χωρίς ρυθμίσεις:
+  - Το αεροπλανάκι πετά από δεξιά προς αριστερά, καθρεφτισμένο, και η γραμμή σχεδιάζεται με την ίδια φορά. Αυτό ισχύει στο μενού, στο `yem-flight-link` και στο navbar.
+  - Το ίδιο ισχύει για τα underline, strike και contrail.
+  - Τα κείμενα στοιχίζονται δεξιά και τα εικονίδια υπομενού πάνε αριστερά.
+  - Αντιστρέφονται το drill-down (slide, chevrons, Back) και τα hover slide / shift.
+  - Ένα offcanvas ανοίγει από την πλευρά όπου βρίσκεται το burger. Σε RTL, το burger στα δεξιά του navbar βρίσκεται αριστερά, οπότε το offcanvas ανοίγει κι αυτό από τα αριστερά.
 - **Μακρύτερες μεταφράσεις:** αν τα αγγλικά ή γερμανικά βγαίνουν μεγαλύτερα, μείωσε λίγο το *Item size*. Οι λέξεις αναδιπλώνονται σωστά.
 
 ## JavaScript API
@@ -118,6 +133,7 @@ includes/class-yem-renderer.php   HTML από WordPress μενού (απεριό
 includes/class-yem-plugin.php     post type, assets, shortcode, φόρτωση YOOtheme module
 includes/class-yem-admin.php      meta boxes, live preview (AJAX), duplicate, στήλες λίστας
 includes/class-yem-widget.php     widget για τις θέσεις του YOOtheme
+includes/class-yem-navflight.php  Settings + αεροπλανάκι στο navbar του θέματος
 includes/yootheme/                YOOtheme Pro module + builder element
 assets/css|js/                    front-end και admin
 ```

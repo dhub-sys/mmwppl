@@ -4,7 +4,7 @@ Tags: menu, burger, off-canvas, yootheme, animation
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 License: GPLv2 or later
 
 Burger, fullscreen and drawer menus with multi-level submenus, elegant animation presets and full colour control. YOOtheme Pro element, widget and shortcode.
@@ -21,6 +21,13 @@ Burger, fullscreen and drawer menus with multi-level submenus, elegant animation
 * Accessible: focus trap, Esc, aria attributes, reduced-motion support
 
 == Changelog ==
+
+= 1.10.0 =
+* New Elegant Menus > Settings page with "Navbar flight hover": the Flight hover as the nav line of the theme's desktop navbar (YOOtheme / UIkit .uk-navbar-nav). It has an optional colour, space under the text, and a parked plane on the current item.
+* RTL support (e.g. Arabic via Weglot):
+  * The plane flies right to left, mirrored, in the menu, on yem-flight-link and in the navbar. Underline, strike and contrail follow.
+  * Text aligns to the start and submenu icons sit at the far end. Drill-down and slide / shift hovers are mirrored.
+  * An off-canvas opens on the side of its burger.
 
 = 1.9.0 =
 * New "yem-flight-link" class: the menu's Flight hover (plane drawing the underline) for any link or button on the site, e.g. a YOOtheme Button element (Advanced > Class). Active/current links keep the plane parked. CSS only, no script.
