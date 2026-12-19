@@ -4,7 +4,7 @@ Tags: menu, burger, off-canvas, yootheme, animation
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.11.3
+Stable tag: 1.11.4
 License: GPLv2 or later
 
 Burger, fullscreen and drawer menus with multi-level submenus, elegant animation presets and full colour control. YOOtheme Pro element, widget and shortcode.
@@ -21,6 +21,10 @@ Burger, fullscreen and drawer menus with multi-level submenus, elegant animation
 * Accessible: focus trap, Esc, aria attributes, reduced-motion support
 
 == Changelog ==
+
+= 1.11.4 =
+* Navbar menu: new setting "Extra left / right space of top-level items", which also widens tile-style item backgrounds.
+* Navbar menu: new setting "Top-level flight: where the plane lands". "At the end of the word" keeps the plane inside the item. Plane distances now ignore item borders.
 
 = 1.11.3 =
 * Flight plan columns: from the 2nd submenu on, long lists are laid out in several balanced columns. New setting "Items per column" (default 6, 0 = one column).

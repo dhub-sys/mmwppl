@@ -827,6 +827,8 @@
 
 		// where the words sit inside each top link: the line is drawn right under them
 		measure: function () {
+			var inside = this.root.classList.contains('yem-nb--planein');
+			var rtl = getComputedStyle(this.root).direction === 'rtl';
 			this.tops.forEach(function (li) {
 				var a = li._link, label = a && a.querySelector('.yem-nb__label');
 				if (!label) return;
@@ -834,9 +836,19 @@
 				r.selectNodeContents(label);
 				var t = r.getBoundingClientRect(), b = a.getBoundingClientRect();
 				if (!t.width || !b.width) return;
-				a.style.setProperty('--x0', (t.left - b.left).toFixed(1) + 'px');
-				a.style.setProperty('--x1', (b.right - t.right).toFixed(1) + 'px');
-				a.style.setProperty('--fb', (b.bottom - t.bottom).toFixed(1) + 'px');
+				// positions are relative to the padding box: leave the borders out
+				var cs = getComputedStyle(a);
+				var x0 = t.left - b.left - (parseFloat(cs.borderLeftWidth) || 0);
+				var x1 = b.right - t.right - (parseFloat(cs.borderRightWidth) || 0);
+				var fb = b.bottom - t.bottom - (parseFloat(cs.borderBottomWidth) || 0);
+				if (inside) {
+					// the line ends a plane-width early, so the plane lands at the end of the word
+					var room = (parseFloat(getComputedStyle(a, '::after').width) || 0) + 3;
+					if (rtl) x0 += room; else x1 += room;
+				}
+				a.style.setProperty('--x0', x0.toFixed(1) + 'px');
+				a.style.setProperty('--x1', x1.toFixed(1) + 'px');
+				a.style.setProperty('--fb', fb.toFixed(1) + 'px');
 			});
 		},
 

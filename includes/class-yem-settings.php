@@ -332,6 +332,26 @@ class YEM_Settings {
 						),
 						'default' => 'flight',
 					),
+					'nav_plane_fit'   => array(
+						'type'    => 'select',
+						'label'   => __( 'Top-level flight: where the plane lands', 'elegant-menus' ),
+						'options' => array(
+							'after'  => __( 'Just after the word (needs a little space beside it)', 'elegant-menus' ),
+							'inside' => __( 'At the end of the word (stays within the text, line a little shorter)', 'elegant-menus' ),
+						),
+						'default' => 'after',
+						'show'    => array( 'nav_hover' => array( 'flight' ) ),
+					),
+					'nav_item_pad'    => array(
+						'type'    => 'range',
+						'label'   => __( 'Extra left / right space of top-level items', 'elegant-menus' ),
+						'desc'    => __( 'Added to the padding of each top-level item, also with the YOOtheme navbar style: the items (and their hover / active background) get wider, so there is room for the plane.', 'elegant-menus' ),
+						'min'     => 0,
+						'max'     => 60,
+						'unit'    => 'px',
+						'var'     => '--yem-nb-ipad',
+						'default' => 0,
+					),
 					'nav_active_line' => array(
 						'type'    => 'checkbox',
 						'label'   => __( 'Keep the line under the current section (parked plane)', 'elegant-menus' ),
@@ -372,7 +392,7 @@ class YEM_Settings {
 					'nav_item_gap'    => array(
 						'type'    => 'range',
 						'label'   => __( 'Space between top-level items', 'elegant-menus' ),
-						'desc'    => __( 'When the YOOtheme navbar style is off.', 'elegant-menus' ),
+						'desc'    => __( 'When the YOOtheme navbar style is off (with it, YOOtheme sets the gap; use "Extra left / right space" above).', 'elegant-menus' ),
 						'min'     => 0,
 						'max'     => 80,
 						'unit'    => 'px',

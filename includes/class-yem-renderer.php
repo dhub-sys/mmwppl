@@ -173,6 +173,8 @@ class YEM_Renderer {
 			// the admin preview has no YOOtheme navbar to take the style from
 			$s['nav_theme_style'] && ! $args['preview'] ? 'yem-nb--theme' : 'yem-nb--own',
 			$s['nav_active_line'] ? 'yem-nb--activeline' : '',
+			'inside' === $s['nav_plane_fit'] ? 'yem-nb--planein' : '',
+			$s['nav_item_pad'] > 0 ? 'yem-nb--ipad' : '',
 			$s['nav_shadow'] ? 'yem-nb--shadow' : '',
 			$s['bg_opacity'] < 100 ? 'yem-glass' : 'yem-solid',
 			'' !== $s['flight_icon'] && 'original' === $s['flight_icon_color'] ? 'yem-plane--original' : 'yem-plane--tint',

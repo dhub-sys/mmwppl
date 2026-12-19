@@ -2004,3 +2004,10 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	width: auto;
 }
 .yem-nb__list--multi > .yem-nb__colhead { grid-column: 1 / -1; grid-row: 1; }
+
+/* extra left / right space of top-level items: transparent borders widen the item
+   together with its own (theme) hover / active background */
+.yem-nb--ipad .yem-nb__menu > li > .yem-nb__link {
+	border-left: var(--yem-nb-ipad, 0px) solid transparent;
+	border-right: var(--yem-nb-ipad, 0px) solid transparent;
+}
