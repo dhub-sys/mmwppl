@@ -27,6 +27,7 @@ class YEM_Navflight {
 			'navflight_color'  => '',
 			'navflight_active' => 1,
 			'navflight_gap'    => 6,
+			'navflight_style'  => 'plane',
 		);
 	}
 
@@ -45,9 +46,10 @@ class YEM_Navflight {
 	public static function body_class( $classes ) {
 		if ( self::enabled() ) {
 			$o         = self::get();
-			$classes[] = 'yem-navflight';
+			$base      = 'dimension' === $o['navflight_style'] ? 'yem-navdim' : 'yem-navflight';
+			$classes[] = $base;
 			if ( ! empty( $o['navflight_active'] ) ) {
-				$classes[] = 'yem-navflight--active';
+				$classes[] = $base . '--active';
 			}
 		}
 		return $classes;
@@ -62,7 +64,7 @@ class YEM_Navflight {
 		if ( '' !== $o['navflight_color'] ) {
 			$vars .= '--yem-navflight-color:' . $o['navflight_color'] . ';';
 		}
-		echo '<style id="yem-navflight-vars">.yem-navflight{' . esc_html( $vars ) . '}</style>' . "\n";
+		echo '<style id="yem-navflight-vars">.yem-navflight,.yem-navdim{' . esc_html( $vars ) . '}</style>' . "\n";
 	}
 
 	/**
@@ -76,7 +78,7 @@ class YEM_Navflight {
 		?>
 <script id="yem-navflight">
 (function () {
-	var SEL = '.yem-navflight .tm-header .uk-navbar-nav > li > a';
+	var SEL = ':is(.yem-navflight, .yem-navdim) .tm-header .uk-navbar-nav > li > a';
 	function measure(a) {
 		var r = document.createRange();
 		r.selectNodeContents(a);
@@ -144,6 +146,7 @@ class YEM_Navflight {
 			'navflight_color'  => $color ? $color : '',
 			'navflight_active' => empty( $in['navflight_active'] ) ? 0 : 1,
 			'navflight_gap'    => max( 0, min( 30, $gap ) ),
+			'navflight_style'  => isset( $in['navflight_style'] ) && 'dimension' === $in['navflight_style'] ? 'dimension' : 'plane',
 		);
 	}
 
@@ -154,7 +157,7 @@ class YEM_Navflight {
 			<h1><?php esc_html_e( 'Elegant Menus settings', 'elegant-menus' ); ?></h1>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'yem_options_group' ); ?>
-				<h2><?php esc_html_e( 'Flight hover on the theme navbar', 'elegant-menus' ); ?></h2>
+				<h2><?php esc_html_e( 'Hover line on the theme navbar', 'elegant-menus' ); ?></h2>
 				<p class="description"><?php esc_html_e( 'The menu\'s "Flight" hover (a small plane draws the underline) on the desktop navbar of YOOtheme / UIkit, as its nav line. Right-to-left languages (e.g. Arabic with Weglot) fly the other way.', 'elegant-menus' ); ?></p>
 				<table class="form-table" role="presentation">
 					<tr>
@@ -162,8 +165,17 @@ class YEM_Navflight {
 						<td><label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[navflight]" value="1" <?php checked( $o['navflight'], 1 ); ?>> <?php esc_html_e( 'Enable on the desktop navbar', 'elegant-menus' ); ?></label></td>
 					</tr>
 					<tr>
+						<th scope="row"><label for="yem-navflight-style"><?php esc_html_e( 'Line style', 'elegant-menus' ); ?></label></th>
+						<td>
+							<select id="yem-navflight-style" name="<?php echo esc_attr( self::OPTION ); ?>[navflight_style]">
+								<option value="plane" <?php selected( $o['navflight_style'], 'plane' ); ?>><?php esc_html_e( 'Flight – a small plane draws the line', 'elegant-menus' ); ?></option>
+								<option value="dimension" <?php selected( $o['navflight_style'], 'dimension' ); ?>><?php esc_html_e( 'Dimension – a drafting dimension line with end ticks', 'elegant-menus' ); ?></option>
+							</select>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><?php esc_html_e( 'Current page', 'elegant-menus' ); ?></th>
-						<td><label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[navflight_active]" value="1" <?php checked( $o['navflight_active'], 1 ); ?>> <?php esc_html_e( 'Keep the line with the parked plane under the active item', 'elegant-menus' ); ?></label></td>
+						<td><label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[navflight_active]" value="1" <?php checked( $o['navflight_active'], 1 ); ?>> <?php esc_html_e( 'Keep the line under the active item', 'elegant-menus' ); ?></label></td>
 					</tr>
 					<tr>
 						<th scope="row"><label for="yem-navflight-color"><?php esc_html_e( 'Colour', 'elegant-menus' ); ?></label></th>

@@ -178,6 +178,8 @@ class YEM_Renderer {
 			$s['nav_shadow'] ? 'yem-nb--shadow' : '',
 			$s['bg_opacity'] < 100 ? 'yem-glass' : 'yem-solid',
 			'' !== $s['flight_icon'] && 'original' === $s['flight_icon_color'] ? 'yem-plane--original' : 'yem-plane--tint',
+			'yem-pat--' . $s['bg_pattern'],
+			$s['draft_frame'] ? 'yem-draft' : '',
 		);
 		if ( $args['preview'] ) {
 			$classes[] = 'yem-nb--preview';

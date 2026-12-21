@@ -124,6 +124,7 @@ class YEM_Admin {
 		<?php
 		$groups = array(
 			'aviation' => __( 'Aviation – for flight schools & pilot academies', 'elegant-menus' ),
+			'architecture' => __( 'Architecture & engineering – for architects, engineering & construction offices', 'elegant-menus' ),
 			'general'  => __( 'General', 'elegant-menus' ),
 		);
 		?>

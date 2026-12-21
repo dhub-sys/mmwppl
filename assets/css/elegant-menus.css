@@ -2015,3 +2015,204 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 /* ...without moving the items: the outer edges of the menu are pulled back by
    the same amount, so the words stay exactly where YOOtheme puts them */
 .yem-nb--ipad .yem-nb__menu { margin-inline: calc(var(--yem-nb-ipad, 0px) * -1); }
+
+/* =====================================================================
+   Architecture & engineering: drafting pattern, drafting frame and the
+   dimension-line hover (a line with an end tick on both sides).
+   ===================================================================== */
+@property --yem-fp { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+@property --yem-fd { syntax: "<length>"; inherits: false; initial-value: 3px; }
+
+/* ---- background pattern (panel: .yem-bg::before, dropdowns: extra background layers) */
+:is(.yem, .yem-nb) {
+	--yem-pc: color-mix(in srgb, var(--yem-line, #8b8478) calc(var(--yem-pat-o, .35) * 100%), transparent);
+	--yem-pc2: color-mix(in srgb, var(--yem-line, #8b8478) calc(var(--yem-pat-o, .35) * 45%), transparent);
+}
+.yem-pat--grid {
+	--yem-pattern:
+		linear-gradient(var(--yem-pc) 1px, transparent 1px) 0 0 / 32px 32px,
+		linear-gradient(90deg, var(--yem-pc) 1px, transparent 1px) 0 0 / 32px 32px;
+}
+.yem-pat--blueprint {
+	--yem-pattern:
+		linear-gradient(var(--yem-pc) 1px, transparent 1px) -1px -1px / 120px 120px,
+		linear-gradient(90deg, var(--yem-pc) 1px, transparent 1px) -1px -1px / 120px 120px,
+		linear-gradient(var(--yem-pc2) 1px, transparent 1px) -1px -1px / 24px 24px,
+		linear-gradient(90deg, var(--yem-pc2) 1px, transparent 1px) -1px -1px / 24px 24px;
+}
+.yem-pat--dots {
+	--yem-pattern: radial-gradient(circle, var(--yem-pc) 1.1px, transparent 1.7px) 0 0 / 22px 22px;
+}
+.yem-pat--hatch {
+	--yem-pattern: repeating-linear-gradient(45deg, var(--yem-pc) 0 1px, transparent 1px 12px);
+}
+.yem-panel:not(.yem-pat--none) .yem-bg::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	background: var(--yem-pattern);
+	-webkit-mask-image: radial-gradient(140% 110% at 75% 20%, #000 35%, transparent 100%);
+	mask-image: radial-gradient(140% 110% at 75% 20%, #000 35%, transparent 100%);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity calc(var(--yem-dur) * .3) ease 0s;
+}
+.yem-panel.is-open:not(.yem-pat--none) .yem-bg::before {
+	opacity: 1;
+	transition: opacity calc(var(--yem-dur) * 1.2) var(--yem-ease-out) calc(var(--yem-dur) * .8);
+}
+.yem-nb:not(.yem-pat--none):not(.yem-nbdd--cascade) .yem-nb__dd,
+.yem-nb.yem-nbdd--cascade:not(.yem-pat--none) .yem-nb__list {
+	background: var(--yem-pattern), var(--yem-bg-image, none) var(--yem-bg);
+}
+
+/* ---- drafting frame: lines that run past the corners, a dot where they cross */
+.yem-draft {
+	--yem-fi: 20px;               /* frame distance from the edge */
+	--yem-fo: 12px;               /* how far the lines run past the corners */
+}
+.yem-draft .yem-bg::after,
+.yem-nb.yem-draft:not(.yem-nbdd--cascade) .yem-nb__dd::after {
+	--c: var(--yem-line, #8b8478);
+	--d: var(--yem-hover);
+	--o: var(--yem-fo);
+	content: "";
+	position: absolute;
+	inset: calc(var(--yem-fi) - var(--yem-fo));
+	z-index: 1;
+	pointer-events: none;
+	background:
+		radial-gradient(circle, var(--d) var(--yem-fd), transparent calc(var(--yem-fd) + .7px)) left calc(var(--o) - 6px) top calc(var(--o) - 6px) / 13px 13px no-repeat,
+		radial-gradient(circle, var(--d) var(--yem-fd), transparent calc(var(--yem-fd) + .7px)) right calc(var(--o) - 6px) top calc(var(--o) - 6px) / 13px 13px no-repeat,
+		radial-gradient(circle, var(--d) var(--yem-fd), transparent calc(var(--yem-fd) + .7px)) left calc(var(--o) - 6px) bottom calc(var(--o) - 6px) / 13px 13px no-repeat,
+		radial-gradient(circle, var(--d) var(--yem-fd), transparent calc(var(--yem-fd) + .7px)) right calc(var(--o) - 6px) bottom calc(var(--o) - 6px) / 13px 13px no-repeat,
+		linear-gradient(var(--c), var(--c)) left 0 top var(--o) / var(--yem-fp) 1px no-repeat,
+		linear-gradient(var(--c), var(--c)) right 0 bottom var(--o) / var(--yem-fp) 1px no-repeat,
+		linear-gradient(var(--c), var(--c)) left var(--o) bottom 0 / 1px var(--yem-fp) no-repeat,
+		linear-gradient(var(--c), var(--c)) right var(--o) top 0 / 1px var(--yem-fp) no-repeat;
+}
+/* keep the menu clear of the frame */
+.yem-draft:not(.yem-padx) .yem-content { padding-inline: clamp(calc(var(--yem-fi) + 28px), 8cqi, 140px); }
+.yem-draft.yem-layout--modal:not(.yem-padx) .yem-content,
+.yem-draft.yem-layout--offcanvas-right:not(.yem-padx) .yem-content,
+.yem-draft.yem-layout--offcanvas-left:not(.yem-padx) .yem-content { padding-inline: clamp(calc(var(--yem-fi) + 28px), 6cqi, 64px); }
+@media (max-width: 640px) {
+	.yem-draft:not(.yem-nb) { --yem-fi: 12px; --yem-fo: 8px; }
+}
+/* off-canvas / modal: drawn in once the surface is in place */
+.yem-draft .yem-bg::after {
+	--yem-fp: 0%;
+	--yem-fd: 0px;
+	opacity: 0;
+	transition: opacity calc(var(--yem-dur) * .25) ease 0s, --yem-fp 0s linear calc(var(--yem-dur) * .3), --yem-fd 0s linear calc(var(--yem-dur) * .3);
+}
+.yem-draft.is-open .yem-bg::after {
+	--yem-fp: 100%;
+	--yem-fd: 3px;
+	opacity: 1;
+	transition:
+		opacity .2s ease calc(var(--yem-dur) * .7),
+		--yem-fp 1.1s cubic-bezier(.65, 0, .35, 1) calc(var(--yem-dur) * .7),
+		--yem-fd .45s cubic-bezier(.34, 1.56, .64, 1) calc(var(--yem-dur) * .7 + 1s);
+}
+/* navbar dropdowns: smaller frame, drawn as the dropdown opens */
+.yem-nb.yem-draft { --yem-fi: 10px; --yem-fo: 8px; }
+.yem-nb.yem-draft:not(.yem-nbdd--cascade) .yem-nb__dd::after {
+	--yem-fp: 0%;
+	--yem-fd: 0px;
+	transition: --yem-fp 0s linear var(--yem-nb-dur), --yem-fd 0s linear var(--yem-nb-dur);
+}
+.yem-nb.yem-draft:not(.yem-nbdd--cascade) .yem-nb__top.is-open > .yem-nb__dd::after {
+	--yem-fp: 100%;
+	--yem-fd: 2.5px;
+	transition:
+		--yem-fp .8s cubic-bezier(.65, 0, .35, 1) calc(var(--yem-nb-dur) * .3),
+		--yem-fd .4s cubic-bezier(.34, 1.56, .64, 1) calc(var(--yem-nb-dur) * .3 + .7s);
+}
+
+/* ---- dimension line: line with an end tick on both sides, drawn from the start */
+.yem-hover--dimension a.yem-link,
+.yem-nbhover--dimension .yem-nb__menu > li > a,
+.yem-navdim .tm-header .uk-navbar-nav:not(.yem-nb__menu) > li > a,
+a.yem-dim-link,
+.yem-dim-link > a,
+.yem-dim-link .el-content {
+	--dc: var(--yem-dim-color, var(--yem-hover, currentColor));
+	--dh: 9px;
+	--dclip: inset(0 100% 0 0);
+	--dline:
+		linear-gradient(var(--dc), var(--dc)) 0 50% / 100% 1px no-repeat,
+		linear-gradient(var(--dc), var(--dc)) 0 0 / 1px 100% no-repeat,
+		linear-gradient(var(--dc), var(--dc)) 100% 0 / 1px 100% no-repeat;
+	position: relative;
+}
+:is(.yem-hover--dimension a.yem-link, .yem-nbhover--dimension .yem-nb__menu > li > a, .yem-navdim .tm-header .uk-navbar-nav:not(.yem-nb__menu) > li > a, a.yem-dim-link, .yem-dim-link > a, .yem-dim-link .el-content):dir(rtl) { --dclip: inset(0 0 0 100%); }
+.yem-hover--dimension a.yem-link::before,
+.yem-nbhover--dimension .yem-nb__menu > li > a::before,
+.yem-navdim .tm-header .uk-navbar-nav:not(.yem-nb__menu) > li > a::before,
+a.yem-dim-link::before,
+.yem-dim-link > a::before,
+.yem-dim-link .el-content::before {
+	content: "";
+	position: absolute;
+	display: block;
+	top: auto;
+	width: auto;
+	height: var(--dh);
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	visibility: visible;
+	opacity: 1;
+	transform: none;
+	background: var(--dline);
+	clip-path: var(--dclip);
+	transition: clip-path .7s cubic-bezier(.65, 0, .35, 1);
+	pointer-events: none;
+}
+/* burger panel */
+.yem-hover--dimension a.yem-link::before { inset-inline: 0; bottom: calc(-.18em - var(--dh) / 2); }
+/* numbered items: the line starts at the word, not under the number */
+.yem-hover--dimension a.yem-link > .yem-num { flex: 0 0 auto; width: 1.7em; }
+.yem-hover--dimension a.yem-link:has(> .yem-num)::before { inset-inline-start: calc(max(11px, .26em) * 1.7 + .45em); }
+.yem-hover--dimension .yem-list:not([data-level="0"]) a.yem-link { --dh: 7px; }
+.yem-hover--dimension a.yem-link:hover::before,
+.yem-hover--dimension a.yem-link:focus-visible::before,
+.yem-hover--dimension .yem-row:has(> .yem-sub-toggle:hover) > a.yem-link::before { clip-path: inset(-1px); }
+/* the current page keeps its dimension line, drawn in after its text */
+.yem-hover--dimension .is-active-item > .yem-row > a.yem-link::before {
+	--dc: var(--yem-active);
+	transition-delay: 0s;
+}
+.yem-hover--dimension.is-open .is-active-item > .yem-row > a.yem-link::before {
+	clip-path: inset(-1px);
+	transition-delay: calc(var(--yem-dur) * .9 + var(--i, 0) * var(--yem-stagger));
+}
+/* navbar module and YOOtheme's own navbar (System / Settings: "Navbar line" = Dimension) */
+:is(.yem-nbhover--dimension .yem-nb__menu, .yem-navdim .tm-header .uk-navbar-nav:not(.yem-nb__menu)) > li > a::before {
+	left: var(--x0, 0px);
+	right: var(--x1, 0px);
+	bottom: calc(var(--fb, 30%) - var(--yem-navflight-gap, 6px) - var(--dh) / 2);
+}
+.yem-navdim .tm-header .uk-navbar-nav:not(.yem-nb__menu) > li > a { --dc: var(--yem-navflight-color, currentColor); }
+:is(.yem-nbhover--dimension .yem-nb__menu, .yem-navdim .tm-header .uk-navbar-nav:not(.yem-nb__menu)) > li:hover > a::before,
+:is(.yem-nbhover--dimension .yem-nb__menu, .yem-navdim .tm-header .uk-navbar-nav:not(.yem-nb__menu)) > li > a:focus-visible::before,
+.yem-nbhover--dimension .yem-nb__menu > li.is-open > a::before,
+:is(.yem-nb--activeline.yem-nbhover--dimension .yem-nb__menu, .yem-navdim--active .tm-header .uk-navbar-nav:not(.yem-nb__menu)) > li.uk-active > a::before {
+	clip-path: inset(-1px);
+}
+/* links and buttons anywhere: class "yem-dim-link" (on the link, or on a YOOtheme element) */
+:is(a.yem-dim-link, .yem-dim-link > a, .yem-dim-link .el-content)::before { left: 0; right: 0; bottom: calc(-.3em - var(--dh) / 2); }
+:is(a.yem-dim-link, .yem-dim-link > a, .yem-dim-link .el-content) { --dc: var(--yem-dim-color, currentColor); }
+a.yem-dim-link:hover::before,
+a.yem-dim-link:focus-visible::before,
+.yem-dim-link > a:hover::before,
+.yem-dim-link > a:focus-visible::before,
+.yem-dim-link .el-content:hover::before,
+.yem-dim-link .el-content:focus-visible::before { clip-path: inset(-1px); }
+.uk-button:is(.yem-dim-link)::before, .yem-dim-link .uk-button::before { left: var(--yem-dim-inset, 1.2em); right: var(--yem-dim-inset, 1.2em); bottom: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+	:is(.yem-hover--dimension a.yem-link, .yem-nbhover--dimension .yem-nb__menu > li > a, .yem-navdim .tm-header .uk-navbar-nav > li > a, a.yem-dim-link, .yem-dim-link > a, .yem-dim-link .el-content)::before { transition-duration: .01s; }
+}

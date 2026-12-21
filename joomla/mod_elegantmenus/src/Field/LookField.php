@@ -23,7 +23,19 @@ class LookField extends FormField
         $looks    = [];
         $options  = '<option value="">' . htmlspecialchars('– Choose a look –') . '</option>';
 
+        $groupLabels = [
+            'architecture' => 'Architecture & engineering',
+            'aviation'     => 'Aviation',
+            'general'      => 'General',
+        ];
+        $grouped = [];
         foreach (\YEM_Settings::style_presets() as $key => $preset) {
+            $grouped[$preset['group'] ?? 'general'][$key] = $preset;
+        }
+        $optgroups = [];
+
+        foreach (array_keys($groupLabels) as $group) {
+          foreach ($grouped[$group] ?? [] as $key => $preset) {
             $values = [];
             foreach (\YEM_Settings::style_keys() as $k) {
                 if (array_key_exists($k, $defaults)) {
@@ -32,7 +44,11 @@ class LookField extends FormField
             }
             $looks[$key] = $values;
             $label       = $preset['label'] . (!empty($preset['note']) ? ' – ' . $preset['note'] : '');
-            $options    .= '<option value="' . htmlspecialchars($key) . '">' . htmlspecialchars($label) . '</option>';
+            $optgroups[$group] = ($optgroups[$group] ?? '') . '<option value="' . htmlspecialchars($key) . '">' . htmlspecialchars($label) . '</option>';
+          }
+        }
+        foreach ($optgroups as $group => $html) {
+            $options .= '<optgroup label="' . htmlspecialchars($groupLabels[$group]) . '">' . $html . '</optgroup>';
         }
 
         $id   = $this->id;

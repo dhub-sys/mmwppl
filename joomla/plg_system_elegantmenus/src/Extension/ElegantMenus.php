@@ -66,7 +66,7 @@ final class ElegantMenus extends CMSPlugin implements SubscriberInterface
         if (preg_match('/^#([A-Fa-f0-9]{3}){1,2}$/', $color)) {
             $vars .= '--yem-navflight-color:' . $color . ';';
         }
-        $wa->addInlineStyle('.yem-navflight{' . $vars . '}', ['name' => 'yem-navflight-vars']);
+        $wa->addInlineStyle('.yem-navflight,.yem-navdim{' . $vars . '}', ['name' => 'yem-navflight-vars']);
         $wa->addInlineScript($this->measureScript(), ['name' => 'yem-navflight'], [], []);
     }
 
@@ -79,7 +79,8 @@ final class ElegantMenus extends CMSPlugin implements SubscriberInterface
 
         $app     = $this->getApplication();
         $body    = $app->getBody();
-        $classes = 'yem-navflight' . ($this->params->get('navflight_active', 1) ? ' yem-navflight--active' : '');
+        $base    = $this->params->get('navflight_style', 'plane') === 'dimension' ? 'yem-navdim' : 'yem-navflight';
+        $classes = $base . ($this->params->get('navflight_active', 1) ? ' ' . $base . '--active' : '');
 
         $new = preg_replace_callback(
             '/<body\b([^>]*)>/i',
@@ -109,7 +110,7 @@ final class ElegantMenus extends CMSPlugin implements SubscriberInterface
     {
         return <<<'JS'
 document.addEventListener('DOMContentLoaded', function () {
-	var SEL = '.yem-navflight .tm-header .uk-navbar-nav > li > a';
+	var SEL = ':is(.yem-navflight, .yem-navdim) .tm-header .uk-navbar-nav > li > a';
 	function measure(a) {
 		var r = document.createRange();
 		r.selectNodeContents(a);

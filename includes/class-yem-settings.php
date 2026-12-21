@@ -327,6 +327,7 @@ class YEM_Settings {
 						'label'   => __( 'Top-level hover', 'elegant-menus' ),
 						'options' => array(
 							'flight'    => __( 'Flight – the plane draws the nav line', 'elegant-menus' ),
+							'dimension' => __( 'Dimension – a drafting dimension line with end ticks', 'elegant-menus' ),
 							'underline' => __( 'Drawn underline', 'elegant-menus' ),
 							'theme'     => __( 'Theme default', 'elegant-menus' ),
 						),
@@ -598,6 +599,7 @@ class YEM_Settings {
 						'options' => array(
 							'roll'      => __( 'Text roll', 'elegant-menus' ),
 							'flight'    => __( 'Flight – a small plane draws the underline', 'elegant-menus' ),
+							'dimension' => __( 'Dimension – a drafting dimension line with end ticks', 'elegant-menus' ),
 							'contrail'  => __( 'Contrail – a line sweeps through', 'elegant-menus' ),
 							'underline' => __( 'Drawn underline', 'elegant-menus' ),
 							'strike'    => __( 'Strike-through line', 'elegant-menus' ),
@@ -825,6 +827,41 @@ class YEM_Settings {
 						),
 						'default' => 'radial',
 						'show'    => array( 'menu_type' => array( 'burger' ) ),
+					),
+					'bg_pattern'        => array(
+						'type'    => 'select',
+						'label'   => __( 'Background pattern', 'elegant-menus' ),
+						'desc'    => __( 'A fine drafting pattern over the background of the panel and the dropdowns, fading towards the edges.', 'elegant-menus' ),
+						'options' => array(
+							'none'      => __( 'None', 'elegant-menus' ),
+							'grid'      => __( 'Grid – drafting paper', 'elegant-menus' ),
+							'blueprint' => __( 'Blueprint – fine grid with major lines', 'elegant-menus' ),
+							'dots'      => __( 'Dot grid', 'elegant-menus' ),
+							'hatch'     => __( 'Hatch – section cut', 'elegant-menus' ),
+						),
+						'default' => 'none',
+					),
+					'pattern_opacity'   => array(
+						'type'    => 'range',
+						'label'   => __( 'Pattern strength', 'elegant-menus' ),
+						'min'     => 5,
+						'max'     => 100,
+						'unit'    => '%',
+						'default' => 35,
+						'show'    => array( 'bg_pattern' => array( 'grid', 'blueprint', 'dots', 'hatch' ) ),
+					),
+					'draft_frame'       => array(
+						'type'    => 'checkbox',
+						'label'   => __( 'Drafting frame', 'elegant-menus' ),
+						'desc'    => __( 'Fine construction lines that run past the corners, with a dot where they cross. They draw themselves in when the panel or dropdown opens.', 'elegant-menus' ),
+						'default' => 0,
+					),
+					'line_color'        => array(
+						'type'    => 'color',
+						'label'   => __( 'Drafting lines (frame, pattern)', 'elegant-menus' ),
+						'desc'    => __( 'The corner dots of the frame use the Hover colour.', 'elegant-menus' ),
+						'var'     => '--yem-line',
+						'default' => '#8b8478',
 					),
 					'bg_opacity'        => array(
 						'type'    => 'range',
@@ -1167,6 +1204,60 @@ class YEM_Settings {
 					'submenu_mode' => 'accordion', 'indicator' => 'plus',
 				),
 			),
+			/* ------------------------------------- architecture & engineering */
+			'drafting'  => array(
+				'group'  => 'architecture',
+				'label'  => 'Drafting Table',
+				'note'   => 'Paper white, fine grid, drafting frame with bronze dots, dimension-line hover',
+				'swatch' => array( '#f7f6f2', '#a39074', '#2a313b' ),
+				'values' => $c( '#f7f6f2', '#ecebe6', '#a39074', '#2a313b', '#8c7556', '#4a525d', '#9a958c', '#2a313b', '#2a313b' ) + array(
+					'line_color' => '#c9c5bc', 'item_spacing' => 14, 'bg_pattern' => 'blueprint', 'pattern_opacity' => 55, 'draft_frame' => 1,
+					'gradient' => 'none', 'layout' => 'offcanvas-right', 'panel_width' => 540, 'animation' => 'slide',
+					'item_animation' => 'mask', 'hover_effect' => 'dimension', 'nav_hover' => 'dimension', 'nav_dd_radius' => 0,
+					'easing' => 'glide', 'duration' => 1000, 'font_weight' => '500', 'letter_spacing' => -1,
+					'font_size' => 38, 'font_size_mobile' => 28, 'sub_font_size' => 21, 'numbering' => 1, 'indicator' => 'plus',
+					'scrim_color' => '#2a313b', 'scrim_opacity' => 25, 'backdrop_blur' => 4,
+				),
+			),
+			'graphite'  => array(
+				'group'  => 'architecture',
+				'label'  => 'Graphite Studio',
+				'note'   => 'Graphite grey with bronze, grid and drafting frame',
+				'swatch' => array( '#45484d', '#c9b48f', '#f3f2ef' ),
+				'values' => $c( '#45484d', '#36393d', '#a39074', '#f3f2ef', '#c9b48f', '#d5d3ce', '#9b9a96', '#ffffff', '#f3f2ef' ) + array(
+					'line_color' => '#8a8d92', 'item_spacing' => 14, 'bg_pattern' => 'grid', 'pattern_opacity' => 30, 'draft_frame' => 1,
+					'gradient' => 'linear', 'layout' => 'offcanvas-right', 'panel_width' => 540, 'animation' => 'layers',
+					'item_animation' => 'mask', 'hover_effect' => 'dimension', 'nav_hover' => 'dimension', 'nav_dd_radius' => 0,
+					'easing' => 'glide', 'duration' => 1100, 'font_weight' => '500', 'letter_spacing' => -1,
+					'font_size' => 36, 'font_size_mobile' => 28, 'sub_font_size' => 20, 'numbering' => 1, 'indicator' => 'plus',
+				),
+			),
+			'blueprint' => array(
+				'group'  => 'architecture',
+				'label'  => 'Blueprint',
+				'note'   => 'Blueprint blue, technical monospace, horizon reveal',
+				'swatch' => array( '#0e2f55', '#9fd0ff', '#eef5fd' ),
+				'values' => $c( '#0e2f55', '#164071', '#7fb2e5', '#eef5fd', '#9fd0ff', '#c4d8ee', '#7d9cc0', '#0e2f55', '#eef5fd' ) + array(
+					'line_color' => '#9cc3e6', 'item_spacing' => 14, 'bg_pattern' => 'blueprint', 'pattern_opacity' => 28, 'draft_frame' => 1,
+					'gradient' => 'radial', 'layout' => 'fullscreen', 'animation' => 'horizon', 'item_animation' => 'fade-up',
+					'hover_effect' => 'dimension', 'nav_hover' => 'dimension', 'nav_dd_radius' => 0, 'easing' => 'silk', 'duration' => 1200,
+					'font_family' => '"IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace', 'font_weight' => '400',
+					'text_transform' => 'uppercase', 'letter_spacing' => 4, 'font_size' => 34, 'font_size_mobile' => 24,
+					'sub_font_size' => 18, 'numbering' => 1, 'line_height' => 130,
+				),
+			),
+			'concrete'  => array(
+				'group'  => 'architecture',
+				'label'  => 'Raw Concrete',
+				'note'   => 'Concrete grey, section hatch, safety-orange accent',
+				'swatch' => array( '#d6d5d1', '#e2572b', '#1c1e21' ),
+				'values' => $c( '#d6d5d1', '#bdbbb5', '#e2572b', '#1c1e21', '#d14a1f', '#34373b', '#77746e', '#1c1e21', '#1c1e21' ) + array(
+					'line_color' => '#8f8c86', 'item_spacing' => 14, 'bg_pattern' => 'hatch', 'pattern_opacity' => 22, 'draft_frame' => 0,
+					'gradient' => 'none', 'animation' => 'split', 'item_animation' => 'slide', 'hover_effect' => 'dimension',
+					'nav_hover' => 'dimension', 'nav_dd_radius' => 0, 'easing' => 'expo', 'font_weight' => '700',
+					'text_transform' => 'uppercase', 'letter_spacing' => -2, 'font_size' => 54, 'numbering' => 1,
+				),
+			),
 			/* ----------------------------------------------------- general */
 			'noir'      => array(
 				'label'  => 'Noir & Gold',
@@ -1262,7 +1353,7 @@ class YEM_Settings {
 				$keys = array_merge( $keys, array_keys( $group['fields'] ) );
 			}
 		}
-		return array_values( array_unique( array_merge( $keys, array( 'layout', 'offcanvas_floating', 'panel_width', 'panel_width_unit', 'panel_width_pct', 'valign', 'numbering', 'submenu_mode', 'indicator', 'burger_style', 'burger_shape', 'bg_image_blend' ) ) ) );
+		return array_values( array_unique( array_merge( $keys, array( 'layout', 'offcanvas_floating', 'panel_width', 'panel_width_unit', 'panel_width_pct', 'valign', 'numbering', 'submenu_mode', 'indicator', 'burger_style', 'burger_shape', 'bg_image_blend', 'nav_hover', 'nav_dd_radius' ) ) ) );
 	}
 
 	/**
@@ -1393,6 +1484,8 @@ class YEM_Settings {
 			$s['offcanvas_floating'] && 0 === strpos( $s['layout'], 'offcanvas' ) ? 'yem-floating' : 'yem-flush',
 			'' !== $s['bg_image'] ? 'yem-has-image' : 'yem-no-image',
 			'' !== $s['flight_icon'] && 'original' === $s['flight_icon_color'] ? 'yem-plane--original' : 'yem-plane--tint',
+			'yem-pat--' . $s['bg_pattern'],
+			$s['draft_frame'] ? 'yem-draft' : '',
 		);
 	}
 
@@ -1446,6 +1539,7 @@ class YEM_Settings {
 			'--yem-img-blend' => $s['bg_image_blend'],
 			'--yem-plane-rot' => (int) $s['flight_icon_rotate'] . 'deg',
 			'--yem-plane-scale' => (string) ( $s['flight_icon_size'] / 100 ),
+			'--yem-pat-o'    => (string) ( $s['pattern_opacity'] / 100 ),
 		);
 		if ( '' !== $s['flight_icon'] ) {
 			$vars['--yem-plane']       = 'url("data:image/svg+xml;base64,' . base64_encode( $s['flight_icon'] ) . '")'; // phpcs:ignore
