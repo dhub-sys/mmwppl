@@ -480,6 +480,12 @@ class YEM_Settings {
 						'var'     => '--yem-nb-r',
 						'default' => 12,
 					),
+					'nav_line_color'  => array(
+						'type'    => 'color',
+						'label'   => __( 'Top-level line colour', 'elegant-menus' ),
+						'desc'    => __( 'The hover / active line under the top-level items. Empty = the colour of the item text, which follows the navbar (light on dark, dark on light).', 'elegant-menus' ),
+						'default' => '',
+					),
 					'nav_hover_radius' => array(
 						'type'    => 'range',
 						'label'   => __( 'Corner radius of the item hover background', 'elegant-menus' ),
@@ -1672,6 +1678,9 @@ class YEM_Settings {
 		// Navbar column headings: only what is set, the stylesheet has the automatic values.
 		if ( (int) $s['nav_colhead_size'] > 0 ) {
 			$vars['--yem-nb-chs'] = (int) $s['nav_colhead_size'] . 'px';
+		}
+		if ( '' !== $s['nav_line_color'] ) {
+			$vars['--yem-nb-lc'] = $s['nav_line_color'];
 		}
 		if ( '' !== $s['nav_colhead_color'] ) {
 			$vars['--yem-nb-chc'] = $s['nav_colhead_color'];

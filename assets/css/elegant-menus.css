@@ -2245,6 +2245,9 @@ a.yem-dim-link::before,
 	bottom: calc(var(--fb, 30%) - var(--yem-navflight-gap, 6px) - var(--dh) / 2);
 }
 .yem-navdim .tm-header .uk-navbar-nav:not(.yem-nb__menu) > li > a { --dc: var(--yem-navflight-color, currentColor); }
+/* top-level items of the navbar module: the colour of the item's own text, which with the
+   YOOtheme style follows the navbar (light / dark, transparent / sticky); the dropdown keeps the look's colours */
+.yem-nbhover--dimension .yem-nb__menu > li > a { --dc: var(--yem-nb-lc, currentColor); }
 :is(.yem-nbhover--dimension .yem-nb__menu, .yem-navdim .tm-header .uk-navbar-nav:not(.yem-nb__menu)) > li:hover > a::before,
 :is(.yem-nbhover--dimension .yem-nb__menu, .yem-navdim .tm-header .uk-navbar-nav:not(.yem-nb__menu)) > li > a:focus-visible::before,
 .yem-nbhover--dimension .yem-nb__menu > li.is-open > a::before,

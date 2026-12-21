@@ -217,6 +217,8 @@ System → Install → Extensions → ανέβασε το `pkg_elegantmenus-X.zi
 
 Η Joomla έκδοση έχει **δική της αρίθμηση** (`joomla/VERSION`), ανεξάρτητη από το WordPress plugin, το οποίο κρατά τα αεροπορικά looks.
 
+**Joomla 1.13.4:** η γραμμή διάστασης στο πάνω μενού παίρνει το χρώμα του κειμένου του item (λευκή σε σκούρο navbar). Υπάρχει και προαιρετική ρύθμιση «Top-level line colour».
+
 **Joomla 1.13.3:** ρυθμίσεις για τις επικεφαλίδες των στηλών του dropdown στο Navbar & dropdowns. Ρυθμίζονται τα πεζά/κεφαλαία, το μέγεθος, το χρώμα και το βάρος.
 
 ### Build
