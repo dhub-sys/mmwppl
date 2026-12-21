@@ -201,6 +201,7 @@ class YEM_Renderer {
 		$options = array(
 			'dropdown' => $s['nav_dropdown'],
 			'trigger'  => $s['nav_trigger'],
+			'ddwidth'  => $s['nav_dd_span'],
 		);
 		if ( $s['nav_replace'] && ! $args['preview'] ) {
 			$options['replace']  = true;

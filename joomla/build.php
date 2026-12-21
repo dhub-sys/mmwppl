@@ -155,8 +155,21 @@ $override = array(
 	'nav_replace'      => array( 'desc' => 'The menu moves into the YOOtheme header in place of the theme\'s own navbar menu (which is hidden). Works from any module position.' ),
 	'nav_descriptions' => array( 'label' => 'Show menu item notes', 'desc' => 'The "Note" of each menu item (Menus → item → Note) appears under the item.' ),
 	'footer_text'      => array( 'desc' => 'Optional HTML shown under the menu (contact, socials, address). Content plugins run on it.' ),
-	'flight_icon'      => array( 'desc' => 'Paste SVG code. Empty = built-in plane. Used by the "Flight" hover effect.' ),
+	// The Joomla edition is architectural: no aviation wording, no plane.
+	'nav_dropdown'     => array( 'options' => array( 'columns' => 'Columns – each level opens the next column' ) ),
+	'nav_hover'        => array( 'default' => 'dimension' ),
+	'hover_effect'     => array( 'default' => 'dimension', 'options' => array( 'contrail' => 'Sweep – a line passes through' ) ),
+	'item_animation'   => array( 'options' => array( 'climb' => 'Rise – rises at an angle and levels out' ) ),
+	'nav_item_pad'     => array( 'desc' => 'Added to the padding of each top-level item, also with the YOOtheme navbar style: the items (and their hover / active background) get wider. The menu itself does not move.' ),
+	'nav_active_line'  => array( 'label' => 'Keep the line under the current section' ),
+	'nav_card'         => array( 'desc' => 'Columns and Mega menu. Image: Content → Background image. Text: Content → Footer content. Button: Content → Call-to-action text and link.' ),
+	'nav_col_rows'     => array( 'label' => 'Columns: items per column' ),
+	'bg_image'         => array( 'desc' => 'Optional photo behind the menu (e.g. a project, a facade, a drawing). It fades in with a slow zoom.' ),
+	'cta_text'         => array( 'desc' => 'E.g. "Request a proposal". Empty = no button.' ),
 );
+// Fields and options left out of the Joomla edition.
+$drop_fields  = array( 'sitewide', 'nav_plane_fit', 'flight_icon', 'flight_icon_rotate', 'flight_icon_size', 'flight_icon_color' );
+$drop_options = array( 'nav_hover' => array( 'flight' ), 'hover_effect' => array( 'flight' ) );
 
 $xml_fields = '';
 foreach ( YEM_Settings::fields() as $group_key => $group ) {
@@ -165,12 +178,15 @@ foreach ( YEM_Settings::fields() as $group_key => $group ) {
 		$xml_fields .= "\t\t\t\t<field name=\"yem_look\" type=\"look\" label=\"Ready-made look\" description=\"Fills the colour, typography and animation settings. Save the module to keep it.\" />\n";
 	}
 	foreach ( $group['fields'] as $key => $f ) {
-		if ( 'sitewide' === $key ) {
+		if ( in_array( $key, $drop_fields, true ) ) {
 			continue;
 		}
 		$f = array_replace( $f, array_diff_key( $override[ $key ] ?? array(), array( 'options' => 1 ) ) );
 		if ( isset( $override[ $key ]['options'] ) ) {
 			$f['options'] = array_replace( $f['options'], $override[ $key ]['options'] );
+		}
+		if ( isset( $drop_options[ $key ] ) ) {
+			$f['options'] = array_diff_key( $f['options'], array_flip( $drop_options[ $key ] ) );
 		}
 
 		$show = array();

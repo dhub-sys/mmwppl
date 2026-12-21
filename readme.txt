@@ -4,7 +4,7 @@ Tags: menu, burger, off-canvas, yootheme, animation
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.12.1
+Stable tag: 1.13.0
 License: GPLv2 or later
 
 Burger, fullscreen and drawer menus with multi-level submenus, elegant animation presets and full colour control. YOOtheme Pro element, widget and shortcode.
@@ -21,6 +21,13 @@ Burger, fullscreen and drawer menus with multi-level submenus, elegant animation
 * Accessible: focus trap, Esc, aria attributes, reduced-motion support
 
 == Changelog ==
+
+= 1.13.0 =
+* Dropdown width setting: Follow YOOtheme (full width when the YOOtheme navbar uses a dropbar, with the list under its item; otherwise under the item), always full width, always under the item, or as the dropdown style. Columns and mega also work under the item.
+* New architectural looks: Atelier, Vellum, Plan Noir, Section Line; the existing ones are lighter.
+* New opening animation "Drafting": a hairline sweeps across and draws the panel.
+* Finer dimension-line ticks.
+* Joomla: architectural edition without the aviation looks, the plane hover and its settings; "Flight" becomes the dimension line.
 
 = 1.12.1 =
 * Joomla: the "Menu layout" setting is stored as yem_layout, since Joomla's own module Layout field (Advanced tab) used the same name and overwrote it on save.

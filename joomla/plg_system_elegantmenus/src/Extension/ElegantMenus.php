@@ -79,7 +79,8 @@ final class ElegantMenus extends CMSPlugin implements SubscriberInterface
 
         $app     = $this->getApplication();
         $body    = $app->getBody();
-        $base    = $this->params->get('navflight_style', 'plane') === 'dimension' ? 'yem-navdim' : 'yem-navflight';
+        // The Joomla edition draws the dimension line (no plane).
+        $base    = 'yem-navdim';
         $classes = $base . ($this->params->get('navflight_active', 1) ? ' ' . $base . '--active' : '');
 
         $new = preg_replace_callback(

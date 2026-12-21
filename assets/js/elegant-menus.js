@@ -633,6 +633,7 @@
 		this.roots = [root];
 
 		if (this.opts.replace) this.place();
+		this.setWidth();
 
 		this.tops = [];
 		this.roots.forEach(function (r) { self.tops = self.tops.concat(Array.prototype.slice.call(r.querySelectorAll('.yem-nb__top'))); });
@@ -738,7 +739,27 @@
 
 	NavbarMenu.prototype = {
 		hoverMode: function () { return this.opts.trigger !== 'click' && canHover.matches; },
-		isWide: function () { return this.type === 'columns' || this.type === 'mega'; },
+		isWide: function () { return this.wide; },
+
+		// Dropdown width: "theme" follows YOOtheme's navbar (dropbar on = full width under
+		// the header, off = under the item); "style": columns and mega full width.
+		themeDropbar: function () {
+			var nav = this.root.closest('[uk-navbar]') || document.querySelector('.tm-header [uk-navbar]') || document.querySelector('[uk-navbar]');
+			if (!nav) return null;
+			return /dropbar["']?\s*:\s*["']?(true|1)\b/.test(nav.getAttribute('uk-navbar') || '');
+		},
+		setWidth: function () {
+			var mode = this.opts.ddwidth || 'style', style = this.type === 'columns' || this.type === 'mega', wide;
+			if (mode === 'full') wide = true;
+			else if (mode === 'item') wide = false;
+			else if (mode === 'theme' && !this.preview) { var d = this.themeDropbar(); wide = d === null ? style : d; }
+			else wide = style;
+			this.wide = wide;
+			this.roots.forEach(function (r) {
+				r.classList.toggle('yem-nb--wide', wide);
+				r.classList.toggle('yem-nb--narrow', !wide);
+			});
+		},
 		later: function (k, fn, ms) { this.cancel(k); this.timers[k] = window.setTimeout(fn, ms); },
 		cancel: function (k) { window.clearTimeout(this.timers[k]); },
 
@@ -972,9 +993,17 @@
 				dd.style.setProperty('--t', (ar.bottom - pr.top) + 'px');
 				dd.style.setProperty('--l', (left - pr.left) + 'px');
 				dd.style.setProperty('--w', width + 'px');
+				// cascade / drill in a full-width bar: the list stays under its item, as in a YOOtheme dropbar
+				if (this.type === 'cascade' || this.type === 'drill') {
+					var lr = li._link.getBoundingClientRect(), rtl = getComputedStyle(this.root).direction === 'rtl';
+					var pad = parseFloat(getComputedStyle(this.root).getPropertyValue('--yem-nb-pad')) || 0;
+					var ix = rtl ? (left + width) - lr.right - pad : lr.left - left - pad;
+					dd.style.setProperty('--ix', Math.max(0, ix) + 'px');
+				}
 				this.fitColumns(li);
 				return;
 			}
+			if (this.type === 'columns') this.fitColumns(li);
 			// cascade / drill: stay inside the window
 			li.classList.remove('is-flip');
 			var rect = dd.getBoundingClientRect(), vw = document.documentElement.clientWidth;
@@ -1030,6 +1059,16 @@
 				edge = rtl ? Math.min(edge, r.left) : Math.max(edge, r.right);
 			});
 			cols.style.minHeight = h + 'px';
+			// under the item: the dropdown grows with the columns that are open
+			if (!this.wide && li._dd) {
+				var dr = li._dd.getBoundingClientRect(), padEnd = 40;
+				var need = Math.ceil((rtl ? dr.right - edge : edge - dr.left) + padEnd);
+				li._dd.style.width = Math.min(document.documentElement.clientWidth - 16, need) + 'px';
+				li.classList.remove('is-flip');
+				var nr = li._dd.getBoundingClientRect();
+				if (nr.right > document.documentElement.clientWidth - 8 || nr.left < 8) li.classList.add('is-flip');
+				return;
+			}
 			var card = wide && wide.querySelector('.yem-nb__card');
 			if (card) {
 				var c = card.getBoundingClientRect();

@@ -41,7 +41,13 @@
 | **Drafting Table** | Λευκό χαρτί σχεδίου, λεπτός κάναβος, πλαίσιο σχεδίου με μπρούτζινες τελείες, off-canvas δεξιά |
 | **Graphite Studio** | Γραφίτης με μπρούτζο (ταιριάζει σε γκρι navbar), κάναβος και πλαίσιο |
 | **Blueprint** | Μπλε ozalid, τεχνική monospace γραμματοσειρά, fullscreen με horizon |
-| **Raw Concrete** | Γκρι μπετόν, διαγράμμιση τομής, πορτοκαλί ασφαλείας, έντονη uppercase |
+| **Raw Concrete** | Γκρι μπετόν, διαγράμμιση τομής, πορτοκαλί ασφαλείας, uppercase |
+| **Atelier** | Ιβουάρ και μπρούτζος, λεπτά αραιά κεφαλαία, πλαίσιο σχεδίου, άνοιγμα «Drafting» |
+| **Vellum** | Ριζόχαρτο: ημιδιάφανο λευκό πάνω από τη σελίδα, αχνός κάναβος, γκρι-μπλε γραμμές |
+| **Plan Noir** | Κάρβουνο, λεπτός κάναβος, μπρούτζινες τελείες, αραιά κεφαλαία, fullscreen |
+| **Section Line** | Λευκό γκαλερί, αχνή διαγράμμιση τομής, off-canvas από αριστερά |
+
+Νέο άνοιγμα **Drafting** (Animation → Opening animation): μια λεπτή γραμμή διασχίζει το panel από την πλευρά που ανοίγει και «σχεδιάζει» την επιφάνεια πίσω της.
 
 Τα στοιχεία που τα αποτελούν μπαίνουν και μόνα τους, σε οποιοδήποτε μενού:
 
@@ -49,6 +55,7 @@
 - **Drafting frame** (Colours): λεπτές γραμμές που περνούν λίγο έξω από τις γωνίες, με τελεία στη διασταύρωση. Σχεδιάζονται όταν ανοίγει το off-canvas / modal ή το dropdown. Οι γραμμές έχουν το χρώμα «Drafting lines» και οι τελείες το χρώμα Hover.
 - **Background pattern** (Colours): Grid, Blueprint (κάναβος με κύριες γραμμές), Dot grid ή Hatch (διαγράμμιση τομής), με ρύθμιση έντασης. Σβήνει προς τις άκρες.
 - **Γραμμή διάστασης στο navbar του YOOtheme:** στις Settings (Joomla: plugin «System - Elegant Menus») διάλεξε *Line style: Dimension*.
+- **Dropdown width** (Navbar & dropdowns): *Follow YOOtheme* (προεπιλογή) διαβάζει το navbar του YOOtheme. Αν έχει **Dropbar** (Customizer → Header → Navbar), τα dropdowns ανοίγουν σε όλο το πλάτος κάτω από το header, με τη λίστα κάτω από το item, όπως το dropbar του YOOtheme. Αλλιώς ανοίγουν κάτω από το item. Υπάρχουν και τα *Always full width*, *Always under the item* και *As the dropdown style*.
 - **Σε links και buttons της σελίδας:** class `yem-dim-link` (π.χ. YOOtheme Button element → Advanced → Class). Χρώμα: `--yem-dim-color`. Σε buttons, απόσταση από τις άκρες: `--yem-dim-inset`.
 
 ## Ιδέα: website ακαδημίας πιλότων
@@ -203,6 +210,10 @@ System → Install → Extensions → ανέβασε το `pkg_elegantmenus-X.zi
 - Τα **Notes** των menu items εμφανίζονται ως περιγραφές στα dropdowns.
 - Η CSS class του link (Link Type → Link CSS Style) περνάει στο item, όπως οι CSS classes στο WordPress.
 - Στο Joomla δεν υπάρχει live preview μέσα στη φόρμα. Αποθήκευσε και δες το site.
+
+### Η έκδοση Joomla
+
+Είναι η αρχιτεκτονική έκδοση: χωρίς τα αεροπορικά. Δεν έχει τα looks Aviation, το hover με το αεροπλανάκι και τις ρυθμίσεις του. Προεπιλεγμένο hover είναι το **Dimension**, και το plugin σχεδιάζει τη γραμμή διάστασης στο navbar του YOOtheme. Modules που είχαν αποθηκευμένο «Flight» δείχνουν πλέον τη γραμμή διάστασης.
 
 ### Build
 

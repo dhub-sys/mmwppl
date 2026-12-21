@@ -27,6 +27,20 @@ class YEM_Joomla {
 	 */
 	const PARAM = array( 'layout' => 'yem_layout' );
 
+	/** Defaults of the Joomla edition where they differ from WordPress. */
+	const DEFAULTS = array( 'nav_hover' => 'dimension', 'hover_effect' => 'dimension' );
+
+	/**
+	 * The Joomla edition has no plane: the flight hovers become the dimension line
+	 * (also for modules saved before, and for looks built on the WordPress defaults).
+	 */
+	public static function value( $key, $value ) {
+		if ( ( 'nav_hover' === $key || 'hover_effect' === $key ) && 'flight' === $value ) {
+			return 'dimension';
+		}
+		return $value;
+	}
+
 	public static function param( $key ) {
 		return isset( self::PARAM[ $key ] ) ? self::PARAM[ $key ] : $key;
 	}
@@ -70,9 +84,13 @@ class YEM_Joomla {
 				$old   = (string) $params->get( 'layout', '' );
 				$value = isset( $field['options'][ $old ] ) ? $old : null;
 			}
+			if ( null === $value && isset( self::DEFAULTS[ $key ] ) ) {
+				$value = self::DEFAULTS[ $key ];
+			}
 			if ( null === $value ) {
 				continue;
 			}
+			$value = self::value( $key, $value );
 			if ( 'image' === $field['type'] ) {
 				$value = self::image_url( (string) $value );
 			}

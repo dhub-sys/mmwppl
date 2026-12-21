@@ -23,9 +23,9 @@ class LookField extends FormField
         $looks    = [];
         $options  = '<option value="">' . htmlspecialchars('– Choose a look –') . '</option>';
 
+        // The Joomla edition is architectural: no aviation looks.
         $groupLabels = [
             'architecture' => 'Architecture & engineering',
-            'aviation'     => 'Aviation',
             'general'      => 'General',
         ];
         $grouped = [];
@@ -39,7 +39,8 @@ class LookField extends FormField
             $values = [];
             foreach (\YEM_Settings::style_keys() as $k) {
                 if (array_key_exists($k, $defaults)) {
-                    $values[\YEM_Joomla::param($k)] = array_key_exists($k, $preset['values']) ? $preset['values'][$k] : $defaults[$k];
+                    $v = array_key_exists($k, $preset['values']) ? $preset['values'][$k] : (\YEM_Joomla::DEFAULTS[$k] ?? $defaults[$k]);
+                    $values[\YEM_Joomla::param($k)] = \YEM_Joomla::value($k, $v);
                 }
             }
             $looks[$key] = $values;

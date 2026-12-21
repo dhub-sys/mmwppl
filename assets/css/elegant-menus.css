@@ -447,6 +447,32 @@
 .yem-anim--circle.is-open .yem-layer { transform: scale3d(1, 1, 1); }
 .yem-anim--circle .yem-layer--3 { --in: calc(var(--yem-dur) * .12); }
 
+/* Drafting – a hairline sweeps across the panel and draws the surface behind it
+   (from the open side: right to left, or left to right for an off-canvas on the left).
+   Line and surface both move by clip-path, so they stay on the same frame. */
+.yem-anim--draft .yem-layer--1 {
+	display: block;
+	--in: 0ms;
+	--out: calc(var(--yem-dur) * .15);
+	background: var(--yem-line, var(--yem-layer));
+	clip-path: inset(0 0 0 calc(100% - 1px));
+}
+.yem-anim--draft .yem-layer--3 {
+	--in: 0ms;
+	--out: calc(var(--yem-dur) * .15);
+	clip-path: inset(0 0 0 100%);
+}
+.yem-anim--draft.is-open .yem-layer--1 {
+	clip-path: inset(0 calc(100% - 1px) 0 0);
+	opacity: 0;
+	transition: clip-path var(--yem-dur) var(--yem-ease) 0s, opacity calc(var(--yem-dur) * .4) ease calc(var(--yem-dur) * .85);
+}
+.yem-anim--draft.is-open .yem-layer--3 { clip-path: inset(0); }
+.yem-anim--draft.yem-layout--offcanvas-left .yem-layer--1 { clip-path: inset(0 calc(100% - 1px) 0 0); }
+.yem-anim--draft.yem-layout--offcanvas-left .yem-layer--3 { clip-path: inset(0 100% 0 0); }
+.yem-anim--draft.yem-layout--offcanvas-left.is-open .yem-layer--1 { clip-path: inset(0 0 0 calc(100% - 1px)); }
+.yem-anim--draft.yem-layout--offcanvas-left.is-open .yem-layer--3 { clip-path: inset(0); }
+
 /* Horizon – a bright line levels out, then the surface opens from it */
 .yem-anim--horizon .yem-layer--1 {
 	display: block;
@@ -1816,9 +1842,10 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	text-overflow: ellipsis;
 }
 
-/* ---------------------------------------- full-width: columns and mega */
-.yem-nbdd--columns .yem-nb__dd,
-.yem-nbdd--mega .yem-nb__dd {
+/* ------------------------------------------- full width (yem-nb--wide)
+   Columns and mega by default; with "Dropdown width: Follow YOOtheme" whenever the
+   YOOtheme navbar uses a dropbar, for every dropdown style. */
+.yem-nb--wide .yem-nb__dd {
 	position: fixed;
 	inset-inline-start: auto;
 	inset-inline-end: auto;
@@ -1828,8 +1855,24 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	width: var(--w, 100vw);
 	border-radius: 0 0 var(--yem-nb-r, 12px) var(--yem-nb-r, 12px);
 }
-.yem-nbdd--columns .yem-nb__dd::before,
-.yem-nbdd--mega .yem-nb__dd::before { height: 0; }
+.yem-nb--wide .yem-nb__dd::before { height: 0; }
+/* cascade / drill in the full-width bar: the list stays under its item */
+.yem-nb--wide.yem-nbdd--cascade .yem-nb__dd,
+.yem-nb--wide.yem-nbdd--drill .yem-nb__dd {
+	padding-block: 14px 18px;
+	background-color: var(--yem-bg);
+	background-image: var(--yem-bg-image, none);
+}
+.yem-nb--wide:is(.yem-nbdd--cascade, .yem-nbdd--drill) .yem-nb__dd > :is(.yem-nb__list, .yem-nb__drill) { margin-inline-start: var(--ix, 0px); }
+.yem-nb--wide.yem-nbdd--drill .yem-nb__dd > .yem-nb__drill { width: var(--yem-nb-w, 260px); }
+.yem-nb--wide.yem-nbdd--cascade .yem-nb__dd > .yem-nb__list { background: none; box-shadow: none; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.yem-nb--wide.yem-nb--shadow.yem-nbdd--cascade .yem-nb__dd { box-shadow: 0 24px 60px -18px rgba(0, 0, 0, .35), 0 2px 8px -2px rgba(0, 0, 0, .12); }
+/* columns / mega under the item (YOOtheme without dropbar, or "Under the item") */
+.yem-nb--narrow:is(.yem-nbdd--columns, .yem-nbdd--mega) .yem-nb__dd { border-radius: var(--yem-nb-r, 12px); }
+.yem-nb--narrow:is(.yem-nbdd--columns, .yem-nbdd--mega) .yem-nb__wide { padding: 24px 28px 28px; max-width: none; }
+.yem-nb--narrow:is(.yem-nbdd--columns, .yem-nbdd--mega) .yem-nb__card { display: none; }
+.yem-nb--narrow.yem-nbdd--columns .yem-nb__dd { width: calc(var(--yem-nb-w, 260px) + 56px); transition-property: opacity, transform, filter, clip-path, visibility, width; }
+.yem-nb--narrow.yem-nbdd--mega .yem-nb__dd { width: min(calc(var(--yem-nb-w, 260px) * 2.6 + 100px), calc(100vw - 32px)); }
 .yem-nb__wide {
 	display: flex;
 	gap: 48px;
@@ -2139,7 +2182,7 @@ a.yem-dim-link,
 .yem-dim-link > a,
 .yem-dim-link .el-content {
 	--dc: var(--yem-dim-color, var(--yem-hover, currentColor));
-	--dh: 9px;
+	--dh: 7px;
 	--dclip: inset(0 100% 0 0);
 	--dline:
 		linear-gradient(var(--dc), var(--dc)) 0 50% / 100% 1px no-repeat,
@@ -2176,7 +2219,7 @@ a.yem-dim-link::before,
 /* numbered items: the line starts at the word, not under the number */
 .yem-hover--dimension a.yem-link > .yem-num { flex: 0 0 auto; width: 1.7em; }
 .yem-hover--dimension a.yem-link:has(> .yem-num)::before { inset-inline-start: calc(max(11px, .26em) * 1.7 + .45em); }
-.yem-hover--dimension .yem-list:not([data-level="0"]) a.yem-link { --dh: 7px; }
+.yem-hover--dimension .yem-list:not([data-level="0"]) a.yem-link { --dh: 5px; }
 .yem-hover--dimension a.yem-link:hover::before,
 .yem-hover--dimension a.yem-link:focus-visible::before,
 .yem-hover--dimension .yem-row:has(> .yem-sub-toggle:hover) > a.yem-link::before { clip-path: inset(-1px); }
