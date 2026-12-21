@@ -1695,6 +1695,9 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	text-decoration: none;
 	transition: color .3s ease, transform .5s var(--yem-nb-ease), opacity .3s ease;
 }
+/* Inside the dropdown, beat the theme's navbar link colours (e.g. YOOtheme's
+   .uk-navbar-container:not(.uk-navbar-transparent) a, same weight and loaded later). */
+.yem-nb .yem-nb__dd a.yem-link { color: var(--yem-text); }
 .yem-nb .yem-nb__list[data-level]:not([data-level="2"]) a.yem-link { color: var(--yem-sub-text, var(--yem-text)); }
 .yem-nb a.yem-link:hover,
 .yem-nb a.yem-link:focus-visible,

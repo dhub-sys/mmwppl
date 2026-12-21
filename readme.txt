@@ -4,7 +4,7 @@ Tags: menu, burger, off-canvas, yootheme, animation
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.13.0
+Stable tag: 1.13.1
 License: GPLv2 or later
 
 Burger, fullscreen and drawer menus with multi-level submenus, elegant animation presets and full colour control. YOOtheme Pro element, widget and shortcode.
@@ -21,6 +21,9 @@ Burger, fullscreen and drawer menus with multi-level submenus, elegant animation
 * Accessible: focus trap, Esc, aria attributes, reduced-motion support
 
 == Changelog ==
+
+= 1.13.1 =
+* Fix: with a dark YOOtheme navbar, the first dropdown column took the theme's light link colour and showed only on hover.
 
 = 1.13.0 =
 * Dropdown width setting: Follow YOOtheme (full width when the YOOtheme navbar uses a dropbar, with the list under its item; otherwise under the item), always full width, always under the item, or as the dropdown style. Columns and mega also work under the item.
