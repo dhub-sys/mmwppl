@@ -1,6 +1,6 @@
 # Elegant Menus for YOOtheme
 
-Ένα WordPress plugin που προσθέτει μενού με burger icon, πολλά επίπεδα υπομενού και κομψά animations σε sites με **YOOtheme Pro**. Δουλεύει και με οποιοδήποτε άλλο theme μέσω widget ή shortcode.
+Ένα WordPress plugin (και Joomla extension, δες «Joomla 6») που προσθέτει μενού με burger icon, πολλά επίπεδα υπομενού και κομψά animations σε sites με **YOOtheme Pro**. Δουλεύει και με οποιοδήποτε άλλο theme μέσω widget ή shortcode.
 
 ## Δυνατότητες
 
@@ -157,6 +157,38 @@
   - Ένα offcanvas ανοίγει από την πλευρά όπου βρίσκεται το burger. Σε RTL, το burger στα δεξιά του navbar βρίσκεται αριστερά, οπότε το offcanvas ανοίγει κι αυτό από τα αριστερά.
 - **Μακρύτερες μεταφράσεις:** αν τα αγγλικά ή γερμανικά βγαίνουν μεγαλύτερα, μείωσε λίγο το *Item size*. Οι λέξεις αναδιπλώνονται σωστά.
 
+## Joomla 6 (και 5) με YOOtheme Pro
+
+Στον φάκελο `joomla/` υπάρχει η ίδια λειτουργία ως **Joomla package** (`pkg_elegantmenus`). Περιέχει:
+
+- **Module «Elegant Menus»** (`mod_elegantmenus`): ένα module ανά μενού, με όλες τις ρυθμίσεις του WordPress plugin σε tabs (General, Navbar & dropdowns, Burger icon, Animation, Submenus, Content & media, Colours, Typography, Advanced). Στο General υπάρχει το «Ready-made look» με κουμπί **Apply look** που γεμίζει χρώματα και στυλ. Οι αλλαγές κρατιούνται με το Save.
+- **Plugin «System - Elegant Menus»**: φορτώνει CSS/JS και ενεργοποιεί το αεροπλανάκι στο navbar του YOOtheme (navflight), όπως οι Settings στο WordPress. Ενεργοποιείται αυτόματα με την εγκατάσταση.
+
+### Εγκατάσταση
+
+System → Install → Extensions → ανέβασε το `pkg_elegantmenus-X.zip`.
+
+### Χρήση
+
+1. Δημιούργησε ένα module **Elegant Menus** και διάλεξε στο General το **Joomla menu** (menu type).
+2. **Navbar (desktop)**: Menu type «Navbar», θέση `navbar` του YOOtheme (ή `header`). Με το «Replace YOOtheme's desktop menu» κρύβεται το μενού του θέματος και το δικό μας μπαίνει στη θέση του, με αυτόματη θέση από το header layout του YOOtheme.
+3. **Burger (mobile)**: Menu type «Burger», θέση `navbar` ή `header` με «Trigger position: inline», και visibility π.χ. «Hidden on medium and up».
+4. Στο tab **Advanced** του module άφησε Module Style «None» (ή «Default» του YOOtheme), ώστε να μη μπει τίτλος/κουτί γύρω από το μενού.
+5. Το «Εμφάνιση σε όλο το site» του WordPress εδώ είναι το **Menu Assignment** του module (On all pages).
+
+Σημειώσεις:
+- Τα **Notes** των menu items εμφανίζονται ως περιγραφές στα dropdowns.
+- Η CSS class του link (Link Type → Link CSS Style) περνάει στο item, όπως οι CSS classes στο WordPress.
+- Στο Joomla δεν υπάρχει live preview μέσα στη φόρμα. Αποθήκευσε και δες το site.
+
+### Build
+
+```bash
+php joomla/build.php            # → joomla/dist/pkg_elegantmenus-<version>.zip
+```
+
+Το build παίρνει τα `includes/class-yem-settings.php` και `class-yem-renderer.php` αυτούσια (οι κλήσεις WordPress αντιστοιχίζονται στο `joomla/mod_elegantmenus/lib/class-yem-wp.php`) και φτιάχνει το manifest του module από το σχήμα ρυθμίσεων. Έτσι κάθε νέα ρύθμιση ή διόρθωση στο WordPress plugin περνάει και στο Joomla με ένα build.
+
 ## JavaScript API
 
 ```js
@@ -183,4 +215,4 @@ assets/css|js/                    front-end και admin
 
 ## Απαιτήσεις
 
-WordPress 6.0+, PHP 7.4+, YOOtheme Pro 4.x για το builder element. Το widget και το shortcode δουλεύουν με οποιοδήποτε theme.
+WordPress 6.0+, PHP 7.4+, YOOtheme Pro 4.x για το builder element. Joomla: 5.x ή 6.x, PHP 8.1+. Το widget και το shortcode δουλεύουν με οποιοδήποτε theme.

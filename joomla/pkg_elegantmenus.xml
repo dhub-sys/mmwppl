@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+	<name>Elegant Menus for YOOtheme</name>
+	<packagename>elegantmenus</packagename>
+	<author>Dazzlink</author>
+	<creationDate>@DATE@</creationDate>
+	<copyright>Dazzlink</copyright>
+	<license>GNU General Public License version 2 or later</license>
+	<version>@VERSION@</version>
+	<description>Elegant Menus for YOOtheme Pro: a site module (burger / navbar menus) and a system plugin (stylesheet on every page, Flight hover on the YOOtheme navbar).</description>
+	<files>
+		<file type="module" id="mod_elegantmenus" client="site">mod_elegantmenus.zip</file>
+		<file type="plugin" id="elegantmenus" group="system">plg_system_elegantmenus.zip</file>
+	</files>
+	<scriptfile>script.php</scriptfile>
+</extension>

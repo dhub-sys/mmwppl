@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+	<name>plg_system_elegantmenus</name>
+	<author>Dazzlink</author>
+	<creationDate>@DATE@</creationDate>
+	<copyright>Dazzlink</copyright>
+	<license>GNU General Public License version 2 or later</license>
+	<version>@VERSION@</version>
+	<description>PLG_SYSTEM_ELEGANTMENUS_XML_DESCRIPTION</description>
+	<namespace path="src">ElegantMenus\Plugin\System\ElegantMenus</namespace>
+	<files>
+		<folder plugin="elegantmenus">services</folder>
+		<folder>src</folder>
+	</files>
+	<languages>
+		<language tag="en-GB">language/en-GB/plg_system_elegantmenus.ini</language>
+		<language tag="en-GB">language/en-GB/plg_system_elegantmenus.sys.ini</language>
+	</languages>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field name="load_assets" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+					label="Load the stylesheet and script on every page"
+					description="Needed for the .yem-flight-link button decoration in YOOtheme elements. Menus load what they need on their own.">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="navflight" type="radio" layout="joomla.form.field.radio.switcher" default="0"
+					label="Flight hover on the YOOtheme navbar"
+					description="The &quot;Flight&quot; hover (a small plane draws the underline) on YOOtheme's own desktop navbar, as its nav line. Right-to-left languages fly the other way.">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="navflight_active" type="radio" layout="joomla.form.field.radio.switcher" default="1"
+					label="Keep the line with the parked plane under the active item" showon="navflight:1">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="navflight_color" type="color" default="" label="Colour"
+					description="Empty = the link colour, which already follows the navbar (transparent / sticky, light / dark)." showon="navflight:1" />
+				<field name="navflight_gap" type="number" default="6" min="0" max="30" label="Space under the text (px)" showon="navflight:1" />
+			</fieldset>
+		</fields>
+	</config>
+</extension>
