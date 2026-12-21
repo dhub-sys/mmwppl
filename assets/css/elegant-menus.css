@@ -2268,3 +2268,8 @@ a.yem-dim-link:focus-visible::before,
 @media (prefers-reduced-motion: reduce) {
 	:is(.yem-hover--dimension a.yem-link, .yem-nbhover--dimension .yem-nb__menu > li > a, .yem-navdim .tm-header .uk-navbar-nav > li > a, a.yem-dim-link, .yem-dim-link > a, .yem-dim-link .el-content)::before { transition-duration: .01s; }
 }
+
+/* YOOtheme puts a module of a navbar position in a .uk-navbar-item, whose padding (often widened
+   with custom CSS, e.g. .uk-navbar-item { padding: 0 30px }) would push the menu away from the edge:
+   like YOOtheme's own .uk-navbar-nav, the menu fills its cell and its items keep their own padding. */
+.uk-navbar-item:has(> .yem-nb) { padding-left: 0; padding-right: 0; }
