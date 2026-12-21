@@ -39,7 +39,7 @@ class LookField extends FormField
             $values = [];
             foreach (\YEM_Settings::style_keys() as $k) {
                 if (array_key_exists($k, $defaults)) {
-                    $values[$k] = array_key_exists($k, $preset['values']) ? $preset['values'][$k] : $defaults[$k];
+                    $values[\YEM_Joomla::param($k)] = array_key_exists($k, $preset['values']) ? $preset['values'][$k] : $defaults[$k];
                 }
             }
             $looks[$key] = $values;

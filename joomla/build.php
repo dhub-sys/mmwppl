@@ -135,6 +135,7 @@ fill( "$plg/elegantmenus.xml", array( '@VERSION@' => $version, '@DATE@' => $date
 /* -------------------------------------------------------- module manifest */
 
 require "$mod/lib/class-yem-settings.php";
+require "$mod/lib/class-yem-joomla.php";
 
 $x = function ( $s ) {
 	return htmlspecialchars( (string) $s, ENT_QUOTES | ENT_XML1, 'UTF-8' );
@@ -175,11 +176,11 @@ foreach ( YEM_Settings::fields() as $group_key => $group ) {
 		$show = array();
 		foreach ( array( $group['show'] ?? array(), $f['show'] ?? array() ) as $cond ) {
 			foreach ( $cond as $field => $values ) {
-				$show[] = $field . ':' . implode( ',', array_map( 'strval', (array) $values ) );
+				$show[] = YEM_Joomla::param( $field ) . ':' . implode( ',', array_map( 'strval', (array) $values ) );
 			}
 		}
 		$label = $f['label'] . ( ! empty( $f['unit'] ) ? ' (' . $f['unit'] . ')' : '' );
-		$attrs = 'name="' . $key . '" label="' . $x( $label ) . '"';
+		$attrs = 'name="' . YEM_Joomla::param( $key ) . '" label="' . $x( $label ) . '"';
 		if ( ! empty( $f['desc'] ) ) {
 			$attrs .= ' description="' . $x( $f['desc'] ) . '"';
 		}
@@ -210,7 +211,7 @@ foreach ( YEM_Settings::fields() as $group_key => $group ) {
 				break;
 			case 'menu':
 				$attrs .= ' type="menu" default="' . $x( $default ) . '"';
-				$inner  = "\t\t\t\t\t<option value=\"\">– Select a menu –</option>\n";
+				$inner  = "\t\t\t\t\t<option value=\"\">– Main menu (the one with the Home page) –</option>\n";
 				break;
 			case 'image':
 				$attrs .= ' type="media" default=""';

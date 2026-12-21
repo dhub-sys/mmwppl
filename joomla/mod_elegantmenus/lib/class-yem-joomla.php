@@ -21,6 +21,16 @@ class YEM_Joomla {
 	/** Settings that are WordPress-only and have no meaning in a Joomla module. */
 	const WP_ONLY = array( 'sitewide' );
 
+	/**
+	 * Settings stored under another param name: Joomla reserves these names for
+	 * its own module fields (Advanced → Layout), which would overwrite them on save.
+	 */
+	const PARAM = array( 'layout' => 'yem_layout' );
+
+	public static function param( $key ) {
+		return isset( self::PARAM[ $key ] ) ? self::PARAM[ $key ] : $key;
+	}
+
 	public static function assets() {
 		static $done = false;
 		if ( $done ) {
@@ -54,7 +64,12 @@ class YEM_Joomla {
 			if ( in_array( $key, self::WP_ONLY, true ) ) {
 				continue;
 			}
-			$value = $params->get( $key, null );
+			$value = $params->get( self::param( $key ), null );
+			if ( null === $value && 'layout' === $key ) {
+				// saved by 1.11 / 1.12.0 under "layout" (when Joomla had not overwritten it)
+				$old   = (string) $params->get( 'layout', '' );
+				$value = isset( $field['options'][ $old ] ) ? $old : null;
+			}
 			if ( null === $value ) {
 				continue;
 			}
