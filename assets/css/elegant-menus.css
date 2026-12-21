@@ -1918,14 +1918,14 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 .yem-nbdd--columns .yem-nb__item.is-open > .yem-nb__list > :is(.yem-nb__item, .yem-nb__colhead) { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 26ms + 60ms); }
 .yem-nb__colhead {
 	padding: 0 var(--yem-nb-pad) 12px;
-	color: var(--yem-muted);
-	font-size: .72em;
-	font-weight: 500;
+	color: var(--yem-nb-chc, var(--yem-muted));
+	font-size: var(--yem-nb-chs, .72em);
+	font-weight: var(--yem-nb-chw, 500);
 	letter-spacing: .14em;
 	text-transform: uppercase;
 }
 .yem-nbch--none .yem-nb__colhead,
-.yem-nbch--capitalize .yem-nb__colhead { text-transform: none; letter-spacing: .02em; font-size: .8em; }
+.yem-nbch--capitalize .yem-nb__colhead { text-transform: none; letter-spacing: .02em; font-size: var(--yem-nb-chs, .8em); }
 .yem-nbch--capitalize .yem-nb__colhead { text-transform: capitalize; }
 
 /* mega: level 2 headings, level 3 lists, level 4 expands in place */

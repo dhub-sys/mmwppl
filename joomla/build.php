@@ -15,8 +15,8 @@
 $root = dirname( __DIR__ );
 $out  = isset( $argv[1] ) ? rtrim( $argv[1], '/' ) : __DIR__ . '/dist';
 
-preg_match( "/define\\( 'YEM_VERSION', '([^']+)' \\)/", file_get_contents( "$root/elegant-menus.php" ), $m );
-$version = $m[1];
+// The Joomla extension has its own version (joomla/VERSION), apart from the WordPress plugin.
+$version = trim( file_get_contents( __DIR__ . '/VERSION' ) );
 $date    = date( 'Y-m-d' );
 
 function rrmdir( $dir ) {

@@ -501,6 +501,34 @@ class YEM_Settings {
 						),
 						'default' => 'uppercase',
 					),
+					'nav_colhead_size' => array(
+						'type'    => 'range',
+						'label'   => __( 'Column headings – font size', 'elegant-menus' ),
+						'desc'    => __( '0 = automatic (a little smaller than the items).', 'elegant-menus' ),
+						'min'     => 0,
+						'max'     => 32,
+						'unit'    => 'px',
+						'default' => 0,
+					),
+					'nav_colhead_color' => array(
+						'type'    => 'color',
+						'label'   => __( 'Column headings – colour', 'elegant-menus' ),
+						'desc'    => __( 'Empty = the muted colour of the look.', 'elegant-menus' ),
+						'default' => '',
+					),
+					'nav_colhead_weight' => array(
+						'type'    => 'select',
+						'label'   => __( 'Column headings – font weight', 'elegant-menus' ),
+						'options' => array(
+							''    => __( 'Automatic (500)', 'elegant-menus' ),
+							'300' => '300',
+							'400' => '400',
+							'500' => '500',
+							'600' => '600',
+							'700' => '700',
+						),
+						'default' => '',
+					),
 					'nav_dd_offset'   => array(
 						'type'    => 'range',
 						'label'   => __( 'Dropdown distance from the item', 'elegant-menus' ),
@@ -1640,6 +1668,17 @@ class YEM_Settings {
 
 		$vars['--yem-pad-x'] = (int) $s['padding_x'] . 'px';
 		$vars['--yem-fw-sub'] = '' !== $s['sub_font_weight'] ? $s['sub_font_weight'] : $s['font_weight'];
+
+		// Navbar column headings: only what is set, the stylesheet has the automatic values.
+		if ( (int) $s['nav_colhead_size'] > 0 ) {
+			$vars['--yem-nb-chs'] = (int) $s['nav_colhead_size'] . 'px';
+		}
+		if ( '' !== $s['nav_colhead_color'] ) {
+			$vars['--yem-nb-chc'] = $s['nav_colhead_color'];
+		}
+		if ( '' !== $s['nav_colhead_weight'] ) {
+			$vars['--yem-nb-chw'] = $s['nav_colhead_weight'];
+		}
 
 		// Fields that map 1:1 onto a variable.
 		foreach ( self::flat_fields() as $key => $field ) {
