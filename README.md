@@ -191,7 +191,11 @@ System → Install → Extensions → ανέβασε το `pkg_elegantmenus-X.zi
 
 1. Δημιούργησε ένα module **Elegant Menus** και διάλεξε στο General το **Joomla menu** (menu type).
 2. **Navbar (desktop)**: Menu type «Navbar», θέση `navbar` του YOOtheme (ή `header`). Με το «Replace YOOtheme's desktop menu» κρύβεται το μενού του θέματος και το δικό μας μπαίνει στη θέση του, με αυτόματη θέση από το header layout του YOOtheme.
-3. **Burger (mobile)**: Menu type «Burger», θέση `navbar` ή `header` με «Trigger position: inline», και visibility π.χ. «Hidden on medium and up».
+3. **Burger (mobile)**: Menu type «Burger», θέση `navbar-mobile` ή `header-mobile` του YOOtheme με «Trigger position: inline» (ή `navbar` για να φαίνεται και στο desktop), και visibility π.χ. «Hidden on medium and up».
+
+Θέσεις του YOOtheme στη Joomla: `toolbar-left`, `toolbar-right`, `logo`, `navbar`, `navbar-split`, `navbar-push`, `header`, `header-split`, `navbar-mobile`, `header-mobile`, `dialog`, `dialog-mobile`, `top`, `sidebar`, `bottom`. Θέσεις της Cassiopeia (π.χ. `menu`) δεν αποδίδονται στο YOOtheme.
+
+Αν το module δεν φαίνεται καθόλου (ούτε στον κώδικα της σελίδας): έλεγξε Status = Published, Menu Assignment = On all pages (τα νέα modules ξεκινούν με «No pages»), Access = Public, Language = All, και ότι η θέση είναι από τις παραπάνω.
 4. Στο tab **Advanced** του module άφησε Module Style «None» (ή «Default» του YOOtheme), ώστε να μη μπει τίτλος/κουτί γύρω από το μενού.
 5. Το «Εμφάνιση σε όλο το site» του WordPress εδώ είναι το **Menu Assignment** του module (On all pages).
 
