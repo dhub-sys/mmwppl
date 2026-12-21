@@ -1895,7 +1895,7 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	box-sizing: border-box;
 }
 .yem-nbdd--columns .yem-nb__item { position: static; }
-.yem-nbdd--columns .yem-nb__row { border-radius: 10px; transition: background-color .3s ease; }
+.yem-nbdd--columns .yem-nb__row { border-radius: var(--yem-nb-hr, 10px); transition: background-color .3s ease; }
 .yem-nbdd--columns .yem-nb__item.is-open > .yem-nb__row { background: color-mix(in srgb, var(--yem-hover) 10%, transparent); }
 .yem-nbdd--columns .yem-nb__list .yem-nb__list {
 	position: absolute;
@@ -1924,6 +1924,9 @@ html.yem-locked body { padding-right: var(--yem-sbw, 0px); }
 	letter-spacing: .14em;
 	text-transform: uppercase;
 }
+.yem-nbch--none .yem-nb__colhead,
+.yem-nbch--capitalize .yem-nb__colhead { text-transform: none; letter-spacing: .02em; font-size: .8em; }
+.yem-nbch--capitalize .yem-nb__colhead { text-transform: capitalize; }
 
 /* mega: level 2 headings, level 3 lists, level 4 expands in place */
 .yem-nb__mega {

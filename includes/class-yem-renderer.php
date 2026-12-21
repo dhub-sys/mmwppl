@@ -180,6 +180,7 @@ class YEM_Renderer {
 			'' !== $s['flight_icon'] && 'original' === $s['flight_icon_color'] ? 'yem-plane--original' : 'yem-plane--tint',
 			'yem-pat--' . $s['bg_pattern'],
 			$s['draft_frame'] ? 'yem-draft' : '',
+			'uppercase' !== $s['nav_colhead_case'] ? 'yem-nbch--' . $s['nav_colhead_case'] : '',
 		);
 		if ( $args['preview'] ) {
 			$classes[] = 'yem-nb--preview';

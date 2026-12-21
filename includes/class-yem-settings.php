@@ -480,6 +480,27 @@ class YEM_Settings {
 						'var'     => '--yem-nb-r',
 						'default' => 12,
 					),
+					'nav_hover_radius' => array(
+						'type'    => 'range',
+						'label'   => __( 'Corner radius of the item hover background', 'elegant-menus' ),
+						'desc'    => __( 'The light background behind the hovered / open item in the dropdown columns. 0 = square corners.', 'elegant-menus' ),
+						'min'     => 0,
+						'max'     => 24,
+						'unit'    => 'px',
+						'var'     => '--yem-nb-hr',
+						'default' => 10,
+					),
+					'nav_colhead_case' => array(
+						'type'    => 'select',
+						'label'   => __( 'Column headings', 'elegant-menus' ),
+						'desc'    => __( 'The small title above each column (e.g. the name of the parent item).', 'elegant-menus' ),
+						'options' => array(
+							'uppercase'  => __( 'Uppercase, spaced', 'elegant-menus' ),
+							'none'       => __( 'As written', 'elegant-menus' ),
+							'capitalize' => __( 'Capitalise each word', 'elegant-menus' ),
+						),
+						'default' => 'uppercase',
+					),
 					'nav_dd_offset'   => array(
 						'type'    => 'range',
 						'label'   => __( 'Dropdown distance from the item', 'elegant-menus' ),
